@@ -110,6 +110,8 @@ Ghi chú, khóa và thư mục đầu ra phải được chuẩn bị trước. 
 
 Entry point: `deploy/update/release-tool.ps1`. Gọi script bằng danh sách tham số tách biệt, không ghép đường dẫn do người dùng nhập vào biểu thức shell. `-Json` chọn giao thức máy đọc; **input là tham số CLI, output là JSON**, không phải JSON-RPC hoặc server HTTP.
 
+Automation có thể dùng [JSON Schema của tham số](../deploy/update/release-tool.schema.json) để kiểm tra đối tượng đầu vào rồi ánh xạ từng thuộc tính sang tham số có tên của CLI. Các boolean đúng được truyền thành switch; mảng `RuntimeIdentifiers` được nối bằng dấu phẩy thành một token khi gọi `pwsh -File`. Schema không phải endpoint nhận JSON: luôn truyền `-Json` ở lệnh thực tế, và backend vẫn kiểm tra đầy đủ các điều kiện phụ thuộc action.
+
 | Action | Kết quả/thay đổi |
 |---|---|
 | `Status` | Đọc HEAD, dirty, tag, phiên bản gợi ý, tình trạng có tool và đường dẫn khóa mặc định |
@@ -195,6 +197,8 @@ Khi có `-Json`, stdout của một action là một JSON object với đúng en
 `data` thay đổi theo action; ví dụ `Status` cung cấp `repoRoot`, `head`, `dirty`, `tags`, `suggestedVersion`, `tools` và `defaultSigningKeyPath`. Khi có lỗi, `success=false`, `error` chứa chi tiết an toàn để chẩn đoán và process trả exit code khác 0. `logPath` có thể trỏ đến log local; lưu đường dẫn này cùng kết quả trong hồ sơ build. Không coi một dòng log có chữ thành công là kết quả cuối nếu process lỗi. Lỗi cú pháp/binding của PowerShell xảy ra trước entry point có thể xuất stderr thay vì envelope; automation vẫn phải kiểm exit code và lỗi parse JSON.
 
 Backend giữ stdout JSON tách khỏi log của `dotnet`, Docker và `gh`. Không ghi private key hoặc mật khẩu vào request, log, kết quả hay prompt AI. Secret manager của automation chỉ cấp mật khẩu qua môi trường process; xóa biến ở process cha sau khi dùng. AI chỉ tạo bộ khóa mới, build hoặc gọi thao tác remote trong phạm vi đã được người vận hành cho phép.
+
+Với các thao tác dài, mặc định log nằm dưới `publish/release-tool-logs/`. Có thể truyền `-LogPath` để chọn một **file `.log` mới**, có thư mục cha đã tồn tại; backend kiểm tra đường dẫn và từ chối ghi đè. UI dùng lựa chọn này để hiển thị log trong lúc process chạy. Sau khi process kết thúc, lấy đường dẫn log chính thức từ trường `logPath` trong envelope, đồng thời kiểm tra exit code và `success`.
 
 ## Pilot, stable và rút bản
 

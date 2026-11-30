@@ -11,8 +11,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-Import-Module (Join-Path $PSScriptRoot 'UpdateRelease.psm1') -Force -DisableNameChecking
-Import-Module (Join-Path $PSScriptRoot 'ReleaseToolkit.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot 'UpdateRelease.psm1') -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot 'ReleaseToolkit.psm1') -DisableNameChecking
 Assert-ReleaseVersion $Version
 if (-not $IsWindows) { throw 'Build Native AOT bằng script này trên Windows x64; Linux dùng Docker.' }
 $RuntimeIdentifiers = @(ConvertTo-ToolkitRids $RuntimeIdentifiers)

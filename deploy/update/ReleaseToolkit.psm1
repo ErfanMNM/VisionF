@@ -1,7 +1,7 @@
 #Requires -Version 7.4
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot 'UpdateRelease.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot 'UpdateRelease.psm1') -DisableNameChecking
 
 function Get-ToolkitRepoRoot { [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')) }
 

@@ -39,6 +39,14 @@ try {
         $null = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $file), [ref]$tokens, [ref]$errors)
         Assert-That ($errors.Count -eq 0) "Parse $file"
     }
+    # Match CLI -> build-release's nested module loading order. -Force on a
+    # shared dependency unloads caller commands in PowerShell; validation must
+    # reach Assert-ReleaseVersion rather than fail with CommandNotFoundException.
+    $importError = ''
+    try {
+        & (Join-Path $PSScriptRoot 'build-release.ps1') -Version 'invalid' -SigningKeyPath 'unused.pem' -NotesPath 'unused.md'
+    } catch { $importError = $_.Exception.Message }
+    Assert-That ($importError -like '*Phiên bản phải có dạng*' -and $importError -notlike '*not recognized*') 'Build script nested import preserves release validation commands'
     Assert-That ((@(ConvertTo-ToolkitRids @('WIN-X64,linux-x64')) -join ',') -ceq 'win-x64,linux-x64') 'Native -File comma RID representation'
     Assert-Rejected { ConvertTo-ToolkitRids @('win-x64','WIN-X64') } 'Duplicate RID refused'
     Assert-Rejected { ConvertTo-ToolkitRids @('win-x64,') } 'Empty RID refused'

@@ -29,8 +29,9 @@ $script:smokeChecks = 0
 $form = [Windows.Forms.Form]::new()
 $form.Text = 'VisionF | Bộ công cụ phát hành'
 $form.StartPosition = 'CenterScreen'
-$form.Size = [Drawing.Size]::new(1080, 890)
-$form.MinimumSize = [Drawing.Size]::new(920, 770)
+$workArea = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+$form.Size = [Drawing.Size]::new([Math]::Min(1080, $workArea.Width), [Math]::Min(890, $workArea.Height))
+$form.MinimumSize = [Drawing.Size]::new(900, 700)
 $form.Font = [Drawing.Font]::new('Segoe UI', 10)
 $form.AutoScaleMode = 'Dpi'
 $form.BackColor = [Drawing.Color]::FromArgb(246, 248, 250)
@@ -345,6 +346,7 @@ function Complete-Backend {
             Show-Failure $failure
             return
         }
+        $status.ForeColor = [Drawing.Color]::FromArgb(25, 100, 60)
         if ($script:currentAction -eq 'Status' -and $result.data) {
             $data = $result.data
             $previous = $version.Text
@@ -360,15 +362,21 @@ function Complete-Backend {
             if (-not $keyPath.Text -and $data.Contains('defaultSigningKeyPath')) { $keyPath.Text = [string]$data.defaultSigningKeyPath }
             $dirtyText = if ($data.Contains('dirty') -and $data.dirty) { 'Có thay đổi chưa commit; cần hoàn tất trước khi build release.' } else { 'Source sạch.' }
             $status.Text = 'Đã đọc trạng thái. ' + $dirtyText
+            if ($data.Contains('dirty') -and $data.dirty) { $status.ForeColor = [Drawing.Color]::FromArgb(145, 85, 15) }
         }
         elseif ($script:currentAction -eq 'NewKey') {
             $data = $result.data
             if ($data -and $data.Contains('privateKeyPath')) { $keyPath.Text = [string]$data.privateKeyPath }
             $status.Text = 'Đã tạo bộ khóa ngoài repo. Sao lưu khóa, mật khẩu và fingerprint ở nơi an toàn.'
         }
-        elseif ($script:currentAction -eq 'Plan') { $status.Text = 'Đã đọc kế hoạch; xem blockers trong kết quả trước khi thực hiện.' }
+        elseif ($script:currentAction -eq 'Plan') {
+            if ($result.data.canRun) { $status.Text = 'Kế hoạch hợp lệ. Có thể thực hiện thao tác đã chọn.' }
+            else {
+                $status.Text = 'Chưa thể thực hiện: ' + @($result.data.blockers).Count + ' điều kiện cần xử lý. Xem blockers ở dưới.'
+                $status.ForeColor = [Drawing.Color]::FromArgb(145, 85, 15)
+            }
+        }
         else { $status.Text = "Đã hoàn tất $($script:currentAction). Xem bằng chứng và đường dẫn ở dưới." }
-        $status.ForeColor = [Drawing.Color]::FromArgb(25, 100, 60)
     }
     catch { Show-Failure $_.Exception.Message }
     finally {
@@ -528,6 +536,12 @@ if ($SmokeTest) {
         Wait-SmokeBackend
         Assert-Smoke ($null -ne $script:lastResult -and $script:lastResult.success -eq $true) 'Status JSON qua tiến trình thực'
         Assert-Smoke ($null -eq $script:worker) 'Giải phóng tiến trình đã hoàn tất'
+        $normalSize = $form.Size
+        $form.Size = $form.MinimumSize
+        [Windows.Forms.Application]::DoEvents()
+        Assert-Smoke ($log.Height -ge 70 -and $footer.Visible -and $run.Visible -and $footer.Bottom -le $layout.ClientSize.Height) 'Log, cảnh báo trust và nút chạy còn hiển thị ở kích thước tối thiểu'
+        $form.Size = $normalSize
+        [Windows.Forms.Application]::DoEvents()
         $sourceKeyPath = Join-Path $smokeDirectory 'source.pem'
         $sourceKey = [Security.Cryptography.RSA]::Create(3072)
         try {
