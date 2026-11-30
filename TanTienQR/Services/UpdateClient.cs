@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClassLibraryMT.Auth;
@@ -33,8 +32,7 @@ internal sealed partial class UpdateClient : ObservableObject
         Status = "Chưa kiểm tra bản cập nhật.";
     }
 
-    public string CurrentVersion => typeof(UpdateClient).Assembly
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
+    public string CurrentVersion => ApplicationVersion.Current;
     public string LastResult { get; }
     public bool HasLastResult => !string.IsNullOrWhiteSpace(LastResult);
 

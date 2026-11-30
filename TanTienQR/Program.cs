@@ -1,6 +1,7 @@
 using Avalonia;
 using System.Diagnostics;
 using ClassLibraryMT.Updates;
+using TanTienQR.Services;
 
 namespace TanTienQR;
 
@@ -21,6 +22,12 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.Any(a => string.Equals(a, "--version", StringComparison.OrdinalIgnoreCase)))
+        {
+            Console.WriteLine(ApplicationVersion.Current);
+            return;
+        }
+
         // Lối tắt cũ vẫn đi qua launcher để phục hồi giao dịch chưa hoàn tất.
         if (UpdateProtocol.LauncherSession is null && File.Exists(UpdateProtocol.GetLauncherPath(AppContext.BaseDirectory)))
         {

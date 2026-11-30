@@ -149,11 +149,7 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
     /// <summary>Phiên bản assembly đang chạy.</summary>
     public string AppVersionText { get; } = BuildAppVersion();
 
-    private static string BuildAppVersion()
-    {
-        var version = typeof(MainViewModel).Assembly.GetName().Version;
-        return version is null ? "Phiên bản không xác định" : $"v{version}";
-    }
+    private static string BuildAppVersion() => ApplicationVersion.Current;
 
     /// <summary>Trạng thái vận hành (Initializing / Ready / Stopped / Error).</summary>
     [ObservableProperty]

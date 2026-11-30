@@ -742,11 +742,7 @@ internal sealed partial class DevViewModel : ViewModelBase, IDisposable
         return $"{bytes} B";
     }
 
-    private static string BuildAppVersion()
-    {
-        var version = typeof(DevViewModel).Assembly.GetName().Version;
-        return version is null ? "—" : version.ToString();
-    }
+    private static string BuildAppVersion() => ApplicationVersion.Current;
 
     private static CultureInfo CreateViCulture()
     {

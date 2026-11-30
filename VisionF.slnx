@@ -42,4 +42,5 @@
   <Project Path="tools/UpdateSafetyTests/UpdateSafetyTests.csproj" />
   <Project Path="tools/UpdateSendTests/UpdateSendTests.csproj" />
   <Project Path="tools/UpdateTests/UpdateTests.csproj" />
+  <Project Path="tools/VersionTests/VersionTests.csproj" />
 </Solution>
