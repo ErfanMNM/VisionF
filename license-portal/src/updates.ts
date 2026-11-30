@@ -56,7 +56,7 @@ export async function handleUpdateRequest(request: Request, env: Env, path: stri
       return error('License không có quyền tải bản cập nhật. Hãy liên hệ quản trị viên để kiểm tra hoặc cấp lại.', 403);
     }
 
-    const release = await readChannel(channel, env);
+    const release = await readChannel(channel, rid, env);
     if (release === null) {
       return path === checkPath
         ? new Response(null, { status: 204, headers: responseHeaders })
@@ -91,7 +91,7 @@ export async function handleUpdateRequest(request: Request, env: Env, path: stri
   }
 }
 
-async function readChannel(channel: 'stable' | 'pilot', env: Env): Promise<SelectedRelease | null> {
+async function readChannel(channel: 'stable' | 'pilot', rid: 'win-x64' | 'linux-x64', env: Env): Promise<SelectedRelease | null> {
   const ttl = Number(env.UPDATE_METADATA_CACHE_TTL_SECONDS ?? '300');
   const init: RequestInit = {
     headers: {
@@ -122,6 +122,11 @@ async function readChannel(channel: 'stable' | 'pilot', env: Env): Promise<Selec
     const releaseVersion = parseReleaseTag(tag);
     if (!releaseVersion || item.draft !== false || item.prerelease !== expectedPrerelease
       || typeof item.published_at !== 'string' || item.published_at.length === 0 || !Array.isArray(item.assets)) return [];
+    // A Windows-only stable release must not break update checks for Linux clients.
+    // Select the newest release that has exactly one manifest and package for this RID.
+    const assets = item.assets.filter(isRecord);
+    if (assets.filter((asset) => asset.name === `manifest-${rid}.json`).length !== 1
+      || assets.filter((asset) => asset.name === `package-${rid}.zip`).length !== 1) return [];
     return [{ version: releaseVersion.text, tag, assets: item.assets as GithubAsset[] }];
   });
   candidates.sort((a, b) => compareReleaseVersions(parseReleaseTag(b.tag)!, parseReleaseTag(a.tag)!));

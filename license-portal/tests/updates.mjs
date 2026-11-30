@@ -16,11 +16,11 @@ test('Phát hành TanTienQR qua Worker, D1 và GitHub Releases', async (suite) =
     'linux-x64': Uint8Array.of(80, 75, 3, 4, 7, 8),
   };
 
-  const publish = (version, { prerelease = false, draft = false } = {}) => {
+  const publish = (version, { prerelease = false, draft = false, rids = ['win-x64', 'linux-x64'] } = {}) => {
     const tag = `v${version}`;
     const assets = [];
     const envelopes = {};
-    for (const rid of ['win-x64', 'linux-x64']) {
+    for (const rid of rids) {
       const payload = Buffer.from(JSON.stringify({ version, rid }));
       const envelope = Buffer.from(JSON.stringify({ data: payload.toString('base64'),
         sig: sign('RSA-SHA256', payload, privateKey).toString('base64') }));
@@ -124,6 +124,25 @@ test('Phát hành TanTienQR qua Worker, D1 và GitHub Releases', async (suite) =
         oldStable.release, currentStable.release]);
     });
 
+    await suite.test('Bỏ qua stable release thiếu asset của RID và tiếp tục bản cũ tương thích', async () => {
+      const windowsOnly = publish('2.2.0', { rids: ['win-x64'] });
+      const previousCrossPlatform = publish('2.1.0');
+      github.setReleases([windowsOnly.release, previousCrossPlatform.release]);
+
+      const windows = await updatePost('check', { rid: 'win-x64' });
+      assert.equal(windows.status, 200);
+      assert.deepEqual(Buffer.from(await windows.arrayBuffer()), windowsOnly.envelopes['win-x64']);
+
+      const linux = await updatePost('check', { rid: 'linux-x64' });
+      assert.equal(linux.status, 200);
+      assert.deepEqual(Buffer.from(await linux.arrayBuffer()), previousCrossPlatform.envelopes['linux-x64']);
+
+      github.setReleases([draft.release, currentPilot.release,
+        { tag_name: 'release-not-semver', prerelease: false, draft: false,
+          published_at: '2026-11-28T00:00:00Z', assets: [] },
+        oldStable.release, currentStable.release]);
+    });
+
     await suite.test('Stale version conflicts before downloading an asset', async () => {
       github.clearRequests();
       await expectStatus(409, 'download', { version: '1.4.1' });
@@ -187,9 +206,11 @@ test('Phát hành TanTienQR qua Worker, D1 và GitHub Releases', async (suite) =
       const duplicate = publish('3.1.0');
       duplicate.release.assets.push(duplicate.release.assets[0]);
       github.setReleases([duplicate.release, newest.release]);
-      await expectStatus(503, 'check');
+      const duplicateFallback = await updatePost('check');
+      assert.equal(duplicateFallback.status, 200);
+      assert.deepEqual(Buffer.from(await duplicateFallback.arrayBuffer()), newest.envelopes['win-x64']);
 
-      github.setReleases([newest.release, currentStable.release]);
+      github.setReleases([newest.release]);
       github.deleteAsset(packageAsset.browser_download_url);
       await expectStatus(503, 'download', { version: '3.0.0' });
 

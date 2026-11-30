@@ -341,7 +341,7 @@ Lỗi kho hay gói chưa sẵn sàng trả HTTP 503, không ghi nội dung licen
 
 Worker đọc release từ repo cố định `ErfanMNM/VisionF` sau khi kiểm tra license trong D1. Request từ app không được chọn URL/repository và license không được gửi sang GitHub. Luồng này không cần bucket R2, binding `UPDATE_BUCKET` hoặc AWS CLI.
 
-Tag có dạng `vX.Y.Z`. Trong tối đa 100 release được đọc từ GitHub, Worker chọn phiên bản số cao nhất cho kênh: `stable` lấy release đã công bố không phải prerelease, `pilot` lấy prerelease đã công bố; release nháp và tag sai định dạng bị bỏ qua. Không có release phù hợp thì check trả HTTP 204. Manifest hoặc package cần thiết bị thiếu, trùng tên, quá giới hạn hoặc có URL sai sẽ khiến yêu cầu thất bại an toàn.
+Tag có dạng `vX.Y.Z`. Trong tối đa 100 release được đọc từ GitHub, Worker chọn phiên bản số cao nhất có đúng một manifest và package cho RID đang yêu cầu: `stable` lấy release đã công bố không phải prerelease, `pilot` lấy prerelease đã công bố; release nháp và tag sai định dạng bị bỏ qua. Bản chỉ phát hành cho một nền tảng không làm hỏng check của nền tảng còn lại; Worker tiếp tục tìm bản cũ hơn có đủ asset phù hợp. Không có release phù hợp thì check trả HTTP 204. Manifest hoặc package cần thiết bị trùng tên, quá giới hạn hoặc có URL sai sẽ khiến yêu cầu thất bại an toàn.
 
 Mỗi release chuẩn mang các asset sau:
 
