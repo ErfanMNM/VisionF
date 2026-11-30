@@ -16,9 +16,9 @@ function Get-VerifiedPage([string]$Path, [int]$Expected = 200, [string]$Mime = '
     $checks.Add(@{ path = $Path; status = [int]$response.StatusCode; contentType = [string]$response.Headers['Content-Type'] })
     return $response
 }
-$home = Get-VerifiedPage '/' 200 'text/html'
-if ($home.Content -notmatch 'VisionF' -or $home.Content -notmatch 'lang="vi"') { throw 'Unexpected home document.' }
-if (-not $home.Headers['Content-Security-Policy'] -or $home.Headers['X-Content-Type-Options'] -ne 'nosniff') { throw 'Missing released security headers.' }
+$homeResponse = Get-VerifiedPage '/' 200 'text/html'
+if ($homeResponse.Content -notmatch 'VisionF' -or $homeResponse.Content -notmatch 'lang="vi"') { throw 'Unexpected home document.' }
+if (-not $homeResponse.Headers['Content-Security-Policy'] -or $homeResponse.Headers['X-Content-Type-Options'] -ne 'nosniff') { throw 'Missing released security headers.' }
 $index = (Get-VerifiedPage '/assets/search-index.json' 200 'application/json').Content | ConvertFrom-Json
 if (@($index).Count -lt 16) { throw 'Incomplete released article index.' }
 foreach ($article in $index) {
