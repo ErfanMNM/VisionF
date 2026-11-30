@@ -1,8 +1,12 @@
 # Cài TanTienQR trên Windows 11
 
-## Bộ cài local 1.0.0
+## Bộ cài Windows x64
 
-File đã được build và thử cài ngày 30/11/2026:
+Lấy file `TanTienQR-X.Y.Z-win-x64-setup.exe` và `.exe.sha256` trong thư mục `installer/` của bộ artifact đã được người phát hành xác minh, hoặc từ GitHub Release đã duyệt. Đối chiếu SHA-256 trước khi chạy. Có thể tạo bộ này qua [UI/CLI phát hành](release-toolkit.md) với RID `win-x64` và `IncludeInstaller`.
+
+### Hồ sơ bộ cài local 1.0.0
+
+Hồ sơ kiểm chứng ngày 30/11/2026 ghi nhận bộ cài tại đường dẫn dưới đây. Đây là đường dẫn artifact local của lần kiểm chứng, không bảo đảm file còn có trên mọi checkout:
 
     publish/windows-installer/1.0.0/installer-final/TanTienQR-1.0.0-win-x64-setup.exe
 
@@ -29,7 +33,9 @@ Bộ cài cung cấp appsettings.json cho máy mới: PLC, máy quét cầm tay,
 
 ## Cập nhật từ xa
 
-Khóa xác minh RSA đã được nhúng vào app và launcher của gói local. Private key dùng cho gói này nằm ngoài repo, tại %LOCALAPPDATA%\TanTienQR\release-keys\update-private.pem. Cần sao lưu và dùng chính khóa này để ký những bản cập nhật tiếp theo; không đưa khóa vào bộ cài, Git hoặc tài liệu công khai.
+Khóa xác minh RSA được nhúng vào app và launcher lúc build. Script local cũ mặc định tìm/tạo private key tại `%LOCALAPPDATA%\TanTienQR\release-keys\update-private.pem`; đường dẫn mặc định không chứng minh file còn tồn tại hoặc đúng khóa của máy đang cài. Trước khi phát hành tiếp, xác minh fingerprint với bộ cài/hồ sơ phát hành đã tin cậy và dùng chính private key tương ứng. Không đưa khóa vào bộ cài, Git hoặc tài liệu công khai.
+
+Toolkit có thể nhập khóa đang dùng thành bộ PKCS#8 mã hóa, giữ nguyên public key; xem [hướng dẫn khóa và sao lưu](release-toolkit.md#khóa-ký-và-bàn-giao-để-tự-lưu-giữ). Khóa mới không tự thay thế trust của app cũ. Nếu không còn private key đúng, cần cài lại bootstrap/installer mang public key mới qua kênh tin cậy.
 
 Gói local 1.0.0 chưa phải GitHub Release và không tự bật cập nhật production. Trước khi dùng từ xa cần cấu hình secret TANTIEN_UPDATE_SIGNING_KEY_PEM_B64 bằng đúng khóa này, đưa source đã duyệt vào tag mới, công bố pilot, triển khai Worker dùng GitHub Releases rồi mới promote stable sau thử nghiệm. Xem [quy trình Cloudflare và GitHub](cloudflare-updates.md).
 
@@ -41,7 +47,7 @@ Chạy PowerShell 7.4+ trên Windows có .NET 10 SDK, workload Visual C++ x64 v�
 
 Nếu dùng compiler nằm ngoài PATH, đặt biến môi trường INNO_SETUP_COMPILER trỏ tới ISCC.exe trước khi build. Script tạo package update đã ký, bootstrap, public-key.spki, release.json và installer cùng checksum trong publish/windows-installer/X.Y.Z/. Script dừng nếu output đã tồn tại và không tự commit, tag, upload hoặc deploy.
 
-Đây là đường build local. Workflow tag trong .github/workflows/release.yml build native Windows/Linux riêng, ghép đúng artifact cùng commit và cùng khóa trước khi công bố pilot.
+Đây là đường build local dùng PEM cũ chưa mã hóa; metadata `tag=local` không được upload như release chính thức. Với bộ khóa mã hóa và source sạch đã gắn tag, dùng [release toolkit](release-toolkit.md), chọn `win-x64` và bật `IncludeInstaller`. Toolkit build từ snapshot tag và có thể upload pilot; Promote stable là bước riêng. Workflow tag trong `.github/workflows/release.yml` build native Windows/Linux riêng, ghép đúng artifact cùng commit và cùng khóa trước khi công bố pilot. Tránh chạy cả workflow và upload local cho cùng phiên bản.
 
 ## Kiểm chứng ngày 30/11/2026
 

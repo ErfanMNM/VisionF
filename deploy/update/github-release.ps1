@@ -5,13 +5,26 @@ param(
     [Parameter(Mandatory)][string]$Version,
     [string]$ReleaseDirectory,
     [string]$PublicKeyPath,
-    [string]$NotesPath
+    [string]$NotesPath,
+    [ValidateSet('win-x64', 'linux-x64')][string[]]$RuntimeIdentifiers = @('win-x64', 'linux-x64')
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'UpdateRelease.psm1') -Force -DisableNameChecking
 Assert-ReleaseVersion $Version
+
+if ($RuntimeIdentifiers.Count -eq 0) { throw 'Cần chọn ít nhất một nền tảng RuntimeIdentifiers.' }
+$uniqueRuntimeIdentifiers = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$RuntimeIdentifiers = @(
+    foreach ($rid in $RuntimeIdentifiers) {
+        $canonicalRid = $rid.ToLowerInvariant()
+        if (-not $uniqueRuntimeIdentifiers.Add($canonicalRid)) {
+            throw "RuntimeIdentifiers có nền tảng bị lặp: $rid."
+        }
+        $canonicalRid
+    }
+)
 
 $repository = 'ErfanMNM/VisionF'
 $tag = "v$Version"
@@ -120,7 +133,7 @@ function Get-LatestChannelVersion {
 }
 
 function Get-LocalAssets {
-    param([string]$Directory, [string]$KeyPath)
+    param([string]$Directory, [string]$KeyPath, [string[]]$SelectedRuntimeIdentifiers)
 
     $resolvedDirectory = (Resolve-Path -LiteralPath $Directory).Path
     $resolvedKeyPath = (Resolve-Path -LiteralPath $KeyPath).Path
@@ -147,7 +160,7 @@ function Get-LocalAssets {
         }
 
         $assets = [Collections.Generic.List[object]]::new()
-        foreach ($rid in @('win-x64', 'linux-x64')) {
+        foreach ($rid in $SelectedRuntimeIdentifiers) {
             $platformDirectory = Join-Path $resolvedDirectory $rid
             Test-ReleaseArtifacts -Directory $platformDirectory -Version $Version -Rid $rid -PublicKey $rsa
             foreach ($name in @('manifest.json', 'package.zip', 'bootstrap.zip')) {
@@ -190,7 +203,8 @@ function Get-LocalAssets {
         # buộc kiểm sidecar do build-installer tạo và so hash lại trên GitHub.
         $installerName = "TanTienQR-$Version-win-x64-setup.exe"
         $installerPath = Join-Path $resolvedDirectory "installer/$installerName"
-        if (Test-Path -LiteralPath $installerPath -PathType Leaf) {
+        if ($SelectedRuntimeIdentifiers -ccontains 'win-x64' -and
+            (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
             $installer = Get-Item -LiteralPath $installerPath
             if ($installer.Length -lt 1 -or ($installer.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
                 throw 'Installer Windows rỗng hoặc là liên kết; không phát hành.'
@@ -235,7 +249,8 @@ function Get-VerifiedReleaseContext {
     if (-not $ReleaseDirectory) { throw "-ReleaseDirectory là bắt buộc cho $Action." }
     if (-not $PublicKeyPath) { $PublicKeyPath = Join-Path $ReleaseDirectory 'public-key.spki' }
     if (-not (Test-Path -LiteralPath $ReleaseDirectory -PathType Container)) { throw "Không tìm thấy thư mục phát hành $ReleaseDirectory." }
-    $assets = @(Get-LocalAssets -Directory $ReleaseDirectory -KeyPath $PublicKeyPath)
+    $assets = @(Get-LocalAssets -Directory $ReleaseDirectory -KeyPath $PublicKeyPath `
+        -SelectedRuntimeIdentifiers $RuntimeIdentifiers)
     Assert-TagIsPublishedAtHead
     return $assets
 }
@@ -309,6 +324,8 @@ function Promote-Pilot {
 }
 
 function Withdraw-Release {
+    # Withdraw is release-wide; RuntimeIdentifiers only narrows asset validation
+    # for Upload/Promote and must not imply that a published release can be partly withdrawn.
     $release = Get-Release -ReleaseTag $tag
     if ($null -eq $release -or $release.draft) { throw "Không có release đã công bố $tag để rút." }
     Set-ReleaseState -ReleaseId ([long]$release.id) -Draft $true -Prerelease ([bool]$release.prerelease)

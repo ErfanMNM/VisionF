@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VisionF Release Toolkit arguments",
+  "description": "Map these properties to release-tool.ps1 named parameters. Pass Json as a switch. A process exit code of zero and success=true are both required. Run Plan for the intended Operation before any build or remote change. Passwords belong only in the named child-process environment variable, never in this object.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "Action"
+  ],
+  "properties": {
+    "Action": {
+      "enum": [
+        "Status",
+        "Plan",
+        "NewKey",
+        "KeyInfo",
+        "Build",
+        "Upload",
+        "BuildUpload",
+        "Promote",
+        "Withdraw"
+      ]
+    },
+    "Operation": {
+      "enum": [
+        "Build",
+        "Upload",
+        "BuildUpload",
+        "Promote",
+        "Withdraw"
+      ],
+      "default": "BuildUpload",
+      "description": "The operation to inspect when Action=Plan."
+    },
+    "Version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,4})\\.(0|[1-9][0-9]{0,4})\\.(0|[1-9][0-9]{0,4})$",
+      "description": "Each component must also be <=65534. The tool enforces the full constraint."
+    },
+    "SigningKeyPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "KeyDirectory": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A new directory outside the repository; existing directories are refused."
+    },
+    "SourceSigningKeyPath": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional existing PEM identity to export as an encrypted bundle instead of generating a different signing identity."
+    },
+    "KeyPasswordEnvironmentVariable": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "default": "VISIONF_RELEASE_KEY_PASSWORD",
+      "description": "The name of an environment variable, never the password itself."
+    },
+    "NotesPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "OutputRoot": {
+      "type": "string",
+      "default": "publish/updates"
+    },
+    "ReleaseDirectory": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Existing artifact directory for Upload/Promote. Builds use OutputRoot/Version."
+    },
+    "RuntimeIdentifiers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "win-x64",
+          "linux-x64"
+        ]
+      },
+      "default": [
+        "win-x64"
+      ],
+      "description": "For native pwsh -File invocation join the array with a comma into one argument."
+    },
+    "IncludeInstaller": {
+      "type": "boolean",
+      "default": false
+    },
+    "PilotVerified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Required for Promote; set only after actual pilot acceptance."
+    },
+    "Json": {
+      "type": "boolean",
+      "const": true,
+      "default": true
+    },
+    "LogPath": {
+      "type": "string",
+      "description": "Optional log destination for long operations. The tool rejects unsafe paths and never includes passwords in logs.",
+      "minLength": 1
+    }
+  }
+}

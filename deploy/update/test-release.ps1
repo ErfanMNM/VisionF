@@ -282,6 +282,49 @@ try {
     Assert-Rejected { & $githubReleaseScript -Action Upload @releaseParameters } 'Chặn checksum installer sai'
     Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Checksum installer sai không đổi release'
     [IO.File]::WriteAllText($installerChecksumPath, "$(Get-ReleaseHash $installerPath)  $installerName")
+
+    $windowsReleaseParameters = $releaseParameters.Clone()
+    $windowsReleaseParameters.RuntimeIdentifiers = @('win-x64')
+    $duplicateRidParameters = $releaseParameters.Clone()
+    $duplicateRidParameters.RuntimeIdentifiers = @('win-x64', 'WIN-X64')
+    $mutationsBefore = $global:UpdateReleaseTestMutations
+    Assert-Rejected {
+        & $githubReleaseScript -Action Upload @duplicateRidParameters
+    } 'Từ chối RuntimeIdentifiers trùng nhau'
+    Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'RID trùng không đổi GitHub state'
+
+    $linuxDirectory = Join-Path $releaseDirectory 'linux-x64'
+    $heldLinuxDirectory = Join-Path $temp 'held-linux-x64'
+    Move-Item -LiteralPath $linuxDirectory -Destination $heldLinuxDirectory
+    try {
+        Assert-Rejected { & $githubReleaseScript -Action Upload @releaseParameters } 'Mặc định từ chối release thiếu Linux'
+        Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Thiếu Linux không đổi GitHub state'
+    }
+    finally { Move-Item -LiteralPath $heldLinuxDirectory -Destination $linuxDirectory }
+
+    # Start a fresh fake release so the Windows-only case proves that Linux
+    # assets are omitted rather than merely ignored on an existing release.
+    $global:UpdateReleaseTestReleases = @()
+    & $githubReleaseScript -Action Upload @windowsReleaseParameters
+    $pilot = @($global:UpdateReleaseTestReleases | Where-Object { $_.tag_name -ceq 'v1.2.3' }) | Select-Object -First 1
+    Assert-That ($pilot -and -not $pilot.draft -and $pilot.prerelease) 'Upload RID Windows-only công bố pilot'
+    Assert-That ($pilot.assets.Count -eq 7) 'Windows-only pilot có ba asset runtime, metadata, installer và checksum'
+    Assert-That (@($pilot.assets.name | Where-Object { $_ -like '*linux-x64*' }).Count -eq 0) 'Windows-only pilot không tải asset Linux'
+    $windowsInstallerAsset = @($pilot.assets | Where-Object { $_.name -ceq $installerName })[0]
+    Assert-That ($windowsInstallerAsset -and @($pilot.assets.name | Where-Object { $_ -ceq "$installerName.sha256" }).Count -eq 1) 'Windows-only pilot có installer và checksum'
+
+    $windowsInstallerDigest = $windowsInstallerAsset.digest
+    $mutationsBefore = $global:UpdateReleaseTestMutations
+    $windowsInstallerAsset.digest = 'sha256:' + ('0' * 64)
+    Assert-Rejected { & $githubReleaseScript -Action Promote @windowsReleaseParameters } 'Windows-only promote từ chối digest installer sai'
+    Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Digest Windows-only sai không đổi trạng thái release'
+    $windowsInstallerAsset.digest = $windowsInstallerDigest
+
+    & $githubReleaseScript -Action Withdraw -Version '1.2.3' -RuntimeIdentifiers @('win-x64')
+    $pilot = @($global:UpdateReleaseTestReleases | Where-Object { $_.tag_name -ceq 'v1.2.3' }) | Select-Object -First 1
+    Assert-That ($pilot.draft -and $pilot.assets.Count -eq 7) 'Withdraw với RID Windows ẩn toàn release và giữ asset'
+
+    # Default upload resumes the Windows-only draft and adds/validates Linux assets.
     & $githubReleaseScript -Action Upload @releaseParameters
     $pilot = @($global:UpdateReleaseTestReleases | Where-Object { $_.tag_name -ceq 'v1.2.3' }) | Select-Object -First 1
     Assert-That ($pilot.assets.Count -eq 10 -and $pilot.prerelease -and -not $pilot.draft) 'Installer và SHA-256 được thêm vào draft trước khi công bố pilot'

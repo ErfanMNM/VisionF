@@ -1,5 +1,7 @@
 # VisionF
 
+Bộ công cụ phát hành cho AI và người vận hành: [Release Toolkit — UI, CLI JSON và sao lưu khóa ký](docs/release-toolkit.md). Mở `deploy/update/start-release-tool.cmd` trên Windows.
+
 Bộ cài Windows 11, cấu hình khởi tạo và trạng thái phát hành: [hướng dẫn cài Windows](docs/windows-installation.md).
 
 TanTienQR hỗ trợ kiểm tra và cài bản cập nhật từ Cloudflare với xác thực license, gói ký số và tự phục hồi phiên bản trước khi cài đặt hoặc khởi động thất bại.

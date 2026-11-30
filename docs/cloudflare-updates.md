@@ -1,5 +1,7 @@
 # Phát hành và phục hồi TanTienQR qua GitHub Releases
 
+Để chọn phiên bản/khóa ký bằng UI Windows hoặc gọi CLI JSON cho AI, xem [bộ công cụ phát hành](release-toolkit.md). Toolkit mặc định chỉ chọn `win-x64`; chọn thêm `linux-x64` khi cần và giữ cùng danh sách RID khi build, upload và promote. Các lệnh backend cũ bên dưới vẫn dùng được; mặc định trực tiếp của chúng có thể là cả hai RID.
+
 TanTienQR kiểm tra license và mã máy tại chỗ; portal kiểm tra chứng thư đã cấp, hạn dùng và trạng thái thu hồi trong D1. Khi người dùng kiểm tra cập nhật, app vẫn gọi API HTTPS của portal. Worker kiểm tra license trước, sau đó đọc manifest và gói cài từ GitHub Releases của `ErfanMNM/VisionF`.
 
 GitHub là nơi lưu artifact phát hành; Cloudflare Worker và D1 vẫn cung cấp API cập nhật có kiểm soát license. Không cần bucket R2 hoặc AWS CLI cho artifact. Repo hiện công khai, vì vậy asset trong Releases cũng tải công khai trực tiếp được. Worker chỉ kiểm soát luồng tải trong app; chữ ký RSA đã nhúng trong app/launcher mới là điều kiện để cài gói. Không dùng GitHub tag hoặc release notes làm bằng chứng tin cậy thay cho chữ ký manifest.
@@ -16,7 +18,7 @@ Tag phát hành phải là `vX.Y.Z`, với mỗi phần số từ 0 đến 65534
 - `pilot`: release prerelease.
 - Release nháp không được chọn. Khi rút bản, chuyển release về nháp để Worker bỏ qua; các asset được giữ lại.
 
-Mỗi release có các asset cố định cho hai nền tảng:
+Mỗi RID được chọn có ba asset `manifest-RID.json`, `package-RID.zip`, `bootstrap-RID.zip`; mọi release có thêm `release.json` và `public-key.spki`. Bộ đầy đủ hai nền tảng có:
 
 ```text
 manifest-win-x64.json
@@ -47,7 +49,7 @@ Một bộ cài local có tag=local và localBuild=true dùng để cài thử; 
 
 Chạy các lệnh từ repo với PowerShell 7.4 trở lên. Máy build chuẩn cần .NET 10 SDK, C++ Build Tools cho Windows Native AOT và Docker dùng Linux containers để build cả Windows x64 và Linux x64. GitHub CLI `gh` phải cài và đăng nhập bằng tài khoản có quyền tạo Release trong repo. Vì repo công khai, Worker không cần GitHub token; không đặt token trong app hoặc cấu hình Worker.
 
-Giữ khóa RSA phát hành riêng, tối thiểu 3072 bit, dạng PEM, ngoài repo. Không dùng khóa cấp license. Khóa riêng ký manifest; khóa công khai `public-key.spki` được nhúng vào app và launcher lúc build. Sao lưu khóa riêng an toàn; đổi khóa yêu cầu cài bootstrap mới trên máy khách hiện tại.
+Giữ khóa RSA phát hành riêng, tối thiểu 3072 bit, dạng PEM, ngoài repo. Không dùng khóa cấp license. Khóa riêng ký manifest; khóa công khai `public-key.spki` là base64 DER SPKI, được nhúng vào app và launcher lúc build. Toolkit hỗ trợ bộ PKCS#8 mã hóa bằng mật khẩu và nhập khóa cũ để giữ nguyên fingerprint; xem [quản lý khóa](release-toolkit.md#khóa-ký-và-bàn-giao-để-tự-lưu-giữ). Sao lưu file mã hóa và mật khẩu tách biệt. Đổi cặp khóa yêu cầu cài bootstrap mới trên máy khách hiện tại; chỉ đính kèm public key mới vào release không đổi được trust của app đã cài. Khóa updater không phải chứng thư Authenticode Windows.
 
 Tạo tag tại source đã duyệt và build release sạch. Mỗi phiên bản phải tăng, không dùng lại tag hoặc ghi đè artifact:
 
@@ -59,9 +61,9 @@ pwsh -NoProfile -File deploy/update/build-release.ps1 `
   -NotesPath 'D:/TanTienReleaseNotes/1.2.3.md'
 ```
 
-Build script lấy snapshot từ đúng tag, kiểm tra tag trùng HEAD và working tree sạch, build hai RID, ký manifest và tự kiểm tra chữ ký/SHA. Output chuẩn là `publish/updates/1.2.3`, gồm `win-x64` và `linux-x64`, khóa công khai và metadata release. Nếu thư mục output đã có, script dừng; không ghi đè gói cũ.
+Build script lấy snapshot từ đúng tag, kiểm tra tag trùng HEAD và working tree sạch, build các RID được chọn, ký manifest và tự kiểm tra chữ ký/SHA. Lệnh backend trên mặc định build hai RID; có thể truyền `-RuntimeIdentifiers @('win-x64')` khi gọi từ PowerShell để chỉ build Windows. Output chuẩn là `publish/updates/1.2.3`, gồm các thư mục RID đã chọn, khóa công khai và metadata release. Nếu thư mục output đã có, script dừng; không ghi đè gói cũ. Toolkit không tự commit, tag hoặc push. Push tag `v*` cũng có thể kích hoạt workflow phát hành hiện có; chỉ chọn một đầu mối CI/local cho cùng phiên bản.
 
-Mỗi gói update chỉ chứa app và thư viện native. Bootstrap lần đầu chứa launcher cùng helper máy in Windows. Cả hai không chứa license, cấu hình máy, database hoặc symbols. Giữ `release.json` và `public-key.spki` cạnh hai thư mục platform.
+Mỗi gói update chỉ chứa app và thư viện native. Bootstrap lần đầu chứa launcher cùng helper máy in Windows. Cả hai không chứa license, cấu hình máy, database hoặc symbols. Giữ `release.json` và `public-key.spki` cạnh các thư mục platform đã chọn.
 
 ## Upload pilot, promote stable và rút bản
 
@@ -74,6 +76,8 @@ pwsh -NoProfile -File deploy/update/github-release.ps1 `
 ```
 
 `PublicKeyPath` mặc định là `public-key.spki` trong thư mục release. Có thể truyền `-NotesPath` nếu cần notes riêng. Script không ghi đè asset đã có: asset trùng tên nhưng sai hash làm thao tác dừng. Release nháp bị gián đoạn có thể chạy lại để upload phần còn thiếu; release đã công bố không được sửa asset, hãy build phiên bản mới.
+
+Với bộ Windows-only, truyền `-RuntimeIdentifiers @('win-x64')` cho cả `Upload` và `Promote` của backend, hoặc dùng toolkit với cùng RID. Không đổi danh sách RID giữa hai bước. Không cần private key khi chỉ xác minh/upload bộ artifact đã ký. `Withdraw` vẫn rút toàn release, không chỉ một RID.
 
 Thử cập nhật trên máy pilot Windows và Linux khi dây chuyền rảnh. Sau khi xác nhận cài thành công, dữ liệu/config/license giữ nguyên và rollback hoạt động, promote chính release đó sang stable:
 
@@ -111,9 +115,10 @@ npm run check
 npm test
 cd ..
 pwsh -NoProfile -File deploy/update/test-release.ps1
+pwsh -NoProfile -File deploy/update/test-toolkit.ps1
 dotnet run --project tools/UpdateTests -c Release
 dotnet run --project tools/UpdateSafetyTests -c Release
 dotnet run --project tools/UpdateSendTests -c Release
 ```
 
-Test local không thay thế cài thử trên máy Windows/Linux, kiểm tra license thật qua Worker đã deploy hoặc thử rollback trên máy lab. Chỉ công bố release khi manifest và asset của cả hai nền tảng đã được xác minh.
+Test local không thay thế cài thử trên từng nền tảng được chọn, kiểm tra license thật qua Worker đã deploy hoặc thử rollback trên máy lab. Chỉ công bố release khi manifest và asset của mọi RID thực sự phát hành đã được xác minh.
