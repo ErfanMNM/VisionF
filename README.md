@@ -1,5 +1,7 @@
 # VisionF
 
+Bộ cài Windows 11, cấu hình khởi tạo và trạng thái phát hành: [hướng dẫn cài Windows](docs/windows-installation.md).
+
 TanTienQR hỗ trợ kiểm tra và cài bản cập nhật từ Cloudflare với xác thực license, gói ký số và tự phục hồi phiên bản trước khi cài đặt hoặc khởi động thất bại.
 
 Xem [hướng dẫn phát hành, bootstrap và rollback](docs/cloudflare-updates.md).

@@ -31,6 +31,18 @@ public-key.spki
 
 Ba asset nền tảng được đổi tên từ `manifest.json`, `package.zip` và `bootstrap.zip` trong output build. Manifest giữ nguyên envelope đã ký; app kiểm tra chữ ký, RID, kích thước, SHA-256 và danh sách file trước khi cài. Worker trả nguyên manifest, rồi stream gói đúng phiên bản/RID. Nếu release đổi sau bước kiểm tra, download cũ bị từ chối để app kiểm tra lại.
 
+Khi thư mục phát hành có installer/TanTienQR-X.Y.Z-win-x64-setup.exe, script còn đính kèm file đó và checksum .exe.sha256 sau khi xác minh SHA-256. Bộ phát hành cũ chỉ có bootstrap vẫn hợp lệ. Các file dành cho updater giữ nguyên tên ngắn theo RID ở trên; tên bộ cài có thêm phiên bản để dễ nhận biết.
+
+## Pipeline GitHub Actions
+
+Workflow .github/workflows/release.yml chạy khi push tag vX.Y.Z. Job Windows build Native AOT và installer bằng deploy/install/build-windows.ps1; job Linux nhận đúng artifact Windows của cùng lượt chạy, build Native AOT Linux trên Ubuntu rồi ghép bộ kết quả. Hai job không yêu cầu Docker trên runner Windows. Job Linux xác nhận commit/tag/khóa công khai của artifact Windows, kiểm tra hai package, rồi gọi github-release.ps1 -Action Upload để công bố **pilot**. Stable chưa thay đổi.
+
+Trong environment tantien-release, cấu hình secret TANTIEN_UPDATE_SIGNING_KEY_PEM_B64 chứa base64 của file PEM RSA dùng cho các bản cập nhật. Cần giữ nguyên cùng khóa với bộ cài đang dùng; không sinh khóa mới cho từng lượt chạy. Khóa Windows chỉ ghi vào thư mục tạm ngoài repo và được xóa ở bước finally; job Linux chỉ nhập khóa vào đối tượng RSA trong bộ nhớ. Không cần R2/AWS credentials cho pipeline này.
+
+Workflow .github/workflows/promote-stable.yml nhận version và xác nhận pilot_verified. Nó tải đúng bộ asset pilot từ GitHub, dựng lại cây release cục bộ và gọi github-release.ps1 -Action Promote. Script kiểm chữ ký/package/bootstrap, tag/commit và digest mọi asset có mặt, gồm installer/checksum, trước khi chuyển prerelease sang stable. Environment tantien-updates-stable nên có required reviewer. Promote không build hoặc ký lại.
+
+Một bộ cài local có tag=local và localBuild=true dùng để cài thử; nó không phải artifact phát hành từ tag và bị script GitHub từ chối. Workflow chỉ đổi metadata sang tag sau khi đã xác nhận commit nguồn bằng tag và working tree sạch. Trước khi đẩy tag đầu tiên, phải đưa các workflow, build scripts và thay đổi source vào đúng commit đã kiểm thử; không đẩy tag chỉ để thử pipeline trên source chưa duyệt.
+
 ## Chuẩn bị khóa và build
 
 Chạy các lệnh từ repo với PowerShell 7.4 trở lên. Máy build chuẩn cần .NET 10 SDK, C++ Build Tools cho Windows Native AOT và Docker dùng Linux containers để build cả Windows x64 và Linux x64. GitHub CLI `gh` phải cài và đăng nhập bằng tài khoản có quyền tạo Release trong repo. Vì repo công khai, Worker không cần GitHub token; không đặt token trong app hoặc cấu hình Worker.

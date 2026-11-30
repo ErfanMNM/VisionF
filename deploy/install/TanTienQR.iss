@@ -10,6 +10,9 @@
 #ifndef IconPath
   #error IconPath must be supplied by build-installer.ps1
 #endif
+#ifndef DefaultConfigPath
+  #error DefaultConfigPath must be supplied by build-installer.ps1
+#endif
 
 [Setup]
 AppId={{D1B36EF6-0C58-44B8-AB12-DDEFB80E8871}
@@ -23,6 +26,7 @@ UninstallDisplayIcon={app}\TanTienQR.exe
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.22000
 CloseApplications=yes
 RestartApplications=no
 OutputDir={#OutputDirectory}
@@ -44,6 +48,7 @@ Name: "desktopicon"; Description: "Tạo biểu tượng TanTienQR trên màn h�
 
 [Files]
 Source: "{#StagingDirectory}\*"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DefaultConfigPath}"; DestDir: "{app}"; DestName: "appsettings.json"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
 Name: "{autoprograms}\TanTienQR"; Filename: "{app}\TanTienLauncher.exe"; WorkingDir: "{app}"

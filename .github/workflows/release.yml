@@ -6,162 +6,161 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: visionf-release-channel
   cancel-in-progress: false
 
 jobs:
-  build-and-pilot:
+  windows:
     runs-on: windows-latest
     environment: tantien-release
-    env:
-      CLOUDFLARE_ACCOUNT_ID: ${ vars.CLOUDFLARE_ACCOUNT_ID }
-      CLOUDFLARE_R2_ACCESS_KEY_ID: ${ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }
-      CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }
-      TANTIEN_UPDATE_SIGNING_KEY_PEM_B64: ${ secrets.TANTIEN_UPDATE_SIGNING_KEY_PEM_B64 }
-      AWS_DEFAULT_REGION: auto
-      AWS_EC2_METADATA_DISABLED: "true"
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Lấy đúng commit của tag
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Thiết lập .NET SDK
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      - name: Cài Inno Setup compiler
-        shell: pwsh
-        run: |
-          choco install innosetup --yes --no-progress
-          $compiler = Get-ChildItem -LiteralPath @('C:\Program Files (x86)', 'C:\Program Files') -Directory -Filter 'Inno Setup *' -ErrorAction SilentlyContinue |
-            ForEach-Object { Join-Path $_.FullName 'ISCC.exe' } |
-            Where-Object { Test-Path -LiteralPath $_ } |
-            Select-Object -First 1
-          if (-not $compiler) { throw 'Không tìm thấy ISCC.exe sau khi cài Inno Setup.' }
-          "INNO_SETUP_COMPILER=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Kiểm tra tag và ký release tạm ngoài repo
+      - name: Kiểm tra tag nguồn
         id: version
         shell: pwsh
         run: |
+          Import-Module ./deploy/update/UpdateRelease.psm1 -Force -DisableNameChecking
           $tag = $env:GITHUB_REF_NAME
-          if ($tag -cnotmatch '^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$') {
-            throw 'Tag phát hành phải có dạng vX.Y.Z.'
-          }
+          if (-not $tag.StartsWith('v')) { throw 'Tag phải có dạng vX.Y.Z.' }
           $version = $tag.Substring(1)
-          Import-Module "$env:GITHUB_WORKSPACE/deploy/update/UpdateRelease.psm1" -Force -DisableNameChecking
           Assert-ReleaseVersion $version
-          if (-not $env:CLOUDFLARE_ACCOUNT_ID -or
-              -not $env:CLOUDFLARE_R2_ACCESS_KEY_ID -or
-              -not $env:CLOUDFLARE_R2_SECRET_ACCESS_KEY -or
-              -not $env:TANTIEN_UPDATE_SIGNING_KEY_PEM_B64) {
-            throw 'Thiếu Cloudflare account ID, R2 credentials hoặc signing-key secret của GitHub Actions.'
+          $tagCommit = (& git rev-parse --verify "refs/tags/$tag^{commit}").Trim()
+          if ($LASTEXITCODE -ne 0 -or $tagCommit -cne $env:GITHUB_SHA) { throw 'Tag không trùng commit được build.' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Cài compiler bộ cài
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Cài Inno Setup thất bại.' }
+          $compiler = Get-ChildItem -LiteralPath @('C:\Program Files (x86)', 'C:\Program Files') -Directory -Filter 'Inno Setup *' |
+            ForEach-Object { Join-Path $_.FullName 'ISCC.exe' } |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $compiler) { throw 'Thiếu ISCC.exe.' }
+          "INNO_SETUP_COMPILER=$compiler" >> $env:GITHUB_ENV
+
+      - name: Build Native AOT Windows và bộ cài
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          UPDATE_SIGNING_KEY: ${{ secrets.TANTIEN_UPDATE_SIGNING_KEY_PEM_B64 }}
+        run: |
+          $keyPath = Join-Path $env:RUNNER_TEMP "tantien-signing-$env:GITHUB_RUN_ID.pem"
+          if (-not $env:UPDATE_SIGNING_KEY) { throw 'Thiếu secret TANTIEN_UPDATE_SIGNING_KEY_PEM_B64.' }
+          try {
+            [IO.File]::WriteAllBytes($keyPath, [Convert]::FromBase64String($env:UPDATE_SIGNING_KEY))
+            pwsh -NoProfile -File deploy/install/build-windows.ps1 -Version $env:RELEASE_VERSION -SigningKeyPath $keyPath -OutputDirectory 'publish/ci-release'
+            if ($LASTEXITCODE -ne 0) { throw 'Build Windows/installer thất bại.' }
+            $metadataPath = Join-Path $env:GITHUB_WORKSPACE 'publish/ci-release/release.json'
+            $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json -AsHashtable
+            if ($metadata.commit -cne $env:GITHUB_SHA -or -not $metadata.workingTreeClean) {
+              throw 'Source Windows build khác commit của tag hoặc working tree không sạch.'
+            }
+            $metadata.tag = $env:GITHUB_REF_NAME
+            $metadata.localBuild = $false
+            [IO.File]::WriteAllText($metadataPath, ($metadata | ConvertTo-Json -Depth 5), [Text.UTF8Encoding]::new($false))
           }
-          $keyPath = Join-Path $env:RUNNER_TEMP "tantien-update-$env:GITHUB_RUN_ID.pem"
-          $keyBytes = [Convert]::FromBase64String($env:TANTIEN_UPDATE_SIGNING_KEY_PEM_B64)
-          [IO.File]::WriteAllBytes($keyPath, $keyBytes)
+          finally {
+            if (Test-Path -LiteralPath $keyPath) { Remove-Item -LiteralPath $keyPath -Force }
+          }
+
+      - name: Lưu bộ Windows để ghép cùng Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: publish/ci-release/
+          if-no-files-found: error
+          retention-days: 30
+
+  linux-and-pilot:
+    needs: windows
+    runs-on: ubuntu-latest
+    environment: tantien-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cài toolchain Native AOT Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+
+      - name: Nhận bộ Windows đã build từ cùng lượt chạy
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: publish/ci-release/
+
+      - name: Build và xác minh package Native AOT Linux
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ needs.windows.outputs.version }}
+          UPDATE_SIGNING_KEY: ${{ secrets.TANTIEN_UPDATE_SIGNING_KEY_PEM_B64 }}
+        run: |
+          Import-Module ./deploy/update/UpdateRelease.psm1 -Force -DisableNameChecking
+          $version = $env:RELEASE_VERSION
+          Assert-ReleaseVersion $version
+          if (-not $env:UPDATE_SIGNING_KEY) { throw 'Thiếu secret TANTIEN_UPDATE_SIGNING_KEY_PEM_B64.' }
           $rsa = [Security.Cryptography.RSA]::Create()
           try {
-            $rsa.ImportFromPem([IO.File]::ReadAllText($keyPath))
-            if ($rsa.KeySize -lt 3072) { throw 'Update signing key phải là RSA tối thiểu 3072 bit.' }
+            $rsa.ImportFromPem([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:UPDATE_SIGNING_KEY)))
+            if ($rsa.KeySize -lt 3072) { throw 'Khóa cập nhật phải là RSA tối thiểu 3072 bit.' }
+            $publicKey = [Convert]::ToBase64String($rsa.ExportSubjectPublicKeyInfo())
+            $root = Join-Path $env:GITHUB_WORKSPACE 'publish/ci-release'
+            $metadataPath = Join-Path $root 'release.json'
+            $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json -AsHashtable
+            if ($metadata.version -cne $version -or $metadata.tag -cne $env:GITHUB_REF_NAME -or
+                $metadata.commit -cne $env:GITHUB_SHA -or $metadata.localBuild -ne $false -or
+                [IO.File]::ReadAllText((Join-Path $root 'public-key.spki')).Trim() -cne $publicKey) {
+              throw 'Artifact Windows khác tag, commit hoặc khóa ký của lượt chạy này.'
+            }
+            $app = Join-Path $env:RUNNER_TEMP 'tantien-linux/app'
+            $launcher = Join-Path $env:RUNNER_TEMP 'tantien-linux/launcher'
+            $common = @('-c', 'Release', '-r', 'linux-x64', "-p:Version=$version",
+              "-p:UpdatePublicKey=$publicKey", '-p:SkipPrinterRemoteHelper=true')
+            Invoke-ReleaseCommand -Command dotnet -Arguments (@('publish', 'TanTienQR/TanTienQR.csproj') + $common + @('-o', $app))
+            Invoke-ReleaseCommand -Command dotnet -Arguments (@('publish', 'tools/TanTienLauncher/TanTienLauncher.csproj') + $common + @('-o', $launcher))
+            New-ReleasePackage -Version $version -Rid linux-x64 -AppDirectory $app -LauncherDirectory $launcher -OutputDirectory (Join-Path $root 'linux-x64') -Notes "Bản phát hành $version." -SigningKey $rsa
+            foreach ($rid in @('win-x64', 'linux-x64')) {
+              Test-ReleaseArtifacts -Directory (Join-Path $root $rid) -Version $version -Rid $rid -PublicKey $rsa
+            }
+            $metadata.bootstrapSha256['linux-x64'] = Get-ReleaseHash (Join-Path $root 'linux-x64/bootstrap.zip')
+            [IO.File]::WriteAllText($metadataPath, ($metadata | ConvertTo-Json -Depth 5), [Text.UTF8Encoding]::new($false))
           }
           finally { $rsa.Dispose() }
-          "release_version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "release_key_path=$keyPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-      - name: Build package ký số Windows và Linux
+      - name: Giữ nguyên bộ phát hành đã ký
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release
+          path: publish/ci-release/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Xác minh asset GitHub rồi công bố pilot
         shell: pwsh
         env:
-          RELEASE_VERSION: ${ steps.version.outputs.release_version }
-          RELEASE_KEY_PATH: ${ steps.version.outputs.release_key_path }
+          RELEASE_VERSION: ${{ needs.windows.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = Join-Path $env:RUNNER_TEMP "release-notes-$env:GITHUB_RUN_ID.md"
-          [IO.File]::WriteAllText($notes, "Bản phát hành $env:RELEASE_VERSION", [Text.UTF8Encoding]::new($false))
-          pwsh -NoProfile -File deploy/update/build-release.ps1 -Version $env:RELEASE_VERSION -SigningKeyPath $env:RELEASE_KEY_PATH -NotesPath $notes
-          if ($LASTEXITCODE -ne 0) { throw "Build package thất bại: $LASTEXITCODE" }
-
-      - name: Đóng gói bộ cài Windows 11
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${ steps.version.outputs.release_version }
-        run: |
-          $releaseDirectory = Join-Path $env:GITHUB_WORKSPACE "publish/updates/$env:RELEASE_VERSION"
-          pwsh -NoProfile -File deploy/install/build-installer.ps1 -ReleaseDirectory $releaseDirectory -InnoCompilerPath $env:INNO_SETUP_COMPILER
-          if ($LASTEXITCODE -ne 0) { throw "Build installer thất bại: $LASTEXITCODE" }
-
-      - name: Upload và xác minh pilot trên Cloudflare R2
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${ steps.version.outputs.release_version }
-          CLOUDFLARE_ACCOUNT_ID: ${ vars.CLOUDFLARE_ACCOUNT_ID }
-          AWS_ACCESS_KEY_ID: ${ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }
-          AWS_SECRET_ACCESS_KEY: ${ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }
-          AWS_DEFAULT_REGION: auto
-        run: |
-          $releaseDirectory = Join-Path $env:GITHUB_WORKSPACE "publish/updates/$env:RELEASE_VERSION"
-          pwsh -NoProfile -File deploy/update/r2-release.ps1 -Action Upload -Version $env:RELEASE_VERSION -AccountId $env:CLOUDFLARE_ACCOUNT_ID -Bucket tantien-updates -ReleaseDirectory $releaseDirectory -PublicKeyPath (Join-Path $releaseDirectory 'public-key.spki')
-          if ($LASTEXITCODE -ne 0) { throw "Upload Cloudflare pilot thất bại: $LASTEXITCODE" }
-
-      - name: Chuẩn bị assets và SHA256SUMS cho GitHub
-        id: assets
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${ steps.version.outputs.release_version }
-        run: |
-          $version = $env:RELEASE_VERSION
-          $releaseDirectory = Join-Path $env:GITHUB_WORKSPACE "publish/updates/$version"
-          $windows = Join-Path $releaseDirectory 'win-x64'
-          $linux = Join-Path $releaseDirectory 'linux-x64'
-          $installer = Join-Path $releaseDirectory "installer/TanTienQR-$version-win-x64-setup.exe"
-          if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Thiếu bộ cài Windows đã biên dịch.' }
-          $assets = Join-Path $releaseDirectory 'github-assets'
-          New-Item -ItemType Directory -Path $assets | Out-Null
-          $copies = @(
-            @{ source = $installer; name = "TanTienQR-$version-win-x64-setup.exe" },
-            @{ source = (Join-Path $windows 'bootstrap.zip'); name = "TanTienQR-$version-win-x64-bootstrap.zip" },
-            @{ source = (Join-Path $windows 'package.zip'); name = "TanTienQR-$version-win-x64-package.zip" },
-            @{ source = (Join-Path $windows 'manifest.json'); name = "TanTienQR-$version-win-x64-manifest.json" },
-            @{ source = (Join-Path $linux 'bootstrap.zip'); name = "TanTienQR-$version-linux-x64-bootstrap.zip" },
-            @{ source = (Join-Path $linux 'package.zip'); name = "TanTienQR-$version-linux-x64-package.zip" },
-            @{ source = (Join-Path $linux 'manifest.json'); name = "TanTienQR-$version-linux-x64-manifest.json" },
-            @{ source = (Join-Path $releaseDirectory 'release.json'); name = "TanTienQR-$version-release.json" },
-            @{ source = (Join-Path $releaseDirectory 'public-key.spki'); name = "TanTienQR-$version-public-key.spki" }
-          )
-          $paths = [Collections.Generic.List[string]]::new()
-          foreach ($copy in $copies) {
-            if (-not (Test-Path -LiteralPath $copy.source -PathType Leaf)) { throw "Thiếu release asset: $($copy.name)" }
-            $destination = Join-Path $assets $copy.name
-            Copy-Item -LiteralPath $copy.source -Destination $destination
-            $paths.Add($destination)
-          }
-          $checksums = foreach ($file in Get-ChildItem -LiteralPath $assets -File | Sort-Object Name) {
-            "$( (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() )  $($file.Name)"
-          }
-          $checksumsPath = Join-Path $assets 'SHA256SUMS.txt'
-          [IO.File]::WriteAllLines($checksumsPath, [string[]]$checksums, [Text.UTF8Encoding]::new($false))
-          $paths.Add($checksumsPath)
-          "asset_directory=$assets" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-
-      - name: Tạo GitHub Release kèm bộ cài
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${ steps.version.outputs.release_version }
-          ASSET_DIRECTORY: ${ steps.assets.outputs.asset_directory }
-          GH_TOKEN: ${ github.token }
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          $assets = @(Get-ChildItem -LiteralPath $env:ASSET_DIRECTORY -File | Sort-Object Name | ForEach-Object FullName)
-          gh release create $tag @assets --repo $env:GITHUB_REPOSITORY --verify-tag --title "TanTienQR $env:RELEASE_VERSION" --generate-notes
-          if ($LASTEXITCODE -ne 0) { throw "Tạo GitHub Release thất bại: $LASTEXITCODE" }
-
-      - name: Xóa file khóa tạm
-        if: always()
-        shell: pwsh
-        run: |
-          $keyPath = Join-Path $env:RUNNER_TEMP "tantien-update-$env:GITHUB_RUN_ID.pem"
-          if (Test-Path -LiteralPath $keyPath) { Remove-Item -LiteralPath $keyPath -Force }
+          pwsh -NoProfile -File deploy/update/github-release.ps1 -Action Upload -Version $env:RELEASE_VERSION -ReleaseDirectory 'publish/ci-release'
+          if ($LASTEXITCODE -ne 0) { throw 'Công bố GitHub pilot thất bại; stable chưa thay đổi.' }

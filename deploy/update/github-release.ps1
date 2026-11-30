@@ -185,6 +185,29 @@ function Get-LocalAssets {
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Thiếu $name." }
             $assets.Add([pscustomobject]@{ Name = $name; Path = $path; Size = (Get-Item -LiteralPath $path).Length; Sha256 = Get-ReleaseHash $path })
         }
+
+        # Bộ phát hành cũ chỉ có bootstrap vẫn hợp lệ. Khi có installer, bắt
+        # buộc kiểm sidecar do build-installer tạo và so hash lại trên GitHub.
+        $installerName = "TanTienQR-$Version-win-x64-setup.exe"
+        $installerPath = Join-Path $resolvedDirectory "installer/$installerName"
+        if (Test-Path -LiteralPath $installerPath -PathType Leaf) {
+            $installer = Get-Item -LiteralPath $installerPath
+            if ($installer.Length -lt 1 -or ($installer.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw 'Installer Windows rỗng hoặc là liên kết; không phát hành.'
+            }
+            $checksumName = "$installerName.sha256"
+            $checksumPath = Join-Path $resolvedDirectory "installer/$checksumName"
+            if (-not (Test-Path -LiteralPath $checksumPath -PathType Leaf)) {
+                throw 'Installer Windows thiếu tệp SHA-256 đi kèm.'
+            }
+            $checksum = [IO.File]::ReadAllText($checksumPath).Trim()
+            $installerHash = Get-ReleaseHash $installerPath
+            if ($checksum -cne "$installerHash  $installerName") {
+                throw 'SHA-256 installer Windows không khớp tệp checksum.'
+            }
+            $assets.Add([pscustomobject]@{ Name = $installerName; Path = $installerPath; Size = $installer.Length; Sha256 = $installerHash })
+            $assets.Add([pscustomobject]@{ Name = $checksumName; Path = $checksumPath; Size = (Get-Item -LiteralPath $checksumPath).Length; Sha256 = Get-ReleaseHash $checksumPath })
+        }
         return $assets.ToArray()
     }
     finally { $rsa.Dispose() }

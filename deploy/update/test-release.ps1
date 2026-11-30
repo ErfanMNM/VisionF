@@ -269,6 +269,39 @@ try {
     $pilot = @($global:UpdateReleaseTestReleases | Where-Object { $_.tag_name -ceq 'v1.2.3' }) | Select-Object -First 1
     Assert-That ($pilot.draft -and $pilot.assets.Count -eq $assetCountBeforeWithdraw) 'Withdraw ẩn release và giữ asset để phục hồi'
 
+    $installerDirectory = Join-Path $releaseDirectory 'installer'
+    $null = [IO.Directory]::CreateDirectory($installerDirectory)
+    $installerName = 'TanTienQR-1.2.3-win-x64-setup.exe'
+    $installerPath = Join-Path $installerDirectory $installerName
+    $installerChecksumPath = Join-Path $installerDirectory "$installerName.sha256"
+    [IO.File]::WriteAllText($installerPath, 'installer-v1.2.3')
+    $mutationsBefore = $global:UpdateReleaseTestMutations
+    Assert-Rejected { & $githubReleaseScript -Action Upload @releaseParameters } 'Installer có mặt thì bắt buộc có checksum'
+    Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Thiếu checksum installer không đổi release'
+    [IO.File]::WriteAllText($installerChecksumPath, (('0' * 64) + "  $installerName"))
+    Assert-Rejected { & $githubReleaseScript -Action Upload @releaseParameters } 'Chặn checksum installer sai'
+    Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Checksum installer sai không đổi release'
+    [IO.File]::WriteAllText($installerChecksumPath, "$(Get-ReleaseHash $installerPath)  $installerName")
+    & $githubReleaseScript -Action Upload @releaseParameters
+    $pilot = @($global:UpdateReleaseTestReleases | Where-Object { $_.tag_name -ceq 'v1.2.3' }) | Select-Object -First 1
+    Assert-That ($pilot.assets.Count -eq 10 -and $pilot.prerelease -and -not $pilot.draft) 'Installer và SHA-256 được thêm vào draft trước khi công bố pilot'
+    $remoteInstaller = @($pilot.assets | Where-Object { $_.name -ceq $installerName })[0]
+    Assert-That ($remoteInstaller.digest -ceq "sha256:$(Get-ReleaseHash $installerPath)") 'Digest installer GitHub khớp file cục bộ'
+    $remoteInstallerDigest = $remoteInstaller.digest
+    $mutationsBefore = $global:UpdateReleaseTestMutations
+    $remoteInstaller.digest = 'sha256:' + ('0' * 64)
+    Assert-Rejected { & $githubReleaseScript -Action Promote @releaseParameters } 'Chặn promote nếu digest installer GitHub bị sửa'
+    Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Installer GitHub sai không đổi release'
+    $remoteInstaller.digest = $remoteInstallerDigest
+    [IO.File]::AppendAllText($installerPath, 'tampered')
+    Assert-Rejected { & $githubReleaseScript -Action Promote @releaseParameters } 'Chặn promote khi installer cục bộ bị sửa'
+    Assert-That ($global:UpdateReleaseTestMutations -eq $mutationsBefore) 'Installer cục bộ sai không đổi release'
+    [IO.File]::WriteAllText($installerPath, 'installer-v1.2.3')
+    & $githubReleaseScript -Action Promote @releaseParameters
+    $pilot = @($global:UpdateReleaseTestReleases | Where-Object { $_.tag_name -ceq 'v1.2.3' }) | Select-Object -First 1
+    Assert-That ($pilot.assets.Count -eq 10 -and -not $pilot.prerelease -and -not $pilot.draft) 'Promote giữ nguyên installer đã xác minh cùng package'
+    & $githubReleaseScript -Action Withdraw -Version '1.2.3'
+
     $mutationsBefore = $global:UpdateReleaseTestMutations
     $packagePath = Join-Path $releaseDirectory 'win-x64/package.zip'
     $originalPackage = [IO.File]::ReadAllBytes($packagePath)

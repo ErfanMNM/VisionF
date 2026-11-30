@@ -14,7 +14,9 @@ $ReleaseDirectory = (Resolve-Path -LiteralPath $ReleaseDirectory).Path
 $release = Get-Content -LiteralPath (Join-Path $ReleaseDirectory 'release.json') -Raw | ConvertFrom-Json -AsHashtable
 $version = [string]$release.version
 Assert-ReleaseVersion $version
-if ($release.tag -cne "v$version" -or $release.bootstrapSha256.'win-x64' -notmatch '^[0-9a-f]{64}$') {
+$isLocalBuild = $release.ContainsKey('localBuild') -and $release['localBuild'] -eq $true -and $release.tag -ceq 'local'
+if (($release.tag -cne "v$version" -and -not $isLocalBuild) -or
+    $release.bootstrapSha256.'win-x64' -notmatch '^[0-9a-f]{64}$') {
     throw 'Metadata release không hợp lệ.'
 }
 
@@ -29,9 +31,7 @@ $requiredFiles = @('TanTienQR.exe', 'TanTienLauncher.exe', 'TanTien.PrinterRemot
 $temporaryRoot = [IO.Path]::GetTempPath().TrimEnd([IO.Path]::DirectorySeparatorChar)
 $stagingParent = Join-Path $temporaryRoot ('tantien-installer-' + [Guid]::NewGuid().ToString('N'))
 $stagingDirectory = Join-Path $stagingParent 'payload'
-$signingKeyNames = @('*.key', '*.pem', '*private*')
 $setupName = "TanTienQR-$version-win-x64-setup.exe"
-$publicKeyName = "TanTienQR-$version-public-key.spki"
 
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $ReleaseDirectory 'installer' }
 if (-not [IO.Path]::IsPathRooted($OutputDirectory)) {
@@ -58,8 +58,9 @@ try {
     }
     $forbidden = @($payload | Where-Object {
         $_.Name -match '^(appsettings(\..+)?\.json|license\.lic|.*\.(db|pdb|key|pem))$' -or
+        $_.Name -match '(?i)private.*\.(key|pem)$' -or
         ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-        ($_.Name -in $signingKeyNames)
+        $_.Extension -iin @('.key', '.pem')
     })
     if ($forbidden.Count -gt 0) { throw 'Bootstrap có cấu hình riêng, database, symbols hoặc khóa ký; dừng đóng gói.' }
     if (@(Get-ChildItem -LiteralPath $stagingDirectory -Directory -Force).Count -gt 0) {
@@ -82,6 +83,7 @@ try {
         "-DStagingDirectory=$stagingDirectory",
         "-DOutputDirectory=$OutputDirectory",
         "-DIconPath=$iconPath",
+        "-DDefaultConfigPath=$(Join-Path $PSScriptRoot 'appsettings.install.json')",
         $scriptPath
     )) { $processInfo.ArgumentList.Add($argument) }
     $process = [Diagnostics.Process]::Start($processInfo)
