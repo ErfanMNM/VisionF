@@ -1,0 +1,1742 @@
+{
+  "version": 1,
+  "articles": [
+    {
+      "id": "bat-dau-ca-san-xuat",
+      "title": "Bắt đầu ca sản xuất",
+      "category": "Bắt đầu",
+      "summary": "Kiểm tra tài khoản, thiết bị, lệnh sản xuất và trạng thái đồng bộ trước khi đưa sản phẩm vào chuyền.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành"
+      ],
+      "keywords": [
+        "bắt đầu",
+        "đầu ca",
+        "checklist",
+        "khởi động",
+        "sản xuất",
+        "PO",
+        "sẵn sàng"
+      ],
+      "sections": [
+        {
+          "id": "truoc-khi-mo",
+          "title": "Chuẩn bị trước khi mở ứng dụng",
+          "paragraphs": [
+            "VisionF sử dụng ứng dụng TanTienQR để đối chiếu mã sản phẩm với lệnh sản xuất (PO), trao đổi kết quả với PLC và theo dõi gửi mã lên Checkee. Mỗi bước có trạng thái riêng; một mã quét Pass chưa đồng nghĩa mã đã được Checkee xác nhận."
+          ],
+          "steps": [
+            "Nhận bàn giao số PO, GTIN sản phẩm, số lượng kế hoạch và các mã đang chờ đối soát từ ca trước.",
+            "Kiểm tra máy tính, camera, PLC và kết nối mạng theo quy trình của dây chuyền. Xác nhận người có trách nhiệm đã duyệt mapping PLC của máy.",
+            "Mở ứng dụng bằng shortcut TanTienQR để sử dụng launcher của bộ cài.",
+            "Đăng nhập bằng tài khoản cá nhân. Hoàn tất đổi mật khẩu nếu ứng dụng yêu cầu."
+          ]
+        },
+        {
+          "id": "kiem-tra-man-hinh",
+          "title": "Đọc trạng thái trên màn Thông tin",
+          "paragraphs": [
+            "Kiểm tra trạng thái camera, PLC, lệnh sản xuất và mọi thông báo dừng trước khi chạy. Các số Tổng số, Pass, Fail sử dụng nguồn PLC hoặc App đang được chọn; tiến độ PO là một vùng dữ liệu độc lập."
+          ],
+          "bullets": [
+            "Nguồn PLC: đọc số đếm của thiết bị; dấu gạch ngang báo chưa có snapshot hợp lệ hoặc đọc lỗi.",
+            "Nguồn App: số kết quả xử lý kể từ khi mở ứng dụng; khởi động lại bắt đầu lại số App.",
+            "Vùng PO: tiến độ của mã trong lệnh, có thể thay đổi trong RAM trước khi batch ghi bền vững; kiểm tra hoàn tất ghi khi bàn giao.",
+            "Banner MÁY ĐÃ DỪNG hoặc lỗi ghi dữ liệu: dừng luồng, đọc nguyên nhân và đối soát. Lỗi ACK PLC cũng cần chủ động kiểm tra dù không có banner halt."
+          ]
+        },
+        {
+          "id": "chon-po",
+          "title": "Chọn đúng lệnh và bắt đầu",
+          "steps": [
+            "Mở tab Thông tin, tìm card THÔNG TIN SẢN XUẤT và bấm Tải PO nếu cần cập nhật danh sách. Muốn xem chi tiết hoặc lịch sử, mở Thêm → Truy xuất SX rồi dùng Tải PO từ server.",
+            "Đối chiếu số PO, GTIN và số lượng với hồ sơ giao ca; không chọn chỉ dựa trên vị trí trong danh sách.",
+            "Trên tab Thông tin, trong card THÔNG TIN SẢN XUẤT, chọn PO ở vùng Chọn lệnh sản xuất rồi bấm Bắt đầu.",
+            "Kiểm tra ứng dụng đã hiển thị đúng PO đang chạy trước khi đưa sản phẩm vào.",
+            "Theo dõi mã đầu: đọc riêng kết quả quét và kết quả PLC. Pass có thể đi cùng PLC Failed; khi kết quả thiết bị không rõ, chủ động dừng và đối soát."
+          ],
+          "note": "PO hoàn tất hoặc đã hủy không được mở lại bằng cách tải lại file. Khi còn PO đang chạy hoặc dở dang, nhận/tải PO mới có thể bị chặn.",
+          "paragraphs": [
+            "Thao tác chọn, tải và chạy PO cục bộ nằm ở tab Thông tin, trong card THÔNG TIN SẢN XUẤT. Tab Sản xuất hiển thị trang web nhúng, không phải nơi đặt các nút điều khiển PO cục bộ."
+          ]
+        },
+        {
+          "id": "cuoi-ca",
+          "title": "Bàn giao cuối ca",
+          "paragraphs": [
+            "Ghi lại PO, tiến độ, nguồn bộ đếm, các lỗi chưa giải quyết và trạng thái gửi Checkee. Nếu còn sự kiện chưa ghi hoặc lần gửi Pending/Chưa xác định, ghi riêng từng nhóm; không báo hoàn tất chỉ vì giao diện đã tăng số Pass."
+          ],
+          "steps": [
+            "Chờ barrier xử lý/ghi dữ liệu hoàn tất theo trạng thái ứng dụng; nếu báo drain lỗi hoặc timeout, xử lý nguyên nhân thay vì ép thoát.",
+            "Đối chiếu lịch sử quét, lịch sử gửi và số liệu thiết bị theo mẫu giao ca.",
+            "Bàn giao đầy đủ lỗi dữ liệu, mã PLC chưa ACK, lỗi in hoặc lượt gửi chưa xác nhận cho ca sau.",
+            "Đăng xuất khi kết thúc sử dụng tài khoản."
+          ]
+        }
+      ],
+      "related": [
+        "dang-nhap-va-phan-quyen",
+        "nhan-va-chuan-bi-po",
+        "van-hanh-camera-plc",
+        "sao-luu-va-ban-giao"
+      ],
+      "sources": [
+        "docs/windows-installation.md",
+        "docs/production-order.md",
+        "docs/application-codecontent.md",
+        "TanTienQR/Views/InfoView.axaml",
+        "docs/async-scan-persistence-20261127.md",
+        "TanTienQR/Views/MainWindow.axaml",
+        "TanTienQR/Views/ProductionView.axaml",
+        "TanTienQR/Views/ProductionOrdersView.axaml"
+      ]
+    },
+    {
+      "id": "dang-nhap-va-phan-quyen",
+      "title": "Đăng nhập và phân quyền",
+      "category": "Bắt đầu",
+      "summary": "Hiểu vai trò tài khoản, các mục được phép thao tác và cách xử lý khi bị khóa đăng nhập.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "đăng nhập",
+        "đăng xuất",
+        "mật khẩu",
+        "tài khoản",
+        "phân quyền",
+        "khóa tài khoản",
+        "Worker",
+        "Operator"
+      ],
+      "sections": [
+        {
+          "id": "dang-nhap",
+          "title": "Đăng nhập bằng tài khoản được cấp",
+          "steps": [
+            "Mở TanTienQR và nhập tài khoản do quản trị bàn giao.",
+            "Nếu xuất hiện yêu cầu đổi mật khẩu, đặt mật khẩu riêng theo hướng dẫn trước khi tiếp tục vào ứng dụng.",
+            "Kiểm tra tên người dùng và các mục hiển thị đúng vai trò công việc.",
+            "Dùng Đăng xuất khi giao máy cho người khác; không chia sẻ một phiên đăng nhập."
+          ],
+          "paragraphs": [
+            "Ứng dụng bắt buộc đăng nhập và không giữ phiên qua các lần chạy. Đóng ứng dụng kết thúc phiên; nút Đăng xuất đưa về màn đăng nhập. Đăng nhập và đăng xuất được ghi vào lịch sử thao tác kèm người dùng."
+          ]
+        },
+        {
+          "id": "ma-tran-quyen",
+          "title": "Vai trò nào được làm gì?",
+          "table": {
+            "headers": [
+              "Chức năng",
+              "Nhân viên",
+              "Vận hành",
+              "Quản trị / Lập trình viên"
+            ],
+            "rows": [
+              [
+                "Xem Thông tin và Sản xuất",
+                "Có",
+                "Có",
+                "Có"
+              ],
+              [
+                "Sửa cấu hình, Chỉnh PLC",
+                "Không",
+                "Có",
+                "Có"
+              ],
+              [
+                "Quản lý license",
+                "Không",
+                "Có",
+                "Có"
+              ],
+              [
+                "Xuất JSON/CSV",
+                "Không",
+                "Có",
+                "Có"
+              ],
+              [
+                "Xem Lịch sử, quản lý Tài khoản",
+                "Không",
+                "Không",
+                "Có"
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Các tab hoặc nút ngoài quyền thường bị ẩn. Khi không thấy một chức năng, kiểm tra tài khoản đang đăng nhập trước khi kết luận ứng dụng lỗi. Quyền trong ứng dụng không thay thế việc phân công và quy trình an toàn của nhà máy."
+          ]
+        },
+        {
+          "id": "loi-dang-nhap",
+          "title": "Sai mật khẩu hoặc tài khoản bị khóa",
+          "paragraphs": [
+            "Theo thiết lập mặc định, sai mật khẩu 5 lần liên tiếp khóa tài khoản 5 phút. Thời gian thực tế có thể được quản trị cấu hình. Chờ hết thời gian hiển thị rồi thử lại; tránh nhập liên tục."
+          ],
+          "steps": [
+            "Kiểm tra bộ gõ, Caps Lock và tài khoản được cấp.",
+            "Nếu bị khóa do đăng nhập sai, chờ theo thông báo.",
+            "Nếu quên mật khẩu hoặc tài khoản bị vô hiệu hóa, liên hệ quản trị để đặt lại hoặc mở tài khoản.",
+            "Sau khi được đặt lại mật khẩu, hoàn tất đổi mật khẩu bắt buộc ở lần đăng nhập tiếp theo."
+          ],
+          "warning": "Không xóa kho tài khoản để khôi phục quyền. Thao tác đó có thể làm mất tài khoản và dấu vết quản lý của máy."
+        },
+        {
+          "id": "quan-ly-tai-khoan",
+          "title": "Dành cho quản trị",
+          "paragraphs": [
+            "Tab Tài khoản hỗ trợ tạo người dùng, sửa tên hiển thị/vai trò, đặt lại mật khẩu và khóa hoặc xóa tài khoản. Mật khẩu tạm chỉ hiển thị một lần; bàn giao qua kênh phù hợp và yêu cầu người nhận đổi ngay. Không ghi mật khẩu vào nhật ký sự cố hoặc ảnh chụp gửi hỗ trợ."
+          ],
+          "bullets": [
+            "Không thể khóa hoặc xóa chính tài khoản đang đăng nhập.",
+            "Cấp vai trò theo nhiệm vụ thực tế; việc sửa PLC cần người đã được phân công.",
+            "Lưu lại người thực hiện, thời điểm và lý do thay đổi tài khoản trong hồ sơ quản trị."
+          ]
+        }
+      ],
+      "related": [
+        "bat-dau-ca-san-xuat",
+        "bo-dem-va-xoa-so",
+        "license-va-cap-nhat"
+      ],
+      "sources": [
+        "docs/auth-roles.md",
+        "TanTienQR/Views/AccountsView.axaml",
+        "TanTienQR/Views/LoginView.axaml"
+      ]
+    },
+    {
+      "id": "nhan-va-chuan-bi-po",
+      "title": "Nhận và chuẩn bị lệnh sản xuất",
+      "category": "Sản xuất",
+      "summary": "Nhận PO, kiểm tra số lượng kế hoạch và mã được chấp nhận trước khi bắt đầu chạy.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "PO",
+        "lệnh sản xuất",
+        "Tải PO",
+        "MES",
+        "CSV",
+        "XLSX",
+        "GTIN",
+        "số lượng",
+        "planned",
+        "accepted"
+      ],
+      "sections": [
+        {
+          "id": "hai-duong-nhan",
+          "title": "Hai cách đưa PO vào máy",
+          "paragraphs": [
+            "PO có thể được MES đẩy file vào listener nhận PO của ứng dụng, hoặc được người vận hành tải từ server PO. Hai đường này có vai trò khác nhau; listener nhận file không đồng thời cung cấp danh sách tải về."
+          ],
+          "steps": [
+            "Xác nhận với quản trị máy đang nhận PO qua MES hay tải từ server.",
+            "Mở menu Thêm → Truy xuất SX. Trang Truy xuất Sản xuất (Local) cho phép xem các lệnh đã có trên máy và lịch sử.",
+            "Nếu dùng tải về, bấm Tải PO từ server và đọc thông báo kết quả.",
+            "Đối chiếu mã PO, GTIN, số lượng và trạng thái. Không bắt đầu khi thông tin lô chưa được xác nhận.",
+            "Để chạy PO đã kiểm tra, quay về tab Thông tin → card THÔNG TIN SẢN XUẤT, chọn lệnh rồi bấm Bắt đầu."
+          ]
+        },
+        {
+          "id": "dinh-dang-file",
+          "title": "Chuẩn bị file đúng hợp đồng",
+          "paragraphs": [
+            "File chỉ có một cột hoặc thuộc tính CodeContent: CSV có header, JSON là mảng object, XLSX là một cột văn bản. Số PO/lô, số lượng kế hoạch và GTIN là metadata đi riêng. Lưu ô mã dưới dạng văn bản để công cụ bảng tính không tự đổi chuỗi."
+          ],
+          "bullets": [
+            "Mỗi dòng giữ nguyên toàn bộ mã; không tách URL thành GTIN hoặc serial.",
+            "Số lượng khai báo phải bằng số record của lần upload trước khi lọc mã lỗi hoặc trùng.",
+            "Mỗi PO có một GTIN metadata hợp lệ, dài 8, 12, 13 hoặc 14 chữ số và đúng checksum.",
+            "Ứng dụng kiểm tra cấu trúc mã, đối chiếu GTIN và loại bản sao nguyên chuỗi trong lần nhận."
+          ]
+        },
+        {
+          "id": "doc-ket-qua",
+          "title": "Phân biệt kế hoạch và số mã nhận được",
+          "table": {
+            "headers": [
+              "Thông tin",
+              "Cách hiểu"
+            ],
+            "rows": [
+              [
+                "Planned / số lượng kế hoạch",
+                "Số lượng khai báo của PO; không tự giảm vì lọc mã lỗi."
+              ],
+              [
+                "Accepted / mã được chấp nhận",
+                "Số mã vượt kiểm tra và được nhận vào dữ liệu."
+              ],
+              [
+                "Sai cấu trúc",
+                "Mã không đúng cấu trúc AI 01/21 ứng dụng hỗ trợ."
+              ],
+              [
+                "Lệch GTIN",
+                "GTIN trong mã không khớp GTIN của PO."
+              ],
+              [
+                "Mã trùng",
+                "Toàn bộ CodeContent lặp lại chính xác."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Số được nhận thấp hơn kế hoạch cần được đối chiếu với danh sách lỗi và hồ sơ nguồn. Không sửa số lượng kế hoạch để che đi các dòng bị loại. Khi nhận lại PO chưa bắt đầu, ứng dụng bổ sung mã mới và giữ trạng thái đã lưu; kế hoạch đã lưu không bị hạ xuống."
+          ]
+        },
+        {
+          "id": "khi-bi-chan",
+          "title": "Khi tải hoặc nhập lại bị chặn",
+          "paragraphs": [
+            "Khi còn PO chạy hoặc dở dang, ứng dụng chặn nhận/tải PO mới. PO đã hoàn tất, hủy hoặc đóng không được mở lại bằng upload. Nếu máy vừa khởi động lại, kiểm tra lệnh được phục hồi và dấu dừng bảo vệ trước khi thao tác."
+          ],
+          "steps": [
+            "Đọc đúng thông báo và xác định PO đang chiếm phiên sản xuất.",
+            "Đối chiếu tình trạng vật lý của lô và các mã chưa xác nhận.",
+            "Hoàn tất hoặc xử lý lệnh hiện có theo quy trình được giao; không hủy chỉ để bỏ chặn tải.",
+            "Sau khi trạng thái hợp lệ, tải lại và kiểm tra kết quả nhận."
+          ]
+        }
+      ],
+      "related": [
+        "doi-chieu-codecontent",
+        "van-hanh-camera-plc",
+        "halt-va-doi-soat"
+      ],
+      "sources": [
+        "docs/contract.md",
+        "docs/production-order.md",
+        "docs/MES-PO-API.md",
+        "TanTienQR/Views/ProductionOrdersView.axaml",
+        "TanTienQR/Views/MainWindow.axaml",
+        "TanTienQR/Views/InfoView.axaml"
+      ]
+    },
+    {
+      "id": "doi-chieu-codecontent",
+      "title": "Hiểu mã CodeContent và cấu trúc GS1",
+      "category": "Sản xuất",
+      "summary": "Vì sao phải giữ nguyên mã, những dạng AI 01/21 được nhận và cách phân biệt sai cấu trúc với không thuộc PO.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "CodeContent",
+        "GS1",
+        "GTIN",
+        "serial",
+        "QR",
+        "sai cấu trúc",
+        "hoa thường",
+        "không tồn tại"
+      ],
+      "sections": [
+        {
+          "id": "nguyen-chuoi",
+          "title": "Định danh là toàn bộ nội dung mã",
+          "paragraphs": [
+            "Ứng dụng đối chiếu toàn bộ CodeContent bằng so sánh ordinal, phân biệt chữ hoa và chữ thường. Hai URL cùng serial nhưng khác nội dung đầy đủ vẫn là hai mã khác. Không có cửa sổ chống trùng theo giây: tính trùng dựa trên trạng thái mã trong chính PO, kể cả mã vừa được nhận vào RAM và còn chờ ghi batch.",
+            "Camera chỉ loại ký tự kết thúc frame CR/LF của đường truyền. Ứng dụng không tự cắt URL, đổi hoa/thường, bỏ khoảng trắng có ý nghĩa hoặc dùng một phần serial để thay mã. Khi tra cứu và gửi hỗ trợ, sao chép nguyên chuỗi."
+          ],
+          "warning": "Không chỉnh sửa mã cho giống mã trong PO. Chỉnh một ký tự có thể làm thay đổi định danh hoặc tạo một mã không hợp lệ."
+        },
+        {
+          "id": "cac-dang-ho-tro",
+          "title": "Những dạng cấu trúc được hỗ trợ",
+          "bullets": [
+            "Digital Link HTTP/HTTPS hoặc đường dẫn có AI /01/{GTIN}/21/{serial}.",
+            "Dạng dễ đọc với AI đặt trong ngoặc: (01){GTIN14}(21){serial}.",
+            "Element string: 01{GTIN14}21{serial}; hỗ trợ các symbology identifier và dấu phân cách GS theo bộ phân tích của ứng dụng.",
+            "Serial dài 1–20 ký tự thuộc tập ký tự GS1 được hỗ trợ. URL escape được kiểm tra nhưng CodeContent gốc vẫn được giữ nguyên."
+          ],
+          "paragraphs": [
+            "Đây là kiểm tra AI 01/21 dùng cho dự án, không phải bộ kiểm định mọi Application Identifier GS1. Digital Link của dự án chấp nhận GTIN ngắn 8/12/13/14 chữ số để tương thích dữ liệu hiện có. Việc metadata PO hợp lệ và khớp GTIN vẫn được kiểm tra riêng ở bước nhập PO."
+          ]
+        },
+        {
+          "id": "phan-loai",
+          "title": "Sai cấu trúc khác với không thuộc PO",
+          "table": {
+            "headers": [
+              "Kết quả",
+              "Ý nghĩa",
+              "Cần kiểm tra"
+            ],
+            "rows": [
+              [
+                "Sai cấu trúc",
+                "Chuỗi không đúng định dạng hỗ trợ; không đi vào đối chiếu PO.",
+                "Mã nguồn, AI, GTIN, serial, escape và ký tự thừa."
+              ],
+              [
+                "Không tồn tại / InvalidForOrder",
+                "Mã có cấu trúc hợp lệ nhưng không thuộc PO đang chạy.",
+                "Đúng PO và toàn bộ CodeContent trong dữ liệu lệnh."
+              ],
+              [
+                "Trùng / Duplicate",
+                "Mã trong PO đã quét hoặc đã kích hoạt.",
+                "Lịch sử của chính mã và trạng thái PO."
+              ],
+              [
+                "NoRead",
+                "Camera phát tín hiệu không đọc được mã.",
+                "Chất lượng in, vị trí sản phẩm và camera theo quy trình máy."
+              ]
+            ]
+          },
+          "note": "Thứ tự xử lý hiện tại kiểm tra kết nối PLC và sức khỏe dịch vụ trước phân tích mã. Khi PLC mất kết nối, Lỗi PLC có thể xuất hiện trước kết quả cấu trúc/PO; không suy ra mã đã được đối chiếu."
+        },
+        {
+          "id": "khi-can-ho-tro",
+          "title": "Thông tin cần giữ để đối chiếu",
+          "steps": [
+            "Giữ nguyên CodeContent từ kết quả quét hoặc tra cứu.",
+            "Ghi số PO, GTIN metadata và thời điểm xảy ra.",
+            "Ghi riêng trạng thái quét, trạng thái PLC và trạng thái gửi Checkee.",
+            "Chuyển cho người phụ trách dữ liệu hoặc kỹ thuật; tránh chỉ gửi ảnh phần serial bị cắt."
+          ]
+        }
+      ],
+      "related": [
+        "nhan-va-chuan-bi-po",
+        "tra-cuu-ma",
+        "van-hanh-camera-plc"
+      ],
+      "sources": [
+        "docs/application-codecontent.md",
+        "docs/production-order.md",
+        "docs/contract.md",
+        "TanTienQR/Services/CameraSignalWorker.cs",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "van-hanh-camera-plc",
+      "title": "Vận hành camera và kết quả PLC",
+      "category": "Sản xuất",
+      "summary": "Theo dõi mã từ camera tới đối chiếu PO trong RAM, gửi PLC và lưu dữ liệu bất đồng bộ; đọc riêng Pass và kết quả PLC.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành"
+      ],
+      "keywords": [
+        "camera",
+        "PLC",
+        "Pass",
+        "Fail",
+        "ACK",
+        "Bắt đầu",
+        "Huỷ PO",
+        "sản xuất"
+      ],
+      "sections": [
+        {
+          "id": "luong-mot-ma",
+          "title": "Một mã được xử lý như thế nào?",
+          "steps": [
+            "Callback camera dành trước dung lượng trong hàng đợi ghi có giới hạn; khi gần đầy, ứng dụng tạm dừng nhận thêm.",
+            "Worker kiểm tra kết nối PLC, trạng thái dịch vụ và cấu trúc mã theo thứ tự xử lý hiện tại.",
+            "Mã hợp lệ được đối chiếu nguyên chuỗi và được tiêu thụ nguyên tử trong bộ nhớ RAM của đúng PO trước khi gửi Pass xuống PLC.",
+            "Ứng dụng thử ghi PLC; kết quả giao tiếp PLC được lưu và hiển thị riêng với kết quả quét.",
+            "Snapshot bất biến của lượt xử lý vào hàng đợi ghi chung. Worker ghi lịch sử và outbox, áp dụng vào PO rồi đánh dấu đủ điều kiện gửi Checkee.",
+            "Mã cuối chỉ làm PO hoàn tất tự động sau khi batch đã được áp dụng bền vững."
+          ],
+          "paragraphs": [
+            "Pass là kết quả chấp nhận mã trong ứng dụng, không phải bằng chứng PLC đã ACK hoặc SQLite đã ghi xong tại thời điểm giao diện báo nhận. Với mã được chấp nhận, PLC false hoặc chưa xác định không mở lại mã; quét tiếp vẫn là Trùng.",
+            "Giá trị kết quả PLC theo mapping của máy: Pass là 1, Fail là 0. Địa chỉ và ladder cần được người phụ trách xác nhận trên thiết bị thực tế."
+          ],
+          "image": {
+            "src": "docs/handbook/images/dashboard-fixture.png",
+            "alt": "Màn hình Thông tin VisionF với nguồn bộ đếm và dữ liệu mẫu",
+            "caption": "Giao diện VisionF được render từ source bằng dữ liệu fixture tổng hợp. Số liệu chỉ minh họa, không phải sản lượng của dây chuyền thật."
+          }
+        },
+        {
+          "id": "cac-ket-qua",
+          "title": "Đọc kết quả quét và PLC độc lập",
+          "table": {
+            "headers": [
+              "Tình huống",
+              "Xử lý hiện tại"
+            ],
+            "rows": [
+              [
+                "PLC chưa kết nối",
+                "Worker có thể trả Lỗi PLC trước bước phân tích mã; không suy ra mã đã được kiểm tra PO."
+              ],
+              [
+                "Mã thuộc PO, chưa quét/kích hoạt",
+                "Consume trong RAM, thử gửi Pass; kết quả quét Pass và PLC được ghi riêng."
+              ],
+              [
+                "Mã đã quét hoặc đã kích hoạt",
+                "Trùng; mã không được mở lại vì lần PLC trước không ACK."
+              ],
+              [
+                "Mã hợp lệ nhưng không thuộc PO",
+                "Không tồn tại; thử gửi Fail."
+              ],
+              [
+                "NoRead / FAIL",
+                "Tín hiệu lỗi đọc riêng; worker thử gửi Fail khi qua các kiểm tra kết nối/dịch vụ."
+              ],
+              [
+                "Mã sai cấu trúc",
+                "Loại mã; khi đang chạy PO thì thử gửi Fail, chưa chạy PO thì không gửi kết quả này."
+              ],
+              [
+                "Mã hợp lệ nhưng chưa chạy PO",
+                "Không có lệnh sản xuất; không gửi kết quả PLC."
+              ],
+              [
+                "Halt hoặc persistence không khỏe",
+                "Không xử lý Pass; cần giải quyết nguyên nhân dịch vụ/dữ liệu."
+              ]
+            ]
+          },
+          "note": "NoRead và FAIL không phân biệt hoa thường. Kết quả PLC thể hiện OK, Failed hoặc Skipped độc lập với Pass/Trùng/Sai cấu trúc."
+        },
+        {
+          "id": "plc-loi",
+          "title": "PLC từ chối hoặc không xác định kết quả",
+          "paragraphs": [
+            "Nếu mã đã được chấp nhận trong RAM rồi PLC từ chối, timeout hoặc mất ACK, mã vẫn bị tiêu thụ. Kết quả quét có thể là Pass trong khi PLC Failed. Luồng hiện tại không tự tạo quarantine hoặc halt bền vững chỉ vì mất ACK.",
+            "Người vận hành cần chủ động dừng luồng và đối soát sản phẩm, PLC, CodeContent cùng PO trước khi quyết định tiếp tục. Không dùng một dòng Pass đơn lẻ để khẳng định sản phẩm đã được thiết bị xử lý thành công."
+          ],
+          "warning": "Không quét lại mã hoặc phát lại Pass để thử lấy ACK. Mã đã consume vẫn Trùng; cần đối soát thực tế và quy trình phục hồi của người phụ trách."
+        },
+        {
+          "id": "ghi-du-lieu",
+          "title": "Ghi bất đồng bộ và giới hạn khi gián đoạn",
+          "paragraphs": [
+            "Worker ghi batch với khoảng mục tiêu 100 ms, có thể lâu hơn khi ổ đĩa hoặc SQLite chậm. Lịch sử/outbox và PO nằm ở các transaction riêng; đây không phải một transaction nguyên tử qua nhiều file.",
+            "RAM acceptance và PLC đi trước lần commit đầu tiên. Mất điện hoặc crash trong cửa sổ này có thể làm mất phần đuôi chưa ghi. Outbox chỉ phục hồi được các ý định đã commit bền vững.",
+            "Lỗi batch giữ nguyên sự kiện để retry và tạm dừng intake tới khi lịch sử/PO đồng bộ. Đổi thiết bị, hoàn tất/hủy, cập nhật và shutdown dùng barrier chung để chờ phần đang chạy; không ép thoát khi barrier báo lỗi."
+          ]
+        },
+        {
+          "id": "hoan-tat-huy",
+          "title": "Hoàn tất hoặc hủy PO",
+          "paragraphs": [
+            "Ứng dụng tự hoàn tất khi các mã đủ điều kiện của PO đã được xử lý và batch cuối đã ghi bền vững. Tiến độ có thể hiển thị thay đổi tạm thời trong RAM trước khi batch áp dụng xong.",
+            "Nút Huỷ PO nằm ở tab Thông tin → card THÔNG TIN SẢN XUẤT. Thao tác này giữ dữ liệu đã có và không hoàn tác các sản phẩm đã qua máy. Hủy chặn gửi Checkee tiếp phiên đó. Trước thao tác, ghi số PO, tiến độ và các mã chưa đồng bộ; không hủy chỉ để bỏ chặn tải PO mới."
+          ]
+        }
+      ],
+      "related": [
+        "doi-chieu-codecontent",
+        "halt-va-doi-soat",
+        "bo-dem-va-xoa-so",
+        "gui-checkee"
+      ],
+      "sources": [
+        "docs/production-order.md",
+        "docs/application-codecontent.md",
+        "TanTienQR/Services/CameraSignalWorker.cs",
+        "src/ClassLibraryMT.Po/ProductionOrderService.cs",
+        "docs/async-scan-persistence-20261127.md",
+        "TanTienQR/Views/InfoView.axaml"
+      ]
+    },
+    {
+      "id": "bo-dem-va-xoa-so",
+      "title": "Bộ đếm PLC, App và tiến độ PO",
+      "category": "Thiết bị",
+      "summary": "Chọn đúng nguồn số đếm, hiểu dấu gạch ngang và phân biệt Xóa số PLC với Xóa lỗi PLC.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "bộ đếm",
+        "số đếm",
+        "Tổng số",
+        "tỷ lệ đạt",
+        "reset",
+        "xóa số",
+        "xóa lỗi",
+        "PLC",
+        "App",
+        "Timeout"
+      ],
+      "sections": [
+        {
+          "id": "ba-nguon",
+          "title": "Ba loại số liệu không thay thế nhau",
+          "table": {
+            "headers": [
+              "Số liệu",
+              "Nguồn",
+              "Vòng đời"
+            ],
+            "rows": [
+              [
+                "Bộ đếm PLC",
+                "Snapshot đọc từ PLC",
+                "Theo trạng thái và ladder của thiết bị."
+              ],
+              [
+                "Bộ đếm App",
+                "Kết quả xử lý camera trong ứng dụng",
+                "Từ lúc mở ứng dụng; restart bắt đầu từ 0."
+              ],
+              [
+                "Tiến độ PO",
+                "Trạng thái mã RAM và dữ liệu PO",
+                "Có giai đoạn RAM trước batch; dữ liệu đã ghi giữ qua restart."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Đổi nguồn hiển thị chỉ thay số đang xem. Đọc snapshot, làm mới giao diện hoặc đổi PO không tự cộng hay xóa số. Xóa số PLC không xóa lịch sử quét, trạng thái mã PO hoặc bộ đếm App."
+          ]
+        },
+        {
+          "id": "doc-so",
+          "title": "Đọc Tổng số, Pass, Fail và tỷ lệ đạt",
+          "paragraphs": [
+            "Ở nguồn PLC, cần một snapshot đầy đủ và hợp lệ. Nếu bất kỳ giá trị đọc cần thiết nào lỗi, giao diện hiển thị dấu gạch ngang thay vì ghép số mới với số cũ. Đây là trạng thái thiếu dữ liệu, không phải số 0.",
+            "Fail hiển thị mặc định gồm số lỗi gốc cộng Timeout. Nếu ladder đã cộng Timeout trong thanh ghi Fail, quản trị cần chọn Bộ đếm Fail đã gồm Timeout để tránh cộng hai lần. Tỷ lệ đạt được tính từ Pass/Total của chính nguồn đang chọn; Total bằng 0 cho tỷ lệ 0%."
+          ],
+          "note": "App tăng Pass cho mã đã được nhận vào PO dù PLC không ACK; các kết quả không Pass vào Fail. Vì vậy Pass/Fail App không đồng nghĩa số sản phẩm cơ cấu máy đã cho qua/loại."
+        },
+        {
+          "id": "xoa-so",
+          "title": "Thực hiện Xóa số PLC",
+          "steps": [
+            "Xác nhận nhu cầu reset và ghi số trước thao tác theo quy trình ca.",
+            "Đăng nhập vai trò có quyền chỉnh cấu hình.",
+            "Kiểm tra PLC đang bật và địa chỉ reset của đúng máy đã được xác nhận, cấu hình.",
+            "Bấm Xóa số PLC và đọc thông báo kết quả.",
+            "Đợi lần đọc PLC tiếp theo rồi đối chiếu số trên giao diện và thiết bị."
+          ],
+          "paragraphs": [
+            "Nút bị khóa khi chưa có địa chỉ, PLC tắt, intake tạm dừng, lệnh đang gửi hoặc người dùng thiếu quyền. ACK chỉ xác nhận PLC nhận lệnh; ứng dụng không tự đặt snapshot về 0."
+          ]
+        },
+        {
+          "id": "xoa-loi",
+          "title": "Xóa lỗi PLC là lệnh riêng",
+          "paragraphs": [
+            "Xóa lỗi PLC dùng một word riêng do ladder quy định. Chỉ phát khi người có quyền chủ động bấm; làm mới, heartbeat và đổi nguồn không tự phát lệnh. Lệnh này không xóa halt của PO, dấu pending hoặc lỗi local.",
+            "Các địa chỉ Reset/Clear không có mapping mặc định áp cho mọi máy. Không điền địa chỉ phỏng đoán hoặc lấy từ máy khác. Mọi thay đổi cần được người phụ trách thiết bị xác nhận."
+          ],
+          "warning": "Xóa lỗi PLC không sửa lỗi persistence, hoàn tác mã đã consume hoặc xác nhận một lượt PLC mất ACK. Cần đối soát nguyên nhân thực tế trước khi phục hồi."
+        }
+      ],
+      "related": [
+        "halt-va-doi-soat",
+        "van-hanh-camera-plc",
+        "dang-nhap-va-phan-quyen"
+      ],
+      "sources": [
+        "docs/plc-counters.md",
+        "docs/application-codecontent.md",
+        "TanTienQR/Views/InfoView.axaml",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "tra-cuu-ma",
+      "title": "Tra cứu mã và đọc lịch sử",
+      "category": "Sản xuất",
+      "summary": "Tìm đúng CodeContent, xem PO nguồn và tách biệt kết quả quét, PLC với kết quả gửi Checkee.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "tra cứu",
+        "tìm mã",
+        "lịch sử",
+        "Raw",
+        "CodeContent",
+        "Checkee",
+        "đã gửi",
+        "PDA"
+      ],
+      "sections": [
+        {
+          "id": "cach-tra-cuu",
+          "title": "Tra cứu bằng toàn bộ mã",
+          "steps": [
+            "Mở tab Tra cứu mã.",
+            "Dán nguyên CodeContent hoặc sử dụng tay quét đã được cấu hình.",
+            "Thực hiện tra cứu và đọc đầy đủ nội dung kết quả.",
+            "Kiểm tra số PO và thời điểm của bản ghi; cùng một CodeContent có thể thuộc các PO độc lập."
+          ],
+          "paragraphs": [
+            "Tra cứu dùng so sánh nguyên chuỗi, phân biệt hoa/thường. Không tìm theo một phần URL hoặc serial. Khi không thấy kết quả, kiểm tra chuỗi đầy đủ và nguồn dữ liệu trước khi kết luận mã chưa từng tồn tại."
+          ],
+          "image": {
+            "src": "docs/handbook/images/tra-cuu-checkee-fixture.png",
+            "alt": "Màn hình tra cứu mã và chi tiết gửi Checkee bằng dữ liệu mẫu",
+            "caption": "Giao diện tra cứu được render từ source với dữ liệu fixture. Kết quả quét, PLC và gửi Checkee hiển thị riêng; không phải phản hồi từ dịch vụ thật."
+          }
+        },
+        {
+          "id": "doc-trang-thai",
+          "title": "Đọc từng lớp trạng thái",
+          "table": {
+            "headers": [
+              "Lớp",
+              "Câu hỏi được trả lời"
+            ],
+            "rows": [
+              [
+                "Kết quả quét",
+                "Ứng dụng đã chấp nhận mã vào PO hay loại vì Trùng/Sai cấu trúc/Không tồn tại/NoRead?"
+              ],
+              [
+                "Kết quả PLC",
+                "Lệnh có được gửi và PLC có xác nhận hay không?"
+              ],
+              [
+                "Trạng thái gửi Checkee",
+                "Mã đang chờ, đã gửi, bị từ chối hay chưa xác định?"
+              ],
+              [
+                "PO và thời gian",
+                "Bản ghi thuộc lệnh và lần xử lý nào?"
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Pass local không chứng minh PLC đã ACK hoặc server đã kích hoạt. Một mã Pass có thể đi cùng PLC Failed và Checkee Pending/Failed; cần đọc riêng từng lớp. Lịch sử xuất hiện sau bước ghi bất đồng bộ, không phải bằng chứng rằng mọi dữ liệu đã commit ngay lúc callback nhận mã."
+          ]
+        },
+        {
+          "id": "lich-su-batch",
+          "title": "Mở lịch sử gửi Checkee",
+          "steps": [
+            "Trong Tra cứu mã, xem vùng lịch sử gửi Checkee.",
+            "Chọn một lần gửi để xem snapshot mã, PO, HTTP và thông điệp của lần đó.",
+            "Đối chiếu kết quả của batch với trạng thái hiện hành của mã.",
+            "Nếu có lần gửi lại, kiểm tra lần mới nhất; một lỗi cũ không có nghĩa mã hiện vẫn Failed."
+          ],
+          "paragraphs": [
+            "Ứng dụng giữ tối đa 60 lần gửi batch gần nhất. Lịch sử trước khi tính năng được cài đặt không được tự dựng lại. Kết quả từng mã trong một batch được ghi theo phản hồi batch vì API không cung cấp danh sách xác nhận riêng cho từng mã."
+          ]
+        },
+        {
+          "id": "tra-cuu-tay-quet-pda",
+          "title": "Tay quét và PDA",
+          "paragraphs": [
+            "Cổng tay quét được mở khi tab Tra cứu mã hoặc Thêm mã đang hoạt động và đóng khi rời tab hoặc đăng xuất. Nếu báo Không có tay quét, kiểm tra kết nối/cổng rồi mở lại tab để thử kết nối mới.",
+            "Trang PDA tra cứu chỉ đọc lịch sử quét, không thêm mã. Dùng đúng địa chỉ do máy hiển thị và mạng vận hành được quản trị cho phép. Không nhầm trang tra cứu với trang Thêm mã."
+          ]
+        }
+      ],
+      "related": [
+        "doi-chieu-codecontent",
+        "gui-checkee",
+        "loi-gui-checkee",
+        "them-ma-thu-cong"
+      ],
+      "sources": [
+        "docs/application-codecontent.md",
+        "docs/manual-activation.md",
+        "docs/checkee-codecontent.md",
+        "TanTienQR/Views/CodeLookupView.axaml",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "them-ma-thu-cong",
+      "title": "Thêm mã bằng tay quét, nhập tay hoặc PDA",
+      "category": "Sản xuất",
+      "summary": "Nhận mã thủ công theo đúng PO và kiểm tra lịch sử trước khi thử lại một thao tác chưa xác nhận.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành"
+      ],
+      "keywords": [
+        "thêm mã",
+        "nhập tay",
+        "handheld",
+        "tay quét",
+        "COM",
+        "PDA",
+        "manual activation",
+        "Interrupted"
+      ],
+      "sections": [
+        {
+          "id": "dieu-kien",
+          "title": "Điều kiện mã được nhận",
+          "paragraphs": [
+            "Nguồn nhập tay, COM và PDA dùng cùng quy tắc PO. Mã cần có cấu trúc GS1 hợp lệ, GTIN đúng checksum và khớp PO đang chạy, toàn bộ CodeContent phải tồn tại chính xác và chưa được quét/kích hoạt.",
+            "Nhánh thủ công có thể hoạt động khi camera hoặc PLC mất kết nối và không phát lệnh PLC. Điều này không thay thế quy trình kiểm tra sản phẩm vật lý của nhà máy."
+          ],
+          "note": "Nhiều nguồn gửi cùng mã chỉ được chấp nhận một lần. Giữ nguyên chữ hoa/thường và toàn bộ nội dung mã.",
+          "image": {
+            "src": "docs/handbook/images/them-ma-fixture.png",
+            "alt": "Màn hình Thêm mã VisionF với kết quả minh họa",
+            "caption": "Giao diện Thêm mã được render từ source bằng thiết bị giả và dữ liệu fixture tổng hợp. Không có kết nối tay quét, PLC hoặc Checkee thật."
+          }
+        },
+        {
+          "id": "nhap-tren-may",
+          "title": "Nhập trên máy tính hoặc tay quét COM",
+          "steps": [
+            "Kiểm tra số PO đang chạy.",
+            "Mở tab Thêm mã và đọc trạng thái tay quét.",
+            "Nhập/dán nguyên mã rồi bấm Thêm mã; với tay quét COM, đủ khung CR hoặc LF sẽ tự gửi.",
+            "Đọc thông báo kết quả và dòng mới trong lịch sử 10 lần thêm gần nhất.",
+            "Nếu báo đang lưu/đồng bộ PO, chờ tiến trình ghi và kiểm tra lại trong Tra cứu mã."
+          ],
+          "paragraphs": [
+            "CRLF chỉ tạo một lần thêm. Nếu không có tay quét, mỗi lần vào tab chỉ thử kết nối một lần; sau khi khắc phục kết nối, mở lại tab để thử mới. Khung quá dài hoặc chưa kết thúc có thể bị bỏ."
+          ]
+        },
+        {
+          "id": "nhap-pda",
+          "title": "Thêm mã từ PDA",
+          "steps": [
+            "Mở địa chỉ trang Thêm mã được hiển thị trên máy ứng dụng, bằng thiết bị trong mạng vận hành đã cho phép.",
+            "Xác nhận đang ở trang thêm mã, không phải trang tra cứu.",
+            "Quét hoặc nhập nguyên mã và theo dõi kết quả trả về.",
+            "Khi mất kết nối hoặc không nhận được trả lời, xem lịch sử trước khi gửi lại.",
+            "Ghi ID lần thêm và thời điểm nếu cần chuyển kỹ thuật đối soát."
+          ],
+          "paragraphs": [
+            "Listener PDA hoạt động độc lập với việc đang mở tab Thêm mã trên desktop. Nếu PDA không kết nối, kiểm tra trạng thái PDA và nhờ quản trị xác minh listener, quyền hệ điều hành và firewall; desktop thêm thành công không chứng minh PDA đã kết nối được."
+          ]
+        },
+        {
+          "id": "khi-chua-chot",
+          "title": "Đã nhận chưa phải đã ghi xong mọi dữ liệu",
+          "paragraphs": [
+            "Thông báo thành công bước nhận nghĩa là mã đã được chấp nhận trong bộ nhớ và sự kiện đã vào hàng đợi ghi. Bộ ghi phải hoàn tất lịch sử quét, outbox và cập nhật đúng PO trước khi mã đủ điều kiện gửi Checkee.",
+            "Nếu ứng dụng bị gián đoạn, bản ghi Pending chưa chốt có thể chuyển Interrupted để đối chiếu với lịch sử quét. Lỗi lưu nhật ký riêng không biến mã đã nhận thành một mã an toàn để gửi lại."
+          ],
+          "warning": "Không lặp thao tác chỉ vì mất thông báo thành công. Tra cứu nguyên mã, lịch sử lần thêm và PO trước khi quyết định thử lại."
+        }
+      ],
+      "related": [
+        "tra-cuu-ma",
+        "doi-chieu-codecontent",
+        "gui-checkee",
+        "xu-ly-su-co"
+      ],
+      "sources": [
+        "docs/manual-activation.md",
+        "TanTienQR/Views/ManualActivationView.axaml",
+        "TanTienQR/Services/CameraSignalWorker.cs",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "gui-checkee",
+      "title": "Theo dõi gửi mã lên Checkee",
+      "category": "Đồng bộ",
+      "summary": "Hiểu phiên gửi theo PO, metadata GTIN/lô và ba nhóm chờ gửi, đã gửi, gửi lỗi.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "Checkee",
+        "đồng bộ",
+        "kích hoạt",
+        "Bật gửi",
+        "chờ gửi",
+        "Pending",
+        "Sent",
+        "GTIN",
+        "lô"
+      ],
+      "sections": [
+        {
+          "id": "khi-nao-gui",
+          "title": "Mã nào đủ điều kiện gửi?",
+          "paragraphs": [
+            "Checkee chỉ nhận các mã Pass đã được persistence xác nhận và được chấp nhận vào đúng PO của phiên gửi. Worker đối chiếu cả số PO, thời điểm tạo và GTIN; mã khác danh tính lệnh hoặc sai GTIN vẫn chờ đối soát.",
+            "Phiên gửi được mở khi ứng dụng quan sát PO đang Running. Khi PO tự hoàn tất, phiên đó được giữ để gửi hết các mã đã nhận, kể cả mã cuối. PO mới thay phiên; hủy PO chặn gửi tiếp. Khi mở ứng dụng, worker không tự chọn các PO lịch sử đã hoàn tất để gửi."
+          ],
+          "note": "Kết quả Checkee được lưu ở trạng thái gửi của bản ghi quét, không đồng nghĩa cờ kích hoạt trong dữ liệu PO. Quét Pass, PLC ACK và server xác nhận là ba trạng thái cần đọc riêng."
+        },
+        {
+          "id": "metadata",
+          "title": "GTIN và lô lấy từ PO",
+          "paragraphs": [
+            "GTIN của request giữ đúng biểu diễn nguồn trong metadata PO, không tự thêm số 0 để thành 14 số. Mã lô lấy từ metadata lot, lotNo, batchCode hoặc batchNo; nếu thiếu thì dùng số PO.",
+            "Tại bước tạo payload Checkee, URL phù hợp có phần /21/{serial} được tách serial, loại query/fragment và giải mã percent escape một lần. Đây là phép chuyển đổi của giao thức gửi; CodeContent trong PO, lịch sử và tra cứu luôn giữ nguyên."
+          ],
+          "warning": "Không đổi mã gốc hoặc tự sửa GTIN để khắc phục một lần gửi lỗi. Chuyển lỗi metadata cho người phụ trách PO và hệ thống Checkee."
+        },
+        {
+          "id": "monitor",
+          "title": "Sử dụng monitor gửi",
+          "steps": [
+            "Mở Tra cứu mã và xem vùng monitor Checkee.",
+            "Kiểm tra Bật gửi cùng thông điệp trạng thái worker.",
+            "Xem các nhóm Mã đang chờ gửi, Mã đã gửi và Mã gửi lỗi.",
+            "Chọn lần gửi trong lịch sử để xem chi tiết PO, mã và phản hồi batch.",
+            "Khi bàn giao, ghi riêng số chờ, số lỗi và các lần chưa xác định."
+          ],
+          "paragraphs": [
+            "Tắt Bật gửi ngăn các lượt mới; lượt đã gửi có thể đang hoàn tất. Trong bảo trì/cập nhật, gửi bị tạm dừng qua cùng cổng bảo trì để ứng dụng chờ các tác vụ đang chạy."
+          ]
+        },
+        {
+          "id": "hieu-thanh-cong",
+          "title": "Thành công phải có xác nhận hợp lệ",
+          "paragraphs": [
+            "Chỉ phản hồi envelope status=true xác nhận batch OK. HTTP200 với status=false vẫn là thất bại; HTTP200 thiếu envelope hợp lệ là Chưa xác định. Trường activeSerials không được hiểu là số mã riêng của request đã được chấp nhận.",
+            "Trạng thái gửi không đổi kết quả quét. Một mã từng Pass nhưng Checkee từ chối vẫn giữ lịch sử Pass và nguyên CodeContent để đối chiếu."
+          ]
+        }
+      ],
+      "related": [
+        "loi-gui-checkee",
+        "tra-cuu-ma",
+        "van-hanh-camera-plc",
+        "sao-luu-va-ban-giao"
+      ],
+      "sources": [
+        "docs/checkee-codecontent.md",
+        "docs/manual-activation.md",
+        "TanTienQR/Services/CheckeeSendWorker.cs",
+        "TanTienQR/Views/CodeLookupView.axaml",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "loi-gui-checkee",
+      "title": "Xử lý chờ gửi, gửi lỗi và chưa xác định",
+      "category": "Đồng bộ",
+      "summary": "Chọn đúng hành động khi mất mạng, server từ chối hoặc một lần gửi chưa nhận được xác nhận.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "Checkee lỗi",
+        "mất mạng",
+        "offline",
+        "retry",
+        "gửi lại",
+        "Failed",
+        "Pending",
+        "Unknown",
+        "HTTP200",
+        "Chưa xác định"
+      ],
+      "sections": [
+        {
+          "id": "phan-loai-loi",
+          "title": "Xác định nhóm trước khi gửi lại",
+          "table": {
+            "headers": [
+              "Trạng thái",
+              "Ý nghĩa",
+              "Hành động"
+            ],
+            "rows": [
+              [
+                "Pending / Chờ gửi",
+                "Chưa đủ điều kiện hoặc lỗi transport được xác định là tạm thời.",
+                "Đọc lý do, kiểm tra phiên PO/kết nối; theo dõi chu kỳ sau."
+              ],
+              [
+                "Failed / Gửi lỗi",
+                "Server từ chối HTTP hoặc nghiệp vụ.",
+                "Xử lý nguyên nhân rồi chủ động Gửi lại mã lỗi."
+              ],
+              [
+                "Chưa xác định",
+                "Lượt gửi chưa có xác nhận tin cậy hoặc ứng dụng bị gián đoạn.",
+                "Đối soát phía Checkee và lịch sử trước quyết định gửi lại."
+              ],
+              [
+                "Sent / Đã gửi",
+                "Batch có xác nhận thành công hợp lệ.",
+                "Giữ nguyên; không reset vì một lần cũ từng lỗi."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Lỗi gửi không làm đổi quét Pass thành Fail. Các lớp quét, PLC và gửi là những bằng chứng độc lập."
+          ]
+        },
+        {
+          "id": "mat-mang",
+          "title": "Khi mạng bị gián đoạn",
+          "steps": [
+            "Ghi thời điểm, số PO và thông điệp worker.",
+            "Kiểm tra mạng theo quy trình vận hành, tránh đổi cấu hình tùy tiện.",
+            "Với lỗi transport đã xác định, worker giữ Pending để thử ở chu kỳ sau khi điều kiện phiên gửi còn hợp lệ.",
+            "Khi mạng trở lại, kiểm tra số chờ giảm và có lịch sử thành công.",
+            "Nếu đã đổi PO, hủy PO hoặc mở lại ứng dụng, kiểm tra phiên gửi; không mặc định mọi PO cũ sẽ tự được chọn gửi."
+          ],
+          "paragraphs": [
+            "Lưu trạng thái tại máy giúp giữ bằng chứng khi offline, nhưng không bảo đảm server đã nhận. Nếu có Chưa xác định, chuyển sang đối soát thay vì bấm gửi liên tục."
+          ]
+        },
+        {
+          "id": "gui-lai-loi",
+          "title": "Khi server từ chối",
+          "steps": [
+            "Chọn lần gửi lỗi trong lịch sử và đọc HTTP cùng thông điệp.",
+            "Đối chiếu GTIN/lô của PO và trạng thái lô trên Checkee với người phụ trách.",
+            "Khắc phục cấu hình hoặc dữ liệu nguồn theo quyền được giao.",
+            "Xác nhận Bật gửi, đúng phiên PO và các bản ghi đang Failed.",
+            "Bấm Gửi lại mã lỗi, rồi kiểm tra một lần gửi mới và trạng thái hiện hành."
+          ],
+          "paragraphs": [
+            "Gửi lại tạo lịch sử mới và giữ lần lỗi cũ. Nút lấy mã Failed hiện hành, không reset các mã đã Sent chỉ vì trong lịch sử từng lỗi. Khả năng chấp nhận còn phụ thuộc trạng thái và metadata trên Checkee."
+          ]
+        },
+        {
+          "id": "chua-xac-dinh",
+          "title": "Khi kết quả chưa xác định",
+          "paragraphs": [
+            "Ứng dụng lưu snapshot lần gửi trước khi gọi mạng. Nếu bị gián đoạn trước xác nhận, lịch sử giữ Chưa xác định qua restart và không tự gửi lần nữa. HTTP200 không có envelope hợp lệ cũng chưa đủ bằng chứng thành công."
+          ],
+          "steps": [
+            "Giữ số lần gửi, thời điểm, PO và danh sách mã của snapshot.",
+            "Nhờ đầu mối Checkee đối soát kết quả phía server.",
+            "Ghi quyết định phục hồi và chỉ gửi lại theo quy trình sau đối soát.",
+            "Kiểm tra lần gửi mới và lưu kết quả vào hồ sơ giao ca."
+          ],
+          "warning": "Không đánh dấu đã gửi bằng suy đoán và không dùng quét lại sản phẩm để sửa lỗi gửi Checkee."
+        }
+      ],
+      "related": [
+        "gui-checkee",
+        "tra-cuu-ma",
+        "sao-luu-va-ban-giao"
+      ],
+      "sources": [
+        "docs/checkee-codecontent.md",
+        "TanTienQR/Services/CheckeeSendWorker.cs",
+        "TanTienQR/ViewModels/CodeLookupViewModel.cs"
+      ]
+    },
+    {
+      "id": "halt-va-doi-soat",
+      "title": "Dừng nhận mã và đối soát an toàn",
+      "category": "Xử lý sự cố",
+      "summary": "Phân biệt dừng do dữ liệu với lỗi ACK PLC; bảo toàn bằng chứng và tránh phát lại mã đã được nhận.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "halt",
+        "halted",
+        "MÁY ĐÃ DỪNG",
+        "pending",
+        "mất ACK",
+        "Ready",
+        "lỗi PLC",
+        "đối soát",
+        "khôi phục"
+      ],
+      "sections": [
+        {
+          "id": "phan-biet-nguyen-nhan",
+          "title": "Phân biệt hai tình huống cần đối soát",
+          "paragraphs": [
+            "Ứng dụng có thể dừng hoặc tạm khóa nhận mã khi persistence lỗi, hàng đợi chịu áp lực, PO có dấu halt hoặc dữ liệu phục hồi không hợp lệ. Một banner MÁY ĐÃ DỪNG yêu cầu đọc nguyên nhân và đối chiếu mã, PLC cùng dữ liệu PO.",
+            "Lỗi ACK PLC sau khi mã đã được nhận là tình huống khác: mã đã consume trong RAM vẫn giữ kết quả Pass cùng kết quả PLC riêng. Luồng này không tự tạo quarantine/halt bền vững chỉ vì PLC false hoặc mất ACK. Người vận hành cần chủ động dừng và đối soát khi kết quả thiết bị không rõ."
+          ],
+          "warning": "Không suy ra Pass nghĩa là PLC đã nhận, không suy ra PLC lỗi nghĩa là mã còn chưa tiêu thụ."
+        },
+        {
+          "id": "hanh-dong-dau",
+          "title": "Việc cần làm ngay",
+          "steps": [
+            "Dừng đưa thêm sản phẩm vào luồng theo quy trình của dây chuyền khi kết quả thiết bị hoặc dữ liệu chưa rõ.",
+            "Giữ sản phẩm và nguyên CodeContent liên quan để tránh đưa qua lần nữa.",
+            "Ghi thông báo, số PO, thời điểm và trạng thái riêng của kết quả quét/PLC.",
+            "Giữ lịch sử quét, lịch sử gửi và log; nếu mới nhận nhưng chưa ghi xong, không ép đóng ứng dụng.",
+            "Báo người phụ trách vận hành/PLC và quản trị dữ liệu để đối soát."
+          ],
+          "paragraphs": [
+            "Không sửa database, xóa pending/halt cũ hoặc đổi cấu hình để bỏ chặn. Restart không phải bằng chứng phục hồi thành công và có thể làm mất phần đuôi còn trong RAM chưa commit."
+          ]
+        },
+        {
+          "id": "ba-bang-chung",
+          "title": "Đối chiếu ba nhóm bằng chứng",
+          "table": {
+            "headers": [
+              "Nhóm",
+              "Cần làm rõ"
+            ],
+            "rows": [
+              [
+                "Sản phẩm và thiết bị",
+                "Sản phẩm ở đâu; PLC/ladder có nhận và xử lý kết quả không?"
+              ],
+              [
+                "Ứng dụng và PO",
+                "Mã đã consume trong RAM, đã vào lịch sử/outbox và đã áp dụng PO tới đâu?"
+              ],
+              [
+                "Thời điểm và lịch sử",
+                "Lượt camera, kết quả PLC, EventId và các lần ghi/gửi nào tương ứng?"
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Mã đã consume không tự được mở lại sau ACK thất bại. Các transaction lịch sử/outbox và PO có thể ở các mốc khác nhau; cần kiểm tra trước khi đổi trạng thái hoặc thử lại."
+          ]
+        },
+        {
+          "id": "persistence-loi",
+          "title": "Khi hàng đợi hoặc database có lỗi",
+          "paragraphs": [
+            "Hệ thống dành trước dung lượng ghi cho từng lượt, kể cả kết quả bị loại. Khi gần đầy, intake tạm dừng trước khi vượt dung lượng. Batch lỗi giữ nguyên sự kiện và thử lại; không coi việc giao diện dừng là được phép xóa dữ liệu.",
+            "Sau khởi động, hệ thống replay outbox đã commit trước khi phục hồi PO và mở worker/Ready. Thiếu file PO, thiếu mã hoặc lệch danh tính dữ liệu sẽ chặn khởi động thay vì tạo dữ liệu rỗng để tiếp tục.",
+            "Chỉ các dữ liệu đã commit được bảo vệ bởi phục hồi outbox. Mất điện/crash trước lần ghi đầu có thể mất phần đuôi còn trong RAM."
+          ]
+        },
+        {
+          "id": "tiep-tuc",
+          "title": "Điều kiện trở lại vận hành",
+          "steps": [
+            "Người phụ trách xác định kết quả thiết bị và tình trạng ghi dữ liệu thực tế.",
+            "Ghi người xác nhận, thời điểm và quyết định xử lý sản phẩm/mã.",
+            "Kiểm tra ứng dụng đã đồng bộ lịch sử/PO và không còn lỗi chặn trước khi tiếp tục.",
+            "Theo dõi lượt đầu sau phục hồi theo quy trình nghiệm thu của dây chuyền."
+          ],
+          "paragraphs": [
+            "Xóa số PLC và Xóa lỗi PLC là các lệnh riêng; không hoàn tác consume trong RAM, xóa halt PO hoặc sửa lỗi database. Mô phỏng đào tạo không xác nhận mapping và hành vi ladder trên máy thật."
+          ]
+        }
+      ],
+      "related": [
+        "van-hanh-camera-plc",
+        "bo-dem-va-xoa-so",
+        "sao-luu-va-ban-giao",
+        "xu-ly-su-co"
+      ],
+      "sources": [
+        "docs/production-order.md",
+        "docs/application-codecontent.md",
+        "docs/plc-counters.md",
+        "TanTienQR/Views/InfoView.axaml",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "may-in-g10",
+      "title": "Vận hành máy in G10",
+      "category": "Thiết bị",
+      "summary": "Phân biệt kết nối dữ liệu với màn hình RDP, theo dõi hàng đợi và tránh gửi lại khi chưa rõ đã in hay chưa.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "máy in",
+        "G10",
+        "RDP",
+        "buffer",
+        "Printed",
+        "Sent",
+        "NoResponse",
+        "tạm dừng in",
+        "printer"
+      ],
+      "sections": [
+        {
+          "id": "chuan-bi",
+          "title": "Kiểm tra module và quyền máy in",
+          "steps": [
+            "Kiểm tra license hợp lệ có gói Máy in + gói bán kèm.",
+            "Trong Cấu hình, kiểm tra module máy in đã được bật và thông tin kết nối được người phụ trách xác nhận.",
+            "Sau thay đổi kết nối máy in, lưu và khởi động lại ứng dụng theo hướng dẫn.",
+            "Mở Máy in để xem trạng thái kết nối, mực và buffer.",
+            "Xác nhận đúng PO đang chạy và số lượng cần gửi trước khi cấp mã."
+          ],
+          "paragraphs": [
+            "Module lấy mã của PO đang chạy chưa kích hoạt và chưa có trạng thái in hoàn tất. Nội dung gửi là nguyên CodeContent; trạng thái in được lưu riêng và không thay thế trạng thái kích hoạt."
+          ]
+        },
+        {
+          "id": "du-lieu-man-hinh",
+          "title": "Dữ liệu TCP và màn hình RDP độc lập",
+          "paragraphs": [
+            "Trên Windows, tab Máy in có thể nhúng màn hình RDP của G10. Trạng thái Dữ liệu và Màn hình hiển thị riêng; kết nối màn hình không chứng minh kênh dữ liệu gửi mã hoạt động và ngược lại.",
+            "Đăng nhập máy in lưu mật khẩu trong Windows Credential Manager theo người dùng Windows. Ngắt màn hình hoặc đổi tab không tự gửi START/STOP/CLR/RESET, không gửi lại mã và không đổi trạng thái PO. Linux dùng in TCP nhưng chưa hỗ trợ màn hình remote nhúng."
+          ],
+          "bullets": [
+            "Kết nối: bắt đầu phiên màn hình khi tài khoản/chứng thư thiết bị đã phù hợp.",
+            "Ngắt: ngừng phiên và ngăn tự kết nối lại cho tới khi chủ động kết nối.",
+            "Phóng to: thu gọn cột thao tác trong tab.",
+            "Lỗi tài khoản hoặc chứng thư cần được xử lý tại cấu hình/thiết bị; không lặp mật khẩu liên tục."
+          ]
+        },
+        {
+          "id": "lenh-dieu-khien",
+          "title": "Chọn đúng lệnh điều khiển",
+          "table": {
+            "headers": [
+              "Nút",
+              "Tác dụng"
+            ],
+            "rows": [
+              [
+                "Bật in / Tạm dừng in",
+                "START / STOP; tạm dừng không xóa buffer."
+              ],
+              [
+                "Xóa buffer",
+                "Bỏ dữ liệu cũ trong máy in; chỉ dùng sau xác nhận."
+              ],
+              [
+                "Reset số đếm",
+                "Đặt lại số đếm đã in trên máy in."
+              ],
+              [
+                "Vệ sinh đầu in",
+                "Chạy chu trình vệ sinh đầu phun."
+              ],
+              [
+                "Test phun JET",
+                "Phun thử kiểm tra đầu in."
+              ],
+              [
+                "Danh sách bản tin",
+                "Đọc danh sách file bản tin của thiết bị."
+              ]
+            ]
+          },
+          "warning": "Các lệnh ảnh hưởng trực tiếp máy in. Phân biệt tạm dừng với xóa buffer và tuân theo quy trình thiết bị trước khi bấm."
+        },
+        {
+          "id": "trang-thai-in",
+          "title": "Theo dõi trạng thái mã và mất kết nối",
+          "table": {
+            "headers": [
+              "Trạng thái",
+              "Cách hiểu"
+            ],
+            "rows": [
+              [
+                "Pending",
+                "Chưa active, chưa gửi vào máy in."
+              ],
+              [
+                "Sent",
+                "Đã ghi nhận lần gửi; đang chờ máy in xác nhận in."
+              ],
+              [
+                "Printed",
+                "Có xác nhận BACK được ghép với mã đã nhận MFD|OK."
+              ],
+              [
+                "NoResponse",
+                "Mã đã active nhưng không có xác nhận BACK; cần đối soát."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Ứng dụng ghi Sent trước khi truyền TCP. Nếu mất kết nối sau mốc này, không tự gửi lại để tránh in trùng. Các mã Printed hoặc NoResponse không được lấy lại. Kiểm tra thiết bị, buffer và lịch sử theo từng mã trước quyết định tiếp tục."
+          ],
+          "note": "Kết nối firmware, phản hồi in, chứng thư và phiên HMI phải được nghiệm thu trên G10 thật; mô phỏng hoặc kiểm thử phần mềm không thay thế kiểm tra đó."
+        }
+      ],
+      "related": [
+        "nhan-va-chuan-bi-po",
+        "license-va-cap-nhat",
+        "sao-luu-va-ban-giao"
+      ],
+      "sources": [
+        "docs/printing.md",
+        "TanTienQR/Views/PrintView.axaml"
+      ]
+    },
+    {
+      "id": "camera-va-ket-noi",
+      "title": "Camera, tay quét và MultiConnect",
+      "category": "Thiết bị",
+      "summary": "Nhận diện đường dữ liệu của thiết bị, kiểm tra frame và xác định đúng nơi mất kết nối.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "camera mất kết nối",
+        "TCP",
+        "Serial",
+        "RS232",
+        "UDP",
+        "MultiConnect",
+        "gateway",
+        "không có tay quét",
+        "CRLF"
+      ],
+      "sections": [
+        {
+          "id": "cac-duong-ket-noi",
+          "title": "Xác định đường mã đang sử dụng",
+          "paragraphs": [
+            "Camera worker là TCP client nhận frame text UTF-8 kết thúc bằng CR hoặc LF. Máy có thể nối trực tiếp camera hoặc nối qua MultiConnect, nơi chuyển nguồn Serial/RS232, TCP client hoặc UDP sang TCP server.",
+            "Mỗi kênh gateway chạy độc lập. Một kênh mất COM hoặc mất upstream không có nghĩa các kênh khác đều hỏng. Người vận hành cần biết nguồn và kênh của dây chuyền để tránh kiểm tra nhầm thiết bị."
+          ],
+          "steps": [
+            "Xem trạng thái camera và tên kênh đang được sử dụng.",
+            "Xác nhận địa chỉ/kết nối theo hồ sơ của máy với quản trị; không sao chép cấu hình của chuyền khác.",
+            "Nếu qua gateway, kiểm tra nguồn đầu vào rồi đầu ra TCP.",
+            "Chỉ đưa lại sản phẩm khi đúng PO và cổng nhận đã sẵn sàng."
+          ]
+        },
+        {
+          "id": "monitor-multiconnect",
+          "title": "Dùng tab MultiConnect để khoanh vùng",
+          "paragraphs": [
+            "Tab MultiConnect trong menu Thêm hiển thị Dữ liệu vào và Dữ liệu ra, mỗi bên có các frame gần nhất. Đầu ra có số client đang nhận; thanh trạng thái cho biết gateway bật/tắt và số kênh chạy."
+          ],
+          "table": {
+            "headers": [
+              "Quan sát",
+              "Điểm cần kiểm tra"
+            ],
+            "rows": [
+              [
+                "Không có dữ liệu vào",
+                "Nguồn upstream, COM/driver, cáp, thiết bị hoặc kênh chưa bật."
+              ],
+              [
+                "Có vào nhưng không có client nhận",
+                "Kết nối TCP từ ứng dụng tới đầu ra gateway."
+              ],
+              [
+                "Có frame nhưng mã sai cấu trúc",
+                "Nội dung nguyên frame và quy ước kết thúc mã."
+              ],
+              [
+                "Tab trống trong khi tool gateway riêng chạy",
+                "Tab chỉ giám sát gateway trong ứng dụng; không nhận IPC từ tool riêng."
+              ]
+            ]
+          },
+          "note": "Nút xóa dữ liệu ở monitor chỉ xóa bộ đệm hiển thị, không dừng luồng chuyển tiếp."
+        },
+        {
+          "id": "tay-quet",
+          "title": "Tay quét COM không kết nối",
+          "steps": [
+            "Mở Tra cứu mã hoặc Thêm mã; đây là các tab mở cổng tay quét.",
+            "Nếu báo Không có tay quét, kiểm tra dây, driver, tên cổng và thiết bị có đang bị phần mềm khác chiếm không.",
+            "Nhờ quản trị kiểm tra chế độ/cổng/tốc độ truyền theo hồ sơ thiết bị.",
+            "Rời rồi mở lại tab để có lần thử kết nối mới.",
+            "Quét và kiểm tra nguyên mã trong kết quả; không tự thêm ký tự vào mã để vượt lỗi cấu trúc."
+          ],
+          "paragraphs": [
+            "Rời tab hoặc đăng xuất đóng kết nối tay quét. Dấu phân cách GS1 được giữ nguyên; CR/LF dùng kết thúc frame, CRLF không tạo hai lần thêm."
+          ]
+        },
+        {
+          "id": "thay-doi-cau-hinh",
+          "title": "Thay đổi kết nối có kiểm soát",
+          "paragraphs": [
+            "Người có quyền chỉnh cấu hình chịu trách nhiệm xác nhận endpoint, địa chỉ PLC và thiết bị tương ứng. Các thay đổi camera/PLC có thể chờ request đang chạy qua gate; các module yêu cầu khởi động lại phải thực hiện khi dây chuyền rảnh.",
+            "MultiConnect chỉ chuyển frame text, không giải mã mọi giao thức thiết bị. Nếu thiết bị yêu cầu trigger hoặc handshake riêng, chuyển yêu cầu cho kỹ thuật; không mặc định gateway đã hỗ trợ."
+          ]
+        }
+      ],
+      "related": [
+        "doi-chieu-codecontent",
+        "them-ma-thu-cong",
+        "halt-va-doi-soat",
+        "xu-ly-su-co"
+      ],
+      "sources": [
+        "docs/multiconnect.md",
+        "docs/manual-activation.md",
+        "docs/application-codecontent.md"
+      ]
+    },
+    {
+      "id": "license-va-cap-nhat",
+      "title": "License và cập nhật phần mềm",
+      "category": "Quản trị",
+      "summary": "Kiểm tra giấy phép theo mã máy và cập nhật qua launcher khi dây chuyền đã dừng, dữ liệu được bảo toàn.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "license",
+        "giấy phép",
+        "HWID",
+        "hết hạn",
+        "cập nhật",
+        "update",
+        "launcher",
+        "rollback",
+        "Giới thiệu"
+      ],
+      "sections": [
+        {
+          "id": "kiem-tra-license",
+          "title": "Kiểm tra license trong Giới thiệu",
+          "paragraphs": [
+            "Màn Giới thiệu tập hợp phiên bản ứng dụng, giấy phép và cập nhật. Kiểm tra khách hàng, hạn sử dụng, thời gian còn lại, gói module và mã máy (HWID). Tài khoản cần có quyền quản lý license mới được thực hiện các thao tác tương ứng."
+          ],
+          "steps": [
+            "Mở Giới thiệu và đọc trạng thái Giấy phép sử dụng.",
+            "Nếu cần cấp/gia hạn, dùng thông tin portal do nhà cung cấp bàn giao và gửi đúng HWID của máy này.",
+            "Nhận file .lic qua kênh được phê duyệt rồi bấm Nhập license từ file .lic.",
+            "Kiểm tra lại trạng thái và gói module sau khi nhập."
+          ],
+          "note": "License cũ không có entitlement printer vẫn có thể hợp lệ cho chức năng hiện có nhưng không mở module máy in. Không có một license riêng cho phần bán kèm của gói Máy in + gói bán kèm."
+        },
+        {
+          "id": "truoc-cap-nhat",
+          "title": "Chuẩn bị trước khi cập nhật",
+          "steps": [
+            "Chọn thời điểm dây chuyền rảnh và thông báo người phụ trách.",
+            "Ghi phiên bản, PO, tiến độ, các lượt còn trong hàng đợi ghi và các mã PLC/gửi chưa đối soát.",
+            "Bảo đảm cấu hình, license và dữ liệu đã được sao lưu theo quy trình quản trị.",
+            "Mở ứng dụng từ shortcut dùng launcher; kiểm tra máy có quyền ghi vào thư mục cài.",
+            "Trong Giới thiệu, dùng vùng Cập nhật phần mềm để kiểm tra bản được cung cấp."
+          ]
+        },
+        {
+          "id": "co-che-cap-nhat",
+          "title": "Trong khi ứng dụng bàn giao cập nhật",
+          "paragraphs": [
+            "Ứng dụng khóa nhận mã mới và dùng barrier chung chờ các lượt xử lý/ghi đang chạy trước khi thay chương trình. Nếu drain lỗi hoặc timeout, thao tác không được tiếp tục bằng ép đóng. Gói được kiểm tra chữ ký, nền tảng, kích thước và SHA-256; không bỏ qua lỗi xác minh.",
+            "Launcher ghi journal và sao lưu binary trước khi thay. Nếu bản mới không xác nhận khởi động thành công trong thời gian quy định, launcher có cơ chế phục hồi binary cũ. Nếu giao dịch bị ngắt, lần mở launcher sau có thể phục hồi giao dịch dang dở."
+          ],
+          "warning": "Rollback chương trình không khôi phục dữ liệu cũ và không đảo mọi migration. Không xóa thư mục journal/backup của updater khi giao dịch đang hoạt động."
+        },
+        {
+          "id": "sau-cap-nhat",
+          "title": "Kiểm tra sau cập nhật hoặc khi gặp lỗi",
+          "steps": [
+            "Đăng nhập và kiểm tra phiên bản mới trong Giới thiệu.",
+            "Đối chiếu cấu hình thiết bị, license, PO và lịch sử trước khi cho chạy.",
+            "Nếu báo sai chữ ký/hash/nền tảng, dừng cập nhật và chuyển thông báo cho nhà cung cấp.",
+            "Nếu app không lên, sử dụng đúng launcher và chuyển journal/thông báo lỗi cho quản trị; không xóa dữ liệu để thử lại.",
+            "Với tính năng máy in remote lần đầu, nhờ nhà cung cấp xác nhận launcher/bootstrap đã hỗ trợ gói có helper máy in."
+          ],
+          "paragraphs": [
+            "Không tiến hành mô phỏng mất điện hoặc phá gói trên máy sản xuất. Kiểm tra phần mềm cục bộ không chứng minh cập nhật Internet với license thật hoặc thiết bị thật đã được nghiệm thu."
+          ]
+        }
+      ],
+      "related": [
+        "sao-luu-va-ban-giao",
+        "may-in-g10",
+        "dang-nhap-va-phan-quyen"
+      ],
+      "sources": [
+        "docs/windows-installation.md",
+        "docs/cloudflare-updates.md",
+        "docs/printing.md",
+        "TanTienQR/Views/AboutView.axaml",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    },
+    {
+      "id": "sao-luu-va-ban-giao",
+      "title": "Bảo quản dữ liệu và bàn giao ca",
+      "category": "Quản trị",
+      "summary": "Giữ dữ liệu PO, lịch sử và các trạng thái cần đối soát khi sao lưu, chuyển máy hoặc kết thúc ca.",
+      "roles": [
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "sao lưu",
+        "backup",
+        "bàn giao",
+        "SQLite",
+        "dữ liệu",
+        "khôi phục",
+        "lịch sử",
+        "cuối ca"
+      ],
+      "sections": [
+        {
+          "id": "nhom-du-lieu",
+          "title": "Những dữ liệu cần được bảo quản",
+          "paragraphs": [
+            "Ứng dụng lưu riêng dữ liệu PO, lịch sử quét, trạng thái gửi, nhật ký thao tác, tài khoản, tham số/recipe PLC và các bản ghi thêm mã. Cấu hình và license cũng thuộc hồ sơ của máy, không phải file mẫu có thể thay tùy tiện.",
+            "Quản trị cần xác định đường dẫn dữ liệu đang có hiệu lực trước khi sao lưu. Các đường dẫn dưới đây là mặc định; dữ liệu thực tế có thể nằm ngoài thư mục cài. Nếu đã đổi vị trí, phải sao lưu tại đường dẫn đang được sử dụng."
+          ],
+          "bullets": [
+            "Cấu hình appsettings.json, file ghi đè đang dùng nếu có và license.lic: giữ theo hồ sơ máy, hạn chế quyền truy cập.",
+            "Nhật ký ứng dụng/thao tác: mặc định logs/app.db, chứa người dùng, thời điểm và kết quả thao tác.",
+            "Tài khoản: mặc định logs/users.db, là dữ liệu nhạy cảm.",
+            "Tham số và recipe PLC: giữ database PLC tại đường dẫn đã cấu hình, mặc định logs/plc.db.",
+            "Lịch sử quét, outbox và trạng thái gửi: mặc định logs/scans.db; giữ đủ bằng chứng mã, PO và các lần gửi.",
+            "Lịch sử thêm mã thủ công: mặc định logs/manual-activation.db.",
+            "PO: giữ toàn bộ thư mục Po:DbRoot đã cấu hình, mặc định logs/po, gồm po-history.db và các database PO trong thư mục tháng. Giữ nguyên CodeContent, trạng thái quét/kích hoạt legacy và dữ liệu phục hồi.",
+            "Máy in: bảng PrintCodeStates nằm trong cùng file SQLite của từng PO. Sao lưu nguyên DB PO để giữ các trạng thái Sent, Printed, NoResponse và tránh cấp lại mã.",
+            "Audit gửi Checkee: giữ file tại Checkee:AuditLogPath đã cấu hình, mặc định logs/checkee-send-audit.jsonl, cùng với lịch sử gửi trong kho quét."
+          ]
+        },
+        {
+          "id": "quy-trinh-sao-luu",
+          "title": "Sao lưu theo một thời điểm nhất quán",
+          "steps": [
+            "Chọn thời điểm dừng dây chuyền và ghi PO/tiến độ đang có.",
+            "Chờ barrier xử lý/ghi/gửi hoàn tất. Nếu lỗi hoặc timeout, giữ ứng dụng và xử lý nguyên nhân thay vì ép thoát.",
+            "Dùng quy trình sao lưu do quản trị phê duyệt để giữ đầy đủ dữ liệu và cấu hình của máy.",
+            "Ghi thời điểm sao lưu, phiên bản ứng dụng và người thực hiện.",
+            "Lưu bản sao ở vị trí được kiểm soát và kiểm tra khả năng đọc/phục hồi trên môi trường phù hợp."
+          ],
+          "paragraphs": [
+            "Các kho SQLite có thể dùng WAL. Chép tùy tiện một file DB đang được ghi không bảo đảm một bản sao nhất quán. Nhờ quản trị dùng cơ chế backup phù hợp hoặc thực hiện sau khi ứng dụng đã dừng sạch."
+          ],
+          "warning": "Không xóa database để reset số liệu, mở khóa tài khoản hoặc bỏ dấu halt. Không đưa bản sao chứa tài khoản, license hoặc thông tin kết nối lên wiki công khai."
+        },
+        {
+          "id": "mau-ban-giao",
+          "title": "Nội dung bàn giao tối thiểu",
+          "table": {
+            "headers": [
+              "Mục",
+              "Cần ghi"
+            ],
+            "rows": [
+              [
+                "Máy và ca",
+                "Người giao/nhận, thời điểm, phiên bản ứng dụng."
+              ],
+              [
+                "PO",
+                "Số PO, GTIN/lô, trạng thái, số lượng và tiến độ."
+              ],
+              [
+                "Số đếm",
+                "Giá trị và nguồn PLC/App, thời điểm reset nếu có."
+              ],
+              [
+                "Quét/PLC",
+                "Mã đã nhận nhưng PLC chưa ACK, các lượt chưa ghi, halt/lỗi dữ liệu và kết luận đối soát."
+              ],
+              [
+                "Checkee",
+                "Mã chờ, mã lỗi, lần gửi Chưa xác định."
+              ],
+              [
+                "Máy in",
+                "Buffer và các mã Sent/NoResponse chưa xử lý."
+              ],
+              [
+                "Dữ liệu",
+                "Bản sao gần nhất, việc bảo trì hoặc thay đổi cấu hình."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Không gộp số PLC, số App và tiến độ PO vào một con số hoàn thành. Giữ nguồn và thời điểm để ca sau đối chiếu chính xác."
+          ]
+        },
+        {
+          "id": "chuyen-may-ho-tro",
+          "title": "Chuyển máy hoặc gửi hỗ trợ",
+          "paragraphs": [
+            "Chuyển thư mục từ bộ portable sang bộ cài không tự di chuyển dữ liệu nằm ngoài thư mục cài. Xác minh đường dữ liệu và quyền ghi trước khi đổi shortcut. Cài đè/gỡ ứng dụng được thiết kế giữ cấu hình/license/database, nhưng vẫn cần bản sao được kiểm tra.",
+            "Khi gửi hỗ trợ, chọn đúng thời điểm, PO, CodeContent và thông báo liên quan; che thông tin cá nhân, mật khẩu và khóa kết nối. Không gửi trọn cấu hình hoặc dữ liệu nhạy cảm qua kênh công khai."
+          ]
+        }
+      ],
+      "related": [
+        "bat-dau-ca-san-xuat",
+        "halt-va-doi-soat",
+        "loi-gui-checkee",
+        "license-va-cap-nhat"
+      ],
+      "sources": [
+        "docs/production-order.md",
+        "docs/manual-activation.md",
+        "docs/logging-sqlite.md",
+        "docs/printing.md",
+        "docs/windows-installation.md",
+        "docs/async-scan-persistence-20261127.md",
+        "TanTienQR/Services/AppConfigModels.cs",
+        "TanTienQR/Services/CheckeeOutboundOptions.cs",
+        "src/ClassLibraryMT.Plc/PlcSettingsService.cs",
+        "src/ClassLibraryMT.Print/PrintQueueStore.cs",
+        "src/ClassLibraryMT.Po/PoOptions.cs",
+        "src/ClassLibraryMT.Po/PoHistoryStore.cs",
+        "TanTienQR/Services/TanTienAppServices.cs"
+      ]
+    },
+    {
+      "id": "xu-ly-su-co",
+      "title": "Tra nhanh lỗi thường gặp",
+      "category": "Xử lý sự cố",
+      "summary": "Bắt đầu từ triệu chứng, giữ đúng bằng chứng và chuyển tới quy trình xử lý phù hợp.",
+      "roles": [
+        "Nhân viên",
+        "Vận hành",
+        "Quản trị"
+      ],
+      "keywords": [
+        "lỗi",
+        "sự cố",
+        "không chạy",
+        "không tìm thấy",
+        "không kết nối",
+        "NoRead",
+        "Trùng",
+        "Sai cấu trúc",
+        "MÁY ĐÃ DỪNG"
+      ],
+      "sections": [
+        {
+          "id": "loi-quet",
+          "title": "Mã bị loại hoặc không chạy PO",
+          "table": {
+            "headers": [
+              "Triệu chứng",
+              "Kiểm tra đầu tiên",
+              "Hướng xử lý"
+            ],
+            "rows": [
+              [
+                "NoRead",
+                "Camera có phát tín hiệu đọc lỗi?",
+                "Kiểm tra chất lượng mã/vị trí/camera theo quy trình máy."
+              ],
+              [
+                "Sai cấu trúc",
+                "Giữ nguyên frame, kiểm tra AI 01/21 và ký tự thừa.",
+                "Đối chiếu dữ liệu nguồn; không sửa mã tùy tiện."
+              ],
+              [
+                "Không tồn tại",
+                "Đúng PO và đúng toàn bộ CodeContent?",
+                "Đối chiếu danh sách mã của PO."
+              ],
+              [
+                "Trùng",
+                "Mã đã quét hoặc kích hoạt trong PO?",
+                "Tra cứu lịch sử; cách ly sản phẩm để tránh đưa qua lại."
+              ],
+              [
+                "Chưa có PO",
+                "PO nào đang được chọn/chạy?",
+                "Chọn đúng lệnh và Bắt đầu sau kiểm tra."
+              ],
+              [
+                "Không tải được PO mới",
+                "Còn PO đang chạy/dở dang?",
+                "Giải quyết lệnh hiện có theo hồ sơ, không hủy để bỏ chặn."
+              ]
+            ]
+          },
+          "paragraphs": [
+            "Không có quy tắc chờ vài giây để một mã hết trùng. Trạng thái mã được lưu bền vững trong chính PO.",
+            "Worker kiểm tra PLC/kết nối trước cấu trúc trong luồng camera. PLC mất kết nối có thể che kết quả cấu trúc/PO; kiểm tra thứ tự nguyên nhân thay vì suy đoán từ mã thô."
+          ]
+        },
+        {
+          "id": "loi-thiet-bi",
+          "title": "Thiết bị hoặc số liệu bất thường",
+          "table": {
+            "headers": [
+              "Triệu chứng",
+              "Hành động"
+            ],
+            "rows": [
+              [
+                "MÁY ĐÃ DỪNG / lỗi database",
+                "Dừng luồng, giữ mã/PO/thời điểm, kiểm tra queue/persistence và đối soát."
+              ],
+              [
+                "Pass nhưng PLC Failed/mất ACK",
+                "Mã đã consume; chủ động dừng và đối soát, không quét lại để thử lấy ACK."
+              ],
+              [
+                "Bộ đếm PLC hiện gạch ngang",
+                "Kiểm tra nguồn, kết nối và snapshot PLC; không hiểu là số 0."
+              ],
+              [
+                "PLC/App/PO lệch số",
+                "Xác định nguồn và vòng đời từng số trước khi so sánh."
+              ],
+              [
+                "Xóa số/Xóa lỗi bị khóa",
+                "Kiểm tra quyền, PLC, địa chỉ đã xác nhận và lệnh đang chạy."
+              ],
+              [
+                "Không có tay quét",
+                "Kiểm tra COM/driver/cổng bị chiếm, rồi mở lại tab để thử mới."
+              ],
+              [
+                "Máy in có Sent chưa xác nhận",
+                "Kiểm tra máy/buffer và lịch sử; không cấp lại mã tự động."
+              ]
+            ]
+          },
+          "warning": "Chỉ người phụ trách thiết bị xác nhận mapping PLC và thao tác phục hồi trên máy. Không dùng địa chỉ từ ví dụ hoặc từ chuyền khác."
+        },
+        {
+          "id": "loi-dong-bo",
+          "title": "Gửi Checkee chưa thành công",
+          "bullets": [
+            "Chờ gửi: đọc thông điệp worker, Bật gửi, kết nối và danh tính PO của phiên gửi.",
+            "Gửi lỗi: mở chi tiết HTTP/thông điệp, khắc phục nguyên nhân rồi dùng Gửi lại mã lỗi.",
+            "Chưa xác định: đối soát phía server và snapshot trước quyết định gửi lại.",
+            "HTTP200: vẫn cần envelope hợp lệ; status=false là lỗi, thiếu envelope là chưa xác định.",
+            "Sau restart hoặc đổi PO: không mặc định worker Checkee sẽ tự gửi toàn bộ PO lịch sử."
+          ],
+          "paragraphs": [
+            "Quét Pass không xác nhận kích hoạt server. Không quét lại sản phẩm để sửa lỗi đồng bộ."
+          ]
+        },
+        {
+          "id": "goi-ho-tro",
+          "title": "Chuẩn bị thông tin cho người hỗ trợ",
+          "steps": [
+            "Ghi thời điểm, máy, phiên bản ứng dụng và vai trò đang đăng nhập.",
+            "Ghi nguyên thông báo và thao tác ngay trước lỗi.",
+            "Ghi số PO, GTIN và toàn bộ CodeContent liên quan.",
+            "Ghi riêng kết quả quét, PLC và Checkee; thêm ID lần gửi/lần thêm nếu có.",
+            "Nêu việc đã kiểm tra và tình trạng sản phẩm vật lý.",
+            "Giữ dữ liệu nguồn; che mật khẩu/khóa kết nối khi gửi hồ sơ."
+          ],
+          "paragraphs": [
+            "Các bài trong wiki mô tả hành vi phần mềm từ tài liệu và mã nguồn. Bản mô phỏng phục vụ đào tạo offline; không kết nối PLC hoặc chứng minh thiết bị production đã được nghiệm thu."
+          ]
+        }
+      ],
+      "related": [
+        "halt-va-doi-soat",
+        "loi-gui-checkee",
+        "camera-va-ket-noi",
+        "bo-dem-va-xoa-so",
+        "tra-cuu-ma"
+      ],
+      "sources": [
+        "docs/application-codecontent.md",
+        "docs/production-order.md",
+        "docs/checkee-codecontent.md",
+        "docs/manual-activation.md",
+        "docs/plc-counters.md",
+        "docs/printing.md",
+        "docs/async-scan-persistence-20261127.md"
+      ]
+    }
+  ]
+}

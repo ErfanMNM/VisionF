@@ -1,5 +1,7 @@
 # VisionF
 
+Wiki khách hàng và mô phỏng dây chuyền nằm trong [customer-wiki](customer-wiki/README.md). Chạy `npm run build` rồi `npm run preview` để đọc tại máy; phần mô phỏng dùng dữ liệu tổng hợp, không kết nối thiết bị. Nội dung cẩm nang dùng chung cho wiki/PDF ở [docs/handbook](docs/handbook/), bản PDF phát hành ở `output/pdf/VisionF-Huong-dan-van-hanh.pdf`.
+
 Bộ công cụ phát hành cho AI và người vận hành: [Release Toolkit — UI, CLI JSON và sao lưu khóa ký](docs/release-toolkit.md). Mở `deploy/update/start-release-tool.cmd` trên Windows.
 
 Bộ cài Windows 11, cấu hình khởi tạo và trạng thái phát hành: [hướng dẫn cài Windows](docs/windows-installation.md).

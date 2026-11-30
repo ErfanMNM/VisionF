@@ -1,0 +1,9 @@
+{
+  "$schema": "../license-portal/node_modules/wrangler/config-schema.json",
+  "name": "visionf-wiki",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

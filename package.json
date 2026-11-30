@@ -1,0 +1,10 @@
+{
+  "name": "visionf-customer-docs",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node customer-wiki/build.mjs",
+    "test": "node --test customer-wiki/tests/*.test.mjs customer-wiki/simulator/tests/engine.test.cjs",
+    "preview": "node customer-wiki/preview.mjs"
+  }
+}
