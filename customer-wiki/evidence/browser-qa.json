@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-11-30T18:35:28.620Z",
+  "browser": "Playwright Chromium",
+  "checks": [
+    {
+      "name": "Home heading and document language",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Accent and non-accent suggestions identical",
+      "pass": true,
+      "details": "6 suggestions"
+    },
+    {
+      "name": "No-result guidance visible",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Empty query closes suggestions",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Ctrl K focuses search",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Arrow Down reaches first suggestion",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Enter opens keyboard-selected article",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Article has usable table of contents",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "TOC deep link updates hash",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Deep-linked section survives refresh",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Next article navigation",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Browser back returns to article and hash",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Search URL restores query and results",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Search page keeps query in URL",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Clearing full search removes query from URL",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Cleared search survives refresh",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Loaded index searches with network offline",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Slash shortcut focuses search",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Mobile navigation initially collapsed",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Mobile menu opens with aria-expanded",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Escape closes menu and restores focus",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Mobile menu opens selected article",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Menu collapsed after article navigation",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 320px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 375px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 390px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 768px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 1024px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 1440px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No horizontal page overflow at 1920px",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Mobile search no-result state",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Article and navigation readable without JavaScript",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Index-load failure gives recovery guidance",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Approved fixture image loads with explanatory caption",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "Fixture image can be opened at full size",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "No external CDN/API requests",
+      "pass": true,
+      "details": "0 external requests"
+    },
+    {
+      "name": "No JavaScript page errors",
+      "pass": true,
+      "details": ""
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "passed": 37
+}

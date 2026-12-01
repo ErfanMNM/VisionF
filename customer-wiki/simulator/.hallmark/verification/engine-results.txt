@@ -1,0 +1,38 @@
+✔ normal flow completes the synthetic PO and keeps Checkee ACK separate from legacy activation (2.4543ms)
+✔ immediate duplicate is rejected before any database flush (0.2461ms)
+✔ full CodeContent is ordinal and case sensitive, rather than projected to its serial (0.1999ms)
+✔ the same exact CodeContent remains independently eligible in another PO simulation (0.2156ms)
+✔ invalid structure is distinct from valid code outside the PO and never consumes a row (0.1433ms)
+✔ NoRead and FAIL recognition ignores case without rewriting original camera content (0.6447ms)
+✔ PLC reject preserves local Pass and consumed identity without automatic Pass resend or halt (0.2634ms)
+✔ PLC unknown preserves local Pass and consumed identity without automatic Pass resend or halt (0.1631ms)
+✔ history/outbox durability precedes PO durability and Checkee eligibility (0.1958ms)
+✔ final PO auto-completion waits for the durable PO commit (0.2527ms)
+✔ offline Checkee leaves local camera/PLC processing usable and Pending recovers after network restoration (0.1972ms)
+✔ Checkee business rejection requires explicit retry and retains earlier attempt evidence (0.1938ms)
+✔ Checkee transport timeout retries Pending, while Unknown requires explicit reconciliation (0.1252ms)
+✔ Checkee payload projection decodes the serial once and leaves source CodeContent unchanged (0.1216ms)
+✔ a historical Checkee queue cannot send without the matching admitted PO session (0.074ms)
+✔ legacy ActivatedUtc blocks duplicate without inventing scan time or new Checkee eligibility (0.0638ms)
+✔ a crash before the first durable commit can lose the accepted RAM tail (0.1971ms)
+✔ startup replays durable outbox before permitting the same code to Pass again (0.1053ms)
+✔ repeated replay preserves idempotent history, PO progress, and an existing Checkee Sent result (0.0969ms)
+✔ missing captured PO row makes replay fail closed without enabling Checkee (0.0977ms)
+✔ database fault retains admitted batch and recovery enables sending only after durable repair (0.0951ms)
+✔ capacity one reserves the admitted product and blocks the next before any extra PLC command (0.0869ms)
+✔ bounded capacity includes unpublished PLC callbacks and durable outbox awaiting the PO commit (0.0902ms)
+✔ no running PO skips ordinary PLC results but still classifies invalid structure and NoRead first (0.0748ms)
+✔ PLC connection guard precedes parsing and PO consumption (0.0894ms)
+✔ same order number with another CreatedUtc is excluded from both sending and manual retry (0.1091ms)
+✔ graceful restart drains each in-flight phase without losing or duplicating a PLC Pass (0.5932ms)
+✔ restart of a completed PO does not automatically resume its historical Pending Checkee queue (0.1619ms)
+✔ PLC, App and PO counter sources stay independent and missing PLC snapshots remain unavailable (0.2058ms)
+✔ all required teaching scenarios run deterministically; DB fault pauses and resumes explicitly (1.0757ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.819

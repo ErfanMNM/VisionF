@@ -1,0 +1,38 @@
+{
+  "frozenAt": "2026-11-30T18:35:37.5764592+00:00",
+  "baseline": "c4c21c9523186c213c1a13c657fa500729ba79fa",
+  "engineTests": 30,
+  "uiChecks": 23,
+  "runtime": [
+    {
+      "file": "index.html",
+      "sha256": "A4D04333AD64F247F2A267DB1B7A8C56894AC2CF0287C9B9BFFA7561873BBE52",
+      "bytes": 12586
+    },
+    {
+      "file": "engine.js",
+      "sha256": "17DDB22415604097C0EF342230B8A9C5158FC3D402164DB1ABBF0ABCE4EF07A7",
+      "bytes": 16361
+    },
+    {
+      "file": "ui.js",
+      "sha256": "4DA5712AA8D42CA07521BAF935A727E6FE64ABC22B6CC5FB9CD53E7909D04F25",
+      "bytes": 9507
+    },
+    {
+      "file": "simulator.css",
+      "sha256": "96D7005F36DCE24965D0F210BA6021023C5DD7FD6A0C898089DC4C730B4F5D8C",
+      "bytes": 15335
+    },
+    {
+      "file": "tokens.css",
+      "sha256": "3B231EA0A5C3BEEB4E945069907E92A73F8DF18315825FE5D2E539A6AAE5EA07",
+      "bytes": 2896
+    },
+    {
+      "file": "base.css",
+      "sha256": "49056F1C273364E5908A86B52031B10BD1F3F998DE5CA42AC7B005F77921650E",
+      "bytes": 3162
+    }
+  ]
+}

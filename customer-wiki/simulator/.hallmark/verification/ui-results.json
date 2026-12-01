@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-30T18:34:23.694Z",
+  "passed": 23,
+  "checks": [
+    "normal: local Pass, durable completion, separate Checkee Sent",
+    "duplicate: no second Pass datagram",
+    "not-in-po: rejected outcome and App counters",
+    "invalid: rejected outcome and App counters",
+    "noread: rejected outcome and App counters",
+    "plc-reject: local Pass consumed, duplicate, no auto halt",
+    "ack-unknown: local Pass consumed, duplicate, no auto halt",
+    "offline: Pending recovers on explicit network and send cycle",
+    "Checkee Failed/Unknown recovery does not resend PLC or change Pass",
+    "DB fault: suspended intake, replay, resume without duplicate Pass",
+    "no-po: no Pass",
+    "plc-offline: no Pass",
+    "PLC reset/snapshot do not alter App or PO",
+    "graceful restart resets App and retains durable PO",
+    "scenario/reset keep PLC snapshot checkbox and displayed snapshot synchronized",
+    "start/pause freezes logical state",
+    "speed control updates",
+    "raw input rendered as text, no injected HTML",
+    "responsive: no horizontal overflow at 320–1920",
+    "mobile conveyor has readable station labels at 320px",
+    "reduced motion removes perceptible product animation",
+    "file:// page reloads with browser offline",
+    "zero page exceptions and zero external HTTP requests"
+  ],
+  "errors": [],
+  "remoteRequests": []
+}

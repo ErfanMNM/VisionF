@@ -1,0 +1,677 @@
+[
+  {
+    "Text": "Tra c\u1EE9u m\u00E3 \u0111\u00E3 qu\u00E9t",
+    "x": 18,
+    "y": 6,
+    "width": 1310,
+    "height": 32,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Tra c\u1EE9u m\u00E3 \u0111\u00E3 ch\u1EA1y qua h\u1EC7 th\u1ED1ng (camera ho\u1EB7c handheld c\u1EA7m tay). Nh\u1EADp tay ho\u1EB7c qu\u00E9t m\u00E3 \u0111\u1EC3 xem th\u00F4ng tin.",
+    "x": 18,
+    "y": 41,
+    "width": 1310,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PDA HTTP ch\u01B0a ch\u1EA1y.",
+    "x": 18,
+    "y": 60,
+    "width": 1310,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "http://\u003CIP m\u00E1y\u003E:18080/code-lookup",
+    "x": 18,
+    "y": 78,
+    "width": 1310,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a b\u1EADt",
+    "x": 1355,
+    "y": 41,
+    "width": 52,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Tra c\u1EE9u",
+    "x": 1258,
+    "y": 126,
+    "width": 46,
+    "height": 18,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Xo\u00E1",
+    "x": 1368,
+    "y": 127,
+    "width": 22,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u00D4NG TIN M\u00C3",
+    "x": 59,
+    "y": 192,
+    "width": 106,
+    "height": 26,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "",
+    "x": 175,
+    "y": 197,
+    "width": 1072,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi nh\u1EADn Pass trong PO",
+    "x": 1269,
+    "y": 198,
+    "width": 126,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "N\u1ED8I DUNG M\u00C3",
+    "x": 48,
+    "y": 243,
+    "width": 887,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 48,
+    "y": 263,
+    "width": 887,
+    "height": 168,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u1EC6NH S\u1EA2N XU\u1EA4T (PO)",
+    "x": 949,
+    "y": 243,
+    "width": 443,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-UI-001",
+    "x": 949,
+    "y": 263,
+    "width": 443,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "Text": "K\u1EBET QU\u1EA2",
+    "x": 48,
+    "y": 441,
+    "width": 326,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Pass",
+    "x": 60,
+    "y": 467,
+    "width": 21,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "G\u1EECI PLC",
+    "x": 388,
+    "y": 441,
+    "width": 326,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 400,
+    "y": 467,
+    "width": 31,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u1EDCI \u0110I\u1EC2M QU\u00C9T",
+    "x": 728,
+    "y": 441,
+    "width": 325,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01/12/2026 01:20:54",
+    "x": 728,
+    "y": 461,
+    "width": 325,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "Text": "S\u1ED0 L\u1EA6N QU\u00C9T",
+    "x": 1067,
+    "y": 441,
+    "width": 325,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "1 l\u1EA7n qu\u00E9t",
+    "x": 1067,
+    "y": 461,
+    "width": 325,
+    "height": 18,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "N\u1ED8I DUNG G\u1ED0C CAMERA",
+    "x": 48,
+    "y": 497,
+    "width": 665,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 48,
+    "y": 517,
+    "width": 665,
+    "height": 126,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u1EDCI GIAN X\u1EEC L\u00DD",
+    "x": 727,
+    "y": 497,
+    "width": 665,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 727,
+    "y": 517,
+    "width": 665,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "C\u00C1C L\u1EA6N QU\u00C9T C\u1EE6A M\u00C3",
+    "x": 33,
+    "y": 428,
+    "width": 124,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "1 l\u1EA7n qu\u00E9t",
+    "x": 167,
+    "y": 428,
+    "width": 1240,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u1EDCI GIAN",
+    "x": 33,
+    "y": 453,
+    "width": 160,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "N\u1ED8I DUNG M\u00C3",
+    "x": 203,
+    "y": 453,
+    "width": 634,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "K\u1EBET QU\u1EA2",
+    "x": 847,
+    "y": 453,
+    "width": 110,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PLC",
+    "x": 967,
+    "y": 453,
+    "width": 80,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u01A0N H\u00C0NG",
+    "x": 1057,
+    "y": 453,
+    "width": 110,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u1EDCI GIAN X\u1EEC L\u00DD",
+    "x": 1177,
+    "y": 453,
+    "width": 120,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "CHECKEE",
+    "x": 1307,
+    "y": 453,
+    "width": 100,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01/12/2026 01:20:54",
+    "x": 33,
+    "y": 481,
+    "width": 160,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 203,
+    "y": 481,
+    "width": 634,
+    "height": 126,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Pass",
+    "x": 859,
+    "y": 487,
+    "width": 21,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 967,
+    "y": 481,
+    "width": 80,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "Text": "PO-UI-001",
+    "x": 1057,
+    "y": 481,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 1177,
+    "y": 481,
+    "width": 120,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a g\u1EEDi",
+    "x": 1319,
+    "y": 487,
+    "width": 43,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a c\u00F3 d\u1EEF li\u1EC7u",
+    "x": 19,
+    "y": 428,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Nh\u1EADp m\u00E3 ho\u1EB7c qu\u00E9t b\u1EB1ng handheld c\u1EA7m tay \u0111\u1EC3 tra c\u1EE9u.",
+    "x": 19,
+    "y": 428,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "THEO D\u00D5I G\u1EECI CHECKEE",
+    "x": 33,
+    "y": 551,
+    "width": 1184,
+    "height": 19,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 Pass c\u1EE7a m\u1ECDi PO \u00B7 t\u1ED1i \u0111a 300 d\u00F2ng m\u1ED7i tab \u00B7 c\u1EADp nh\u1EADt 01:20:54",
+    "x": 33,
+    "y": 572,
+    "width": 1184,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "B\u1EADt g\u1EEDi",
+    "x": 1257,
+    "y": 559,
+    "width": 44,
+    "height": 19,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u00E0m m\u1EDBi",
+    "x": 1335,
+    "y": 561,
+    "width": 50,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 t\u1EAFt g\u1EEDi Checkee.",
+    "x": 33,
+    "y": 596,
+    "width": 1374,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 \u0111ang ch\u1EDD g\u1EEDi (1)",
+    "x": 31,
+    "y": 623,
+    "width": 206,
+    "height": 32,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 \u0111\u00E3 g\u1EEDi (2)",
+    "x": 261,
+    "y": 623,
+    "width": 138,
+    "height": 32,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 g\u1EEDi l\u1ED7i (1)",
+    "x": 423,
+    "y": 623,
+    "width": 133,
+    "height": 32,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01/12 01:20:54",
+    "x": 43,
+    "y": 672,
+    "width": 110,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "https://trace.example/01/04006381333931/21/UI-MONITOR-Pending",
+    "x": 163,
+    "y": 672,
+    "width": 497,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-UI-001",
+    "x": 670,
+    "y": 672,
+    "width": 100,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110ang ch\u1EDD g\u1EEDi",
+    "x": 780,
+    "y": 672,
+    "width": 110,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a c\u00F3 l\u1EA7n g\u1EEDi; ch\u1EC9 g\u1EEDi khi \u0111\u00FAng phi\u00EAn PO v\u00E0 GTIN.",
+    "x": 900,
+    "y": 672,
+    "width": 497,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u1ECACH S\u1EEC G\u1EECI CHECKEE",
+    "x": 33,
+    "y": 824,
+    "width": 1132,
+    "height": 19,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "1/60 l\u1EA7n g\u1EA7n nh\u1EA5t \u00B7 Nh\u1EA5n \u0111\u1EC3 xem t\u1EEBng m\u00E3",
+    "x": 33,
+    "y": 845,
+    "width": 1132,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u00E0m m\u1EDBi",
+    "x": 1195,
+    "y": 835,
+    "width": 50,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "G\u1EEDi l\u1EA1i m\u00E3 l\u1ED7i",
+    "x": 1304,
+    "y": 835,
+    "width": 75,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u1EDCI GIAN",
+    "x": 33,
+    "y": 872,
+    "width": 155,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00C3 L\u00D4",
+    "x": 198,
+    "y": 872,
+    "width": 854,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "S\u1ED0 M\u00C3 OK / FAIL",
+    "x": 1062,
+    "y": 872,
+    "width": 190,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "K\u1EBET QU\u1EA2",
+    "x": 1262,
+    "y": 872,
+    "width": 145,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01/12/2026 01:20:54",
+    "x": 33,
+    "y": 903,
+    "width": 155,
+    "height": 23,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-UI-001",
+    "x": 198,
+    "y": 903,
+    "width": 854,
+    "height": 23,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "2 m\u00E3 \u00B7 OK 1 \u00B7 Fail 1",
+    "x": 1062,
+    "y": 903,
+    "width": 190,
+    "height": 23,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Fail",
+    "x": 1262,
+    "y": 903,
+    "width": 145,
+    "height": 23,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Chi ti\u1EBFt l\u1EA7n g\u1EEDi #1 \u00B7 01/12/2026 01:20:54 \u00B7 1 m\u00E3 \u00B7 OK 1 \u00B7 Fail 0",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "K\u1EBFt qu\u1EA3 theo ph\u1EA3n h\u1ED3i batch Checkee. L\u1EA7n ch\u01B0a x\u00E1c nh\u1EADn kh\u00F4ng \u0111\u01B0\u1EE3c t\u00EDnh OK; l\u1ED7i m\u1EA1ng c\u00F3 th\u1EC3 \u0111\u01B0\u1EE3c th\u1EED l\u1EA1i \u1EDF l\u1EA7n ti\u1EBFp theo.",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "N\u1ED8I DUNG M\u00C3",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "K\u1EBET QU\u1EA2",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "CHI TI\u1EBET",
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  }
+]

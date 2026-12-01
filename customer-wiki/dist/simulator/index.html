@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Mô phỏng giáo dục offline dây chuyền VisionF: camera, PO, PLC, lưu bất đồng bộ và hàng chờ Checkee.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; img-src 'self' data: file:; style-src 'self' file:; script-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Mô phỏng dây chuyền | VisionF</title>
+  <link rel="stylesheet" href="./simulator.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header class="site-header container">
+  <a class="brand" href="../index.html">VisionF <span>Cẩm nang vận hành</span></a>
+  <a href="../index.html">Về cẩm nang</a>
+</header>
+<main id="main" class="container">
+  <div class="intro">
+    <div><h1>Mô phỏng dây chuyền</h1><p>Quan sát từng mã, từ camera đến PLC và Checkee.</p></div>
+    <span class="offline-label">Mô phỏng offline</span>
+  </div>
+  <p class="notice"><strong>Dữ liệu mẫu tổng hợp.</strong> Chỉ phục vụ học vận hành; không gọi API, không kết nối camera hoặc ghi PLC thật. Nhánh phân loại và vận tốc là minh họa, không phải ladder hoặc reject delay production.</p>
+  <noscript><p class="notice">Cần bật JavaScript để chạy tương tác. Mọi dữ liệu và mã chạy đều nằm trong thư mục này; không cần Internet.</p></noscript>
+  <section class="toolbar" aria-label="Điều khiển mô phỏng">
+    <div class="field scenario-field"><label for="scenario">Kịch bản</label><select id="scenario"><option value="normal">Luồng bình thường</option></select></div>
+    <div class="playback"><button id="start" class="primary" type="button">Chạy</button><button id="pause" type="button" disabled>Tạm dừng</button><button id="step" type="button">Từng bước</button><button id="reset" type="button">Làm lại</button></div>
+    <div class="field speed-field"><label for="speed">Tốc độ minh họa <output id="speed-value">1×</output></label><input id="speed" type="range" min="0.5" max="3" step="0.5" value="1"></div>
+  </section>
+  <p id="scenario-note" class="scenario-note">Theo dõi RAM, PLC, hai lần lưu và ACK Checkee riêng.</p>
+  <section class="workbench" aria-label="Dây chuyền và mã hiện tại">
+    <div class="line-area">
+      <div class="region-head"><h2>Luồng sản phẩm</h2><span id="run-state" role="status">Sẵn sàng</span></div>
+      <svg class="production-line" viewBox="0 0 900 292" role="img" aria-labelledby="line-title line-desc">
+        <title id="line-title">Dây chuyền camera, VisionF và PLC</title>
+        <desc id="line-desc">Sản phẩm đến camera. VisionF tiêu thụ mã trong RAM, gửi kết quả PLC, rồi minh họa phân nhánh đạt, loại hoặc giữ để đối soát.</desc>
+        <path class="signal" d="M250 77H435V99M483 129H598V77H688"/>
+        <text class="machine-label" x="65" y="43">Đầu vào</text><text class="machine-label" x="227" y="43">Camera</text><text class="machine-label" x="402" y="43">VisionF / RAM</text><text class="machine-label" x="661" y="43">PLC</text>
+        <path class="camera-stand" d="M249 57V92M232 58H266V78H232Z"/><path class="scan-beam" d="M235 91L217 165M263 91L283 165"/>
+        <rect class="machine" x="400" y="58" width="98" height="48" rx="4"/><text class="machine-value" x="449" y="88" text-anchor="middle" id="ram-indicator">0 mã</text>
+        <rect class="machine" x="654" y="58" width="78" height="48" rx="4"/><text class="machine-value" x="693" y="88" text-anchor="middle" id="plc-indicator">Chờ</text>
+        <path class="belt-body" d="M47 170H701V203H47Z"/><path class="belt-track" d="M50 185H700"/>
+        <g class="rollers"><circle cx="70" cy="186" r="9"/><circle cx="119" cy="186" r="9"/><circle cx="168" cy="186" r="9"/><circle cx="217" cy="186" r="9"/><circle cx="266" cy="186" r="9"/><circle cx="315" cy="186" r="9"/><circle cx="364" cy="186" r="9"/><circle cx="413" cy="186" r="9"/><circle cx="462" cy="186" r="9"/><circle cx="511" cy="186" r="9"/><circle cx="560" cy="186" r="9"/><circle cx="609" cy="186" r="9"/><circle cx="658" cy="186" r="9"/></g>
+        <path class="leg" d="M93 205V238M645 205V238M78 239H108M630 239H660"/>
+        <path class="route-pass" d="M701 185H801"/><path class="route-reject" d="M700 185L747 240H801"/><path class="route-hold" d="M700 185L747 132H801"/>
+        <text class="bin-label pass-text" x="808" y="191">Đạt</text><text class="bin-label fail-text" x="808" y="246">Loại</text><text class="bin-label hold-text" x="808" y="132">Đối soát</text>
+        <g id="product" class="product" transform="translate(82 139)"><rect x="-18" y="-25" width="36" height="50" rx="4"/><path d="M-10-14H10M-10-6H3M-10 2H10M-10 10H5"/><text y="44" text-anchor="middle" id="product-label">Mẫu</text></g>
+        <text class="line-caption" x="50" y="279">Vị trí và chuyển động chỉ minh họa thứ tự xử lý.</text>
+      </svg>
+      <svg class="mobile-production-line" viewBox="0 0 360 230" role="img" aria-label="Camera nhận sản phẩm, RAM tiêu thụ mã trước PLC. Ba nhánh minh họa: đạt, loại, đối soát.">
+        <text class="machine-label" x="35" y="28">Camera</text><text class="machine-label" x="145" y="28">RAM</text><text class="machine-label" x="258" y="28">PLC</text>
+        <path class="signal" d="M62 48H164H275"/>
+        <rect class="machine" x="45" y="39" width="34" height="22" rx="3"/><rect class="machine" x="145" y="39" width="44" height="22" rx="3"/><rect class="machine" x="255" y="39" width="44" height="22" rx="3"/>
+        <path class="belt-body" d="M20 112H318V132H20Z"/><path class="belt-track" d="M24 122H315"/>
+        <g class="rollers"><circle cx="37" cy="122" r="6"/><circle cx="70" cy="122" r="6"/><circle cx="103" cy="122" r="6"/><circle cx="136" cy="122" r="6"/><circle cx="169" cy="122" r="6"/><circle cx="202" cy="122" r="6"/><circle cx="235" cy="122" r="6"/><circle cx="268" cy="122" r="6"/><circle cx="301" cy="122" r="6"/></g>
+        <path class="route-pass" d="M318 122V158H55V188"/><path class="route-reject" d="M318 122V168H170V188"/><path class="route-hold" d="M318 122V178H285V188"/>
+        <text class="bin-label pass-text" x="55" y="213" text-anchor="middle">Đạt</text><text class="bin-label fail-text" x="170" y="213" text-anchor="middle">Loại</text><text class="bin-label hold-text" x="285" y="213" text-anchor="middle">Đối soát</text>
+        <g id="mobile-product" class="product" transform="translate(30 93)"><rect x="-12" y="-17" width="24" height="34" rx="3"/><path d="M-7-9H7M-7-2H3M-7 5H7"/></g>
+      </svg>
+      <ol class="phase-strip" id="phases" aria-label="Tiến trình một sản phẩm"><li data-phase="camera">Camera / RAM</li><li data-phase="plc">PLC một lần</li><li data-phase="history">History + outbox</li><li data-phase="po">Lưu PO</li><li data-phase="sync">Checkee riêng</li></ol>
+    </div>
+    <aside class="inspector" aria-label="Thông tin mã hiện tại">
+      <h2>CodeContent nguyên văn</h2><code id="current-code">Chưa nhận mã. Nhấn Từng bước.</code>
+      <dl class="current-facts"><div><dt>Kết quả local</dt><dd id="local-result">Chờ</dd></div><div><dt>Phản hồi PLC</dt><dd id="plc-result">Chờ</dd></div><div><dt>Pass toàn phiên</dt><dd id="pass-writes">0 lần</dd></div><div><dt>Batch chờ RAM</dt><dd id="buffer-count">0 sự kiện</dd></div></dl>
+      <p id="live-message" class="live-message" aria-live="polite">Chọn kịch bản để khám phá từng trường hợp.</p>
+    </aside>
+  </section>
+  <section class="counter-strip" aria-label="Ba nguồn số đếm độc lập">
+    <div><h2>PLC <span>Snapshot giả lập</span></h2><dl><div><dt>Tổng</dt><dd id="plc-total">0</dd></div><div><dt>Pass</dt><dd id="plc-pass">0</dd></div><div><dt>Fail</dt><dd id="plc-fail">0</dd></div></dl><p id="plc-formula">Fail = ReadFail + Timeout</p></div>
+    <div><h2>App <span>Từ lúc mở phiên</span></h2><dl><div><dt>Tổng</dt><dd id="app-total">0</dd></div><div><dt>Pass</dt><dd id="app-pass">0</dd></div><div><dt>Fail</dt><dd id="app-fail">0</dd></div></dl><p>Pass local độc lập ACK PLC / Checkee.</p></div>
+    <div><h2>PO mẫu <span id="po-state">Đang chạy</span></h2><dl><div><dt>RAM đã nhận</dt><dd id="po-ram">0/4</dd></div><div><dt>DB xử lý</dt><dd id="po-db">0/4</dd></div></dl><p id="po-meta">PO-MAU-001; kế hoạch 4, mã thực 4.</p></div>
+  </section>
+  <section class="experiment" aria-label="Thao tác mô phỏng bổ sung">
+    <div class="toggles"><label><input type="checkbox" id="network" checked> Mạng Checkee</label><label><input type="checkbox" id="plc-snapshot" checked> Đọc snapshot PLC</label><label><input type="checkbox" id="includes-timeout"> Fail PLC đã gồm Timeout</label></div>
+    <div class="utility-buttons"><button id="sync" type="button">Chu kỳ gửi Checkee</button><button id="retry" type="button">Gửi lại Failed</button><button id="unknown-retry" type="button">Đối soát Unknown</button><button id="repair" type="button" disabled>Sửa DB / replay</button><button id="reset-plc" type="button">Reset PLC giả</button><button id="restart" type="button">Restart có drain</button></div>
+  </section>
+  <div class="details-grid">
+    <section class="po-section"><div class="region-head"><h2>Danh sách PO mẫu</h2><span id="durable-label">Bản ghi bền vững mô phỏng</span></div>
+      <p class="metadata">GTIN nguồn: <code>8931234567892</code>; lô: <code>LO-MAU-01</code>. Định danh luôn là toàn chuỗi, phân biệt hoa/thường.</p>
+      <div class="table-scroll"><table><thead><tr><th>CodeContent</th><th>RAM</th><th>PO DB</th><th>Checkee</th></tr></thead><tbody id="po-rows"><tr><td colspan="4">Bốn mã mẫu được nạp khi script khởi tạo.</td></tr></tbody></table></div>
+      <form id="inject-form"><label for="inject-code">Thử CodeContent của bạn (chỉ trong mô phỏng)</label><div class="inject-row"><input id="inject-code" type="text" spellcheck="false" autocomplete="off" placeholder="Dán nguyên chuỗi CodeContent"><button type="submit">Thêm vào băng tải</button></div><p id="inject-message" role="status">Không lưu trình duyệt. Làm lại hoặc tải lại trang sẽ xóa phiên mẫu.</p></form>
+    </section>
+    <section class="queue-section"><div class="region-head"><h2>Hàng chờ gửi Checkee</h2><span id="queue-summary">Chưa có mã</span></div><p class="metadata">Chỉ Pass đã đồng bộ PO và đúng phiên gửi. Sent không ghi ActivatedUtc PO.</p><ul id="checkee-queue" class="queue-list"><li>Chưa có Pass đủ điều kiện gửi.</li></ul><details><summary>Payload mẫu gần nhất</summary><pre id="payload">Chưa có lượt gửi.</pre></details></section>
+  </div>
+  <section class="journal"><div class="region-head"><h2>Nhật ký sự kiện</h2><span>Mốc bước logic; không phải thời gian máy</span></div><ol id="event-log" class="event-log"><li>Sẵn sàng nhận kịch bản.</li></ol></section>
+  <section class="guide"><h2>Đọc đúng mô phỏng</h2><div class="guide-columns"><p><strong>RAM → PLC → DB.</strong> Mã được tiêu thụ trước PLC. ACK lỗi/không rõ vẫn có thể là Pass local; mã quét lại là Duplicate. Phần giữ sản phẩm là minh họa yêu cầu đối soát vật lý, không phải cơ chế tự halt của source.</p><p><strong>Hai transaction.</strong> History + outbox đi trước áp PO; batch có target 100 ms trong app, không phải SLA. Crash trước commit đầu có thể mất tail RAM. Lỗi DB/áp lực queue khóa intake và giữ batch để phục hồi.</p><p><strong>Gửi riêng.</strong> Checkee Pending thử lại khi lỗi transport; Failed cần xử lý rồi gửi lại. Unknown cần đối soát trước hành động chủ động. Phiên PO đã nhận có thể drain mã cuối; không tự gửi mọi lịch sử PO sau restart.</p></div></section>
+  <footer><a href="../index.html">Mở cẩm nang VisionF</a><p>Mô hình giáo dục theo source async scan hiện tại. Không xác nhận thiết bị hoặc thông lượng production.</p></footer>
+</main>
+</body>
+</html>

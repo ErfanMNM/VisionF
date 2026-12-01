@@ -1,0 +1,86 @@
+[
+  {
+    "path": "customer-wiki\\.gitignore",
+    "sha256": "3BEC4E6B8AB856456316311E162198768F5488D15BB7CE6057F3D4B2CE8772B9"
+  },
+  {
+    "path": "customer-wiki\\build-report.json",
+    "sha256": "8563A94005719AE555F7347FBDFB906A0252B41898319662B653B6F70D619FEA"
+  },
+  {
+    "path": "customer-wiki\\build.mjs",
+    "sha256": "5F3978DF0AF2CA65058D33114D7906579D5FC5A8C4D4D416EC2EEB9619131E42"
+  },
+  {
+    "path": "customer-wiki\\preview.mjs",
+    "sha256": "D273E2B0DACD5C63307A3CE0560BCDAE04DF94CB1C695570FE2AD820466E0120"
+  },
+  {
+    "path": "customer-wiki\\README.md",
+    "sha256": "B647917E0E6F117DA9382260D728790CE4334DE86AB94F2B9A2F6E10A4C3A51B"
+  },
+  {
+    "path": "customer-wiki\\render.mjs",
+    "sha256": "C35F138B9D1C5C3F8039B9BB2A672F2AA6F26D7E2390D36E1485FDC27ED8D7A8"
+  },
+  {
+    "path": "customer-wiki\\wrangler.jsonc",
+    "sha256": "1FE60069FBC4FDB2CF118FEEA536CE2EC5ED4CD8F2DEF20C8559A57B1B5EDF1C"
+  },
+  {
+    "path": "customer-wiki\\.hallmark\\log.json",
+    "sha256": "2038C42AA50059AF4FF12E81092F7B9AE2B0C789AEB62E52C57D920DC4056046"
+  },
+  {
+    "path": "customer-wiki\\.hallmark\\preflight.json",
+    "sha256": "F0DE11B53E73791989C045063CFA423388E78C16AD83A1DFB746D73336EDF094"
+  },
+  {
+    "path": "customer-wiki\\.hallmark\\review-resolution.md",
+    "sha256": "14FA569E52F13D341A42653A69856F6F52D4B226EDB8A94FD0332D90DCEA88D1"
+  },
+  {
+    "path": "customer-wiki\\assets\\base.css",
+    "sha256": "49056F1C273364E5908A86B52031B10BD1F3F998DE5CA42AC7B005F77921650E"
+  },
+  {
+    "path": "customer-wiki\\assets\\favicon.svg",
+    "sha256": "DF2CC927D65474B6C2253227EE0326DDBF17E57E84672396FFF832B42545E9B0"
+  },
+  {
+    "path": "customer-wiki\\assets\\search.mjs",
+    "sha256": "8E3B023F64E67C78DA933D897CC69CD1C35ED5B955D653EEADFB4A43A1788C56"
+  },
+  {
+    "path": "customer-wiki\\assets\\tokens.css",
+    "sha256": "21E83C437CEB1CE89A4EF2929AA1D8CA643DDF5B35200C44E7206BC3D9B40D2D"
+  },
+  {
+    "path": "customer-wiki\\assets\\wiki.css",
+    "sha256": "74C2AC7A9EB57FD5D77BBC7713D8AFCDDD6235CE172CFB753F2C0BE830AEC143"
+  },
+  {
+    "path": "customer-wiki\\assets\\wiki.js",
+    "sha256": "FF0FF5BDFC663D529FD69470D92A9120D83E442C7F980AFAC4656143211EA7A2"
+  },
+  {
+    "path": "customer-wiki\\content\\base-articles.json",
+    "sha256": "78C54A1BD0F19A106F3381439EABB08F08E47DA00DCB6AE05B9786B1BF544E13"
+  },
+  {
+    "path": "customer-wiki\\tests\\browser-qa.cjs",
+    "sha256": "77A14F9A962DA90DC7CAFE0627FA4F5BB0BE22B4416F79132BC6D927C8DD0413"
+  },
+  {
+    "path": "customer-wiki\\tests\\build.test.mjs",
+    "sha256": "178495B25F7FE062F6339DBF20AC204F5B3BFA0F73840A6CB6F9874A8AE3567E"
+  },
+  {
+    "path": "customer-wiki\\tests\\search.test.mjs",
+    "sha256": "14D33711A70C8B47CA5B26C6A2C8377624282AE4C2F8AB5B01379B5C116D17F6"
+  },
+  {
+    "path": "package.json",
+    "sha256": "40E57FB6B28A8A2D10B9FEE7D0B1E22337FA3BCD95D08C2C16437B0F777EC3A8"
+  }
+]

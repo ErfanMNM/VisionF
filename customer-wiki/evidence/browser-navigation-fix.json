@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-11-30T19:00:53.537Z",
+  "checks": [
+    {
+      "name": "bat-dau-ca-san-xuat matches source navigation/storage",
+      "pass": true
+    },
+    {
+      "name": "bat-dau-ca-san-xuat fits mobile width",
+      "pass": true
+    },
+    {
+      "name": "nhan-va-chuan-bi-po matches source navigation/storage",
+      "pass": true
+    },
+    {
+      "name": "nhan-va-chuan-bi-po fits mobile width",
+      "pass": true
+    },
+    {
+      "name": "van-hanh-camera-plc matches source navigation/storage",
+      "pass": true
+    },
+    {
+      "name": "van-hanh-camera-plc fits mobile width",
+      "pass": true
+    },
+    {
+      "name": "sao-luu-va-ban-giao matches source navigation/storage",
+      "pass": true
+    },
+    {
+      "name": "sao-luu-va-ban-giao fits mobile width",
+      "pass": true
+    },
+    {
+      "name": "Backup includes every configured store",
+      "pass": true
+    },
+    {
+      "name": "Corrected menu wording searchable without accents",
+      "pass": true
+    },
+    {
+      "name": "Configured backup filename searchable",
+      "pass": true
+    },
+    {
+      "name": "Corrected PO section deep-link exists",
+      "pass": true
+    },
+    {
+      "name": "No script errors",
+      "pass": true
+    }
+  ],
+  "passed": 13,
+  "errors": []
+}

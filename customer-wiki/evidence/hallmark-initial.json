@@ -1,0 +1,880 @@
+{
+  "summary": {
+    "fails": 15,
+    "reflex": 78,
+    "warns": 3,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 3,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 1,
+      "evidence": "+32 more raw spacing lengths with a matching --space-* token in this file",
+      "fix": "Use the tokens"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 15,
+      "evidence": "padding: 12px 18px on .skip-link where --space-sm exists",
+      "fix": "Use var(--space-sm)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 21,
+      "evidence": "margin-left: 4px on .brand-label where --space-2xs exists",
+      "fix": "Use var(--space-2xs)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 26,
+      "evidence": "padding: 0 4px on .search-form kbd where --space-2xs exists",
+      "fix": "Use var(--space-2xs)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 33,
+      "evidence": "padding: 28px 18px 40px 24px on .guide-nav where --space-xl exists",
+      "fix": "Use var(--space-xl)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 34,
+      "evidence": "padding: 8px 12px on .guide-nav a where --space-xs exists",
+      "fix": "Use var(--space-xs)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 39,
+      "evidence": "padding: 0 12px 8px on .nav-group p where --space-sm exists",
+      "fix": "Use var(--space-sm)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 49,
+      "evidence": "margin-top: 16px on .intro p, .article-summary where --space-md exists",
+      "fix": "Use var(--space-md)"
+    },
+    {
+      "gate": "24a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 50,
+      "evidence": "gap: 12px on .actions where --space-sm exists",
+      "fix": "Use var(--space-sm)"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4173",
+      "line": 1,
+      "evidence": "[1440px] a field's edge is under 3:1 against what surrounds it: input 1.35:1",
+      "fix": "Draw the field in --color-muted, or fill it a step off the surface it sits on"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4173",
+      "line": 1,
+      "evidence": "[1024px] control \"Hiểu mã CodeContent và cấu trúc \" wraps to 2 lines (a.nav-article)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4173",
+      "line": 1,
+      "evidence": "[1024px] control \"Thêm mã bằng tay quét, nhập tay \" wraps to 2 lines (a.nav-article)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4173",
+      "line": 1,
+      "evidence": "[1024px] control \"Camera, tay quét và MultiConnect\" wraps to 2 lines (a.nav-article)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4173",
+      "line": 1,
+      "evidence": "[1024px] control \"Xử lý chờ gửi, gửi lỗi và chưa x\" wraps to 2 lines (a.nav-article)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "http://127.0.0.1:4173",
+      "line": 1,
+      "evidence": "[1024px] control \"Halt và đối soát khi máy dừng bả\" wraps to 2 lines (a.nav-article)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 15,
+      "evidence": "padding: 12px 18px (off the 4px scale) on .skip-link",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 18,
+      "evidence": "padding: 14px 32px (off the 4px scale) on .header-inner",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 19,
+      "evidence": "gap: 10px (off the 4px scale) on .brand",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 21,
+      "evidence": "padding-left: 14px (off the 4px scale) on .brand-label",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 24,
+      "evidence": "padding: 9px 102px 9px 44px (off the 4px scale) on .search-form input",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 29,
+      "evidence": "gap: 9px (off the 4px scale) on .header-resource",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 33,
+      "evidence": "padding: 28px 18px 40px 24px (off the 4px scale) on .guide-nav",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 34,
+      "evidence": "gap: 9px (off the 4px scale) on .guide-nav a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 38,
+      "evidence": "margin-top: 23px (off the 4px scale) on .nav-group",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 40,
+      "evidence": "gap: 42px (off the 4px scale) on .reading-layout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 40,
+      "evidence": "padding: 34px 36px 0 48px (off the 4px scale) on .reading-layout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 43,
+      "evidence": "gap: 9px (off the 4px scale) on .breadcrumbs",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 43,
+      "evidence": "margin-bottom: 30px (off the 4px scale) on .breadcrumbs",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 51,
+      "evidence": "padding: 10px 16px (off the 4px scale) on .button",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 51,
+      "evidence": "gap: 10px (off the 4px scale) on .button",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 58,
+      "evidence": "margin-top: 34px (off the 4px scale) on .home-section",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 61,
+      "evidence": "margin-top: 15px (off the 4px scale) on .article-list",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 62,
+      "evidence": "padding: 17px 2px (off the 4px scale) on .article-row",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 68,
+      "evidence": "margin-top: 19px (off the 4px scale) on .role-links",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 69,
+      "evidence": "padding: 20px 18px (off the 4px scale) on .role-links > a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 69,
+      "evidence": "gap: 9px (off the 4px scale) on .role-links > a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 70,
+      "evidence": "padding-left: 18px (off the 4px scale) on .role-links > a:first-child",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 76,
+      "evidence": "padding-top: 7px (off the 4px scale) on .text-link",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 78,
+      "evidence": "gap: 18px (off the 4px scale) on .process",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 83,
+      "evidence": "padding: 16px 19px (off the 4px scale) on .callout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 83,
+      "evidence": "margin: 23px 0 (off the 4px scale) on .callout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 84,
+      "evidence": "margin-bottom: 5px (off the 4px scale) on .callout strong",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 89,
+      "evidence": "margin-top: 25px (off the 4px scale) on .topic-list > div",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 90,
+      "evidence": "margin: 9px 0 0 (off the 4px scale) on .topic-list ul",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 91,
+      "evidence": "padding-block: 7px (off the 4px scale) on .topic-list a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 93,
+      "evidence": "padding-top: 9px (off the 4px scale) on .page-toc",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 94,
+      "evidence": "padding-left: 18px (off the 4px scale) on .toc-inner",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 97,
+      "evidence": "padding-block: 7px (off the 4px scale) on .page-toc a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 99,
+      "evidence": "margin-top: 15px (off the 4px scale) on .page-toc .toc-top",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 100,
+      "evidence": "padding-bottom: 26px (off the 4px scale) on .article-header",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 100,
+      "evidence": "margin-bottom: 30px (off the 4px scale) on .article-header",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 101,
+      "evidence": "gap: 9px 20px (off the 4px scale) on .article-meta",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 103,
+      "evidence": "margin-block: 38px (off the 4px scale) on .article-section",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 104,
+      "evidence": "margin-bottom: 17px (off the 4px scale) on .article-section h2",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 107,
+      "evidence": "margin-block: 13px (off the 4px scale) on .article-section p",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 108,
+      "evidence": "padding-left: 25px (off the 4px scale) on .article-section ul, .article-section ol",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 108,
+      "evidence": "margin-block: 14px (off the 4px scale) on .article-section ul, .article-section ol",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 109,
+      "evidence": "margin-block: 10px (off the 4px scale) on .article-section li",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 112,
+      "evidence": "margin-block: 22px (off the 4px scale) on .table-wrap",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 115,
+      "evidence": "padding: 12px 14px (off the 4px scale) on th, td",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 118,
+      "evidence": "margin: 26px 0 (off the 4px scale) on figure",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 120,
+      "evidence": "margin-top: 10px (off the 4px scale) on figcaption",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 121,
+      "evidence": "padding-top: 25px (off the 4px scale) on .related",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 122,
+      "evidence": "padding-top: 23px (off the 4px scale) on .article-pagination",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 122,
+      "evidence": "margin-top: 34px (off the 4px scale) on .article-pagination",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 127,
+      "evidence": "margin-top: 42px (off the 4px scale) on .page-footer",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 130,
+      "evidence": "padding: 13px 18px (off the 4px scale) on .search-message",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 131,
+      "evidence": "padding: 14px 18px (off the 4px scale) on .search-result",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 134,
+      "evidence": "margin-top: 5px (off the 4px scale) on .search-result p",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 136,
+      "evidence": "padding: 14px 18px (off the 4px scale) on .all-results",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 137,
+      "evidence": "padding: 14px 18px (off the 4px scale) on .search-empty",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 138,
+      "evidence": "margin-block: 15px (off the 4px scale) on .search-query",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 141,
+      "evidence": "padding: 30px 42px 0 (off the 4px scale) on .reading-layout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 141,
+      "evidence": "padding: 0 0 18px (off the 4px scale) on .toc-inner",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 141,
+      "evidence": "gap: 4px 18px (off the 4px scale) on .page-toc ol",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 141,
+      "evidence": "margin-bottom: 5px (off the 4px scale) on .page-toc p",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 142,
+      "evidence": "padding: 26px 32px 0 (off the 4px scale) on .reading-layout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 142,
+      "evidence": "margin-bottom: 25px (off the 4px scale) on .breadcrumbs",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding: 10px 18px (off the 4px scale) on .header-inner",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 10px 12px (off the 4px scale) on .header-inner",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 5px (off the 4px scale) on .header-resource",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding-inline: 9px (off the 4px scale) on .menu-toggle",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 5px (off the 4px scale) on .menu-toggle",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding-right: 42px (off the 4px scale) on .search-form input",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding: 22px 22px 0 (off the 4px scale) on .reading-layout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "margin-top: 5px (off the 4px scale) on .section-heading > span",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding: 18px (off the 4px scale) on .role-links > a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 5px (off the 4px scale) on .role-links > a",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 24px 18px (off the 4px scale) on .process",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 8px 14px (off the 4px scale) on .article-meta",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding: 10px (off the 4px scale) on th,td",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "padding: 14px 16px (off the 4px scale) on .callout",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 143,
+      "evidence": "gap: 18px (off the 4px scale) on .article-pagination",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "3",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 83,
+      "evidence": "side stripe border-left: 3px solid var(--color-accent) on .callout",
+      "fix": "Hairline all round, none, or an accent square"
+    },
+    {
+      "gate": "F4",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 54,
+      "evidence": "2 filled primary-button recipes: .button.primary + .button.secondary",
+      "fix": "One filled primary per page; demote the rest to outline/quiet variants"
+    },
+    {
+      "gate": "F24",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "customer-wiki\\assets\\wiki.css",
+      "line": 129,
+      "evidence": "a hairline border under a wide soft shadow on .search-results",
+      "fix": "Commit to one: a defined edge, or elevation by shadow"
+    }
+  ]
+}

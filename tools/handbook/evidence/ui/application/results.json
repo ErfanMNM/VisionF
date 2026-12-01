@@ -1,0 +1,730 @@
+{
+  "sandbox": "C:\\Users\\TH\\AppData\\Local\\Temp\\VisionF-ApplicationUi-abcc7cb8254e4b5798501961a2dd8ec2",
+  "checks": [
+    {
+      "description": "Dashboard \u00E1p d\u1EE5ng \u0111\u00FAng snapshot PLC Int32/Int64",
+      "passed": true
+    },
+    {
+      "description": "Ngu\u1ED3n App hi\u1EC3n th\u1ECB s\u1ED1 \u0111\u00E3 x\u1EED l\u00FD v\u00E0 t\u1EF7 l\u1EC7 \u0111\u00FAng k\u1EC3 c\u1EA3 khi t\u1EAFt PLC",
+      "passed": true
+    },
+    {
+      "description": "Nh\u00E3n ngu\u1ED3n v\u00E0 s\u1ED1 t\u1ED5ng chuy\u1EC3n \u0111\u1ED3ng th\u1EDDi sang APP",
+      "passed": true
+    },
+    {
+      "description": "Refresh kh\u00F4ng t\u1EF1 t\u0103ng s\u1ED1 app",
+      "passed": true
+    },
+    {
+      "description": "Ch\u01B0a \u0111\u0103ng nh\u1EADp kh\u00F3a c\u1EA3 hai l\u1EC7nh v\u00E0 hi\u1EC3n th\u1ECB l\u00FD do x\u00E1c th\u1EF1c",
+      "passed": true
+    },
+    {
+      "description": "Worker kh\u00F4ng g\u1EEDi l\u1EC7nh d\u00F9 PLC k\u1EBFt n\u1ED1i; l\u00FD do l\u00E0 quy\u1EC1n, kh\u00F4ng ph\u1EA3i l\u1ED7i thi\u1EBFt b\u1ECB",
+      "passed": true
+    },
+    {
+      "description": "Operator c\u00F3 quy\u1EC1n s\u1EEDa c\u1EA5u h\u00ECnh \u0111\u01B0\u1EE3c g\u1EEDi l\u1EC7nh khi mapping v\u00E0 PLC s\u1EB5n s\u00E0ng",
+      "passed": true
+    },
+    {
+      "description": "M\u1EA5t k\u1EBFt n\u1ED1i th\u1EF1c t\u1EBF kh\u00F3a l\u1EC7nh ngay c\u1EA3 tr\u01B0\u1EDBc chu k\u1EF3 UI refresh",
+      "passed": true
+    },
+    {
+      "description": "\u0110ang g\u1EEDi reset kh\u00F4ng x\u1EBFp th\u00EAm reset ho\u1EB7c Clear",
+      "passed": true
+    },
+    {
+      "description": "K\u1EBFt th\u00FAc reset c\u1EADp nh\u1EADt kh\u1EA3 d\u1EE5ng v\u00E0 l\u00FD do ngay, kh\u00F4ng ch\u1EDD polling",
+      "passed": true
+    },
+    {
+      "description": "\u0110ang g\u1EEDi Clear kh\u00F3a \u0111\u1ED3ng th\u1EDDi c\u1EA3 hai n\u00FAt",
+      "passed": true
+    },
+    {
+      "description": "B\u1EA3o tr\u00EC/\u0111\u1ED5i c\u1EA5u h\u00ECnh v\u1EABn gi\u1EEF kh\u00F3a an to\u00E0n v\u1EDBi ng\u01B0\u1EDDi c\u00F3 quy\u1EC1n",
+      "passed": true
+    },
+    {
+      "description": "Thi\u1EBFu D reset ch\u1EC9 kh\u00F3a x\u00F3a s\u1ED1 v\u00E0 ch\u1EC9 r\u00F5 mapping c\u1EA7n c\u1EA5u h\u00ECnh",
+      "passed": true
+    },
+    {
+      "description": "Thi\u1EBFu D Clear ch\u1EC9 kh\u00F3a x\u00F3a l\u1ED7i v\u00E0 kh\u00F4ng \u0111o\u00E1n \u0111\u1ECBa ch\u1EC9 m\u00E1y",
+      "passed": true
+    },
+    {
+      "description": "C\u1EA5u h\u00ECnh PLC \u0111\u00E3 t\u1EAFt v\u1EABn kh\u00F3a l\u1EC7nh ngay c\u1EA3 khi nh\u00E3n tr\u1EA1ng th\u00E1i c\u0169 b\u00E1o Connected",
+      "passed": true
+    },
+    {
+      "description": "\u0110\u1ED5i l\u1EA1i PLC d\u00F9ng snapshot thi\u1EBFt b\u1ECB v\u00E0 kh\u00F4ng tr\u1ED9n s\u1ED1 app",
+      "passed": true
+    },
+    {
+      "description": "S\u1EF1 ki\u1EC7n camera kh\u00F4ng c\u1ED9ng ho\u1EB7c thay th\u1EBF c\u00E1c s\u1ED1 l\u1EDBn l\u1EA5y t\u1EEB PLC",
+      "passed": true
+    },
+    {
+      "description": "B\u1EA3ng qu\u00E9t hi\u1EC3n th\u1ECB ch\u00EDnh x\u00E1c Sai c\u1EA5u tr\u00FAc b\u1EB1ng badge \u0111\u1ECF v\u00E0 gi\u1EEF nguy\u00EAn m\u00E3",
+      "passed": true
+    },
+    {
+      "description": "Ch\u01B0a ch\u1EA1y PO hi\u1EC3n th\u1ECB Sai c\u1EA5u tr\u00FAc v\u00E0 PLC B\u1ECF qua, kh\u00F4ng coi l\u00E0 l\u1ED7i PLC",
+      "passed": true
+    },
+    {
+      "description": "S\u1EF1 ki\u1EC7n Sai c\u1EA5u tr\u00FAc ch\u1EE9a \u0111\u1EA7y \u0111\u1EE7 m\u00E3, kh\u00F4ng b\u00E1o l\u1ED7i PLC khi Fail \u0111\u00E3 ghi th\u00E0nh c\u00F4ng",
+      "passed": true
+    },
+    {
+      "description": "Audit fixture ch\u01B0a ho\u00E0n t\u1EA5t outbox PO ch\u01B0a \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n g\u1EEDi",
+      "passed": true
+    },
+    {
+      "description": "Audit fixture \u0111\u1ECDc l\u1EA1i \u0111\u00FAng identity Pass \u0111\u00E3 \u0111\u01B0\u1EE3c PO ch\u1EA5p nh\u1EADn v\u00E0 \u0111\u1ED3ng b\u1ED9 t\u1EEB SQLite",
+      "passed": true
+    },
+    {
+      "description": "Nh\u1EA5n l\u1EA7n g\u1EEDi ch\u01B0a c\u00F3 ACK m\u1EDF chi ti\u1EBFt ch\u01B0a x\u00E1c \u0111\u1ECBnh t\u1EEB kho l\u1ECBch s\u1EED th\u1EADt",
+      "passed": true
+    },
+    {
+      "description": "L\u00E0m m\u1EDBi l\u1ECBch s\u1EED c\u1EADp nh\u1EADt c\u1EA3 chi ti\u1EBFt \u0111ang m\u1EDF sau ACK, kh\u00F4ng gi\u1EEF k\u1EBFt qu\u1EA3 c\u0169",
+      "passed": true
+    },
+    {
+      "description": "Tra c\u1EE9u gi\u1EEF nguy\u00EAn to\u00E0n b\u1ED9 CodeContent",
+      "passed": true
+    },
+    {
+      "description": "Monitor Pending t\u1EA3i \u0111\u00FAng b\u1EA3n ghi SQLite, PO v\u00E0 nh\u00E3n tr\u1EA1ng th\u00E1i",
+      "passed": true
+    },
+    {
+      "description": "Monitor Pending hi\u1EC3n th\u1ECB s\u1ED1 l\u01B0\u1EE3ng \u0111\u00FAng theo d\u1EEF li\u1EC7u \u0111\u00E3 l\u01B0u",
+      "passed": true
+    },
+    {
+      "description": "Monitor Sent t\u1EA3i \u0111\u00FAng b\u1EA3n ghi SQLite, PO v\u00E0 nh\u00E3n tr\u1EA1ng th\u00E1i",
+      "passed": true
+    },
+    {
+      "description": "Monitor Sent hi\u1EC3n th\u1ECB s\u1ED1 l\u01B0\u1EE3ng \u0111\u00FAng theo d\u1EEF li\u1EC7u \u0111\u00E3 l\u01B0u",
+      "passed": true
+    },
+    {
+      "description": "Monitor Failed t\u1EA3i \u0111\u00FAng b\u1EA3n ghi SQLite, PO v\u00E0 nh\u00E3n tr\u1EA1ng th\u00E1i",
+      "passed": true
+    },
+    {
+      "description": "Monitor Failed hi\u1EC3n th\u1ECB s\u1ED1 l\u01B0\u1EE3ng \u0111\u00FAng theo d\u1EEF li\u1EC7u \u0111\u00E3 l\u01B0u",
+      "passed": true
+    },
+    {
+      "description": "Tra c\u1EE9u hi\u1EC3n th\u1ECB \u0111\u00FAng k\u1EBFt qu\u1EA3 Duplicate",
+      "passed": true
+    },
+    {
+      "description": "Tra c\u1EE9u hi\u1EC3n th\u1ECB \u0111\u00FAng k\u1EBFt qu\u1EA3 InvalidForOrder",
+      "passed": true
+    },
+    {
+      "description": "Tra c\u1EE9u hi\u1EC3n th\u1ECB \u0111\u00FAng k\u1EBFt qu\u1EA3 NoRead",
+      "passed": true
+    },
+    {
+      "description": "Tra c\u1EE9u hi\u1EC3n th\u1ECB \u0111\u00FAng k\u1EBFt qu\u1EA3 InvalidStructure",
+      "passed": true
+    },
+    {
+      "description": "Phi\u00EAn c\u00F3 EditConfig \u0111\u01B0\u1EE3c b\u1EADt l\u1EC7nh reset \u0111\u00E3 c\u1EA5u h\u00ECnh",
+      "passed": true
+    },
+    {
+      "description": "Phi\u00EAn c\u00F3 EditConfig \u0111\u01B0\u1EE3c b\u1EADt l\u1EC7nh Clear \u0111\u00E3 c\u1EA5u h\u00ECnh",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: n\u00FAt PLC v\u00E0 hai badge th\u1EB3ng h\u00E0ng, cao \u0111\u1ED3ng nh\u1EA5t, n\u1EB1m trong viewport",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: l\u00FD do kh\u1EA3 d\u1EE5ng l\u1EC7nh PLC lu\u00F4n hi\u1EC7n, k\u1EC3 c\u1EA3 khi n\u00FAt b\u1ECB kh\u00F3a",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: m\u00E3 cu\u1ED1i c\u00F3 v\u00F9ng cu\u1ED9n gi\u1EDBi h\u1EA1n 72px",
+      "passed": true
+    },
+    {
+      "description": "Info_1280x720: ba b\u1ED9 \u0111\u1EBFm PLC l\u1EDBn t\u1EF1 co v\u1EEBa \u00F4 KPI",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1280x720: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1280x720: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: n\u00FAt PLC v\u00E0 hai badge th\u1EB3ng h\u00E0ng, cao \u0111\u1ED3ng nh\u1EA5t, n\u1EB1m trong viewport",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: l\u00FD do kh\u1EA3 d\u1EE5ng l\u1EC7nh PLC lu\u00F4n hi\u1EC7n, k\u1EC3 c\u1EA3 khi n\u00FAt b\u1ECB kh\u00F3a",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: m\u00E3 cu\u1ED1i c\u00F3 v\u00F9ng cu\u1ED9n gi\u1EDBi h\u1EA1n 72px",
+      "passed": true
+    },
+    {
+      "description": "Info_1440x900: ba b\u1ED9 \u0111\u1EBFm PLC l\u1EDBn t\u1EF1 co v\u1EEBa \u00F4 KPI",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1440x900: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1440x900: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1440x900: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1440x900: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_1440x900: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: n\u00FAt PLC v\u00E0 hai badge th\u1EB3ng h\u00E0ng, cao \u0111\u1ED3ng nh\u1EA5t, n\u1EB1m trong viewport",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: l\u00FD do kh\u1EA3 d\u1EE5ng l\u1EC7nh PLC lu\u00F4n hi\u1EC7n, k\u1EC3 c\u1EA3 khi n\u00FAt b\u1ECB kh\u00F3a",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: m\u00E3 cu\u1ED1i c\u00F3 v\u00F9ng cu\u1ED9n gi\u1EDBi h\u1EA1n 72px",
+      "passed": true
+    },
+    {
+      "description": "Info_content_1048x540: ba b\u1ED9 \u0111\u1EBFm PLC l\u1EDBn t\u1EF1 co v\u1EEBa \u00F4 KPI",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_content_1048x540: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_content_1048x540: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_content_1048x540: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_content_1048x540: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_content_1048x540: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: ch\u1ECDn \u0111\u00FAng tab monitor v\u00E0 c\u00F3 v\u00F9ng n\u1ED9i dung h\u1EEFu h\u1EA1n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: tab monitor c\u00F3 \u00EDt nh\u1EA5t 24px v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: tab \u0111\u00E3 ch\u1ECDn hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7 m\u00E3/PO/tr\u1EA1ng th\u00E1i/ph\u1EA3n h\u1ED3i, gi\u1EEF wrap v\u00E0 n\u1ED9i dung nguy\u00EAn v\u1EB9n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: d\u00F2ng monitor m\u1EABu c\u00F3 m\u00E3 v\u00E0 metadata tr\u1ECDn v\u1EB9n trong v\u00F9ng cu\u1ED9n c\u1EE7a tab \u0111\u00E3 ch\u1ECDn",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1048x540: B\u1EADt g\u1EEDi v\u00E0 L\u00E0m m\u1EDBi th\u1EB3ng h\u00E0ng, hi\u1EC3n th\u1ECB trong viewport, gi\u1EEF runtime \u0111\u00E3 t\u1EAFt",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: ch\u1ECDn \u0111\u00FAng tab monitor v\u00E0 c\u00F3 v\u00F9ng n\u1ED9i dung h\u1EEFu h\u1EA1n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: tab monitor c\u00F3 \u00EDt nh\u1EA5t 24px v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: tab \u0111\u00E3 ch\u1ECDn hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7 m\u00E3/PO/tr\u1EA1ng th\u00E1i/ph\u1EA3n h\u1ED3i, gi\u1EEF wrap v\u00E0 n\u1ED9i dung nguy\u00EAn v\u1EB9n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: d\u00F2ng monitor m\u1EABu c\u00F3 m\u00E3 v\u00E0 metadata tr\u1ECDn v\u1EB9n trong v\u00F9ng cu\u1ED9n c\u1EE7a tab \u0111\u00E3 ch\u1ECDn",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Pending_1280x720: B\u1EADt g\u1EEDi v\u00E0 L\u00E0m m\u1EDBi th\u1EB3ng h\u00E0ng, hi\u1EC3n th\u1ECB trong viewport, gi\u1EEF runtime \u0111\u00E3 t\u1EAFt",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: ch\u1ECDn \u0111\u00FAng tab monitor v\u00E0 c\u00F3 v\u00F9ng n\u1ED9i dung h\u1EEFu h\u1EA1n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: tab monitor c\u00F3 \u00EDt nh\u1EA5t 24px v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: tab \u0111\u00E3 ch\u1ECDn hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7 m\u00E3/PO/tr\u1EA1ng th\u00E1i/ph\u1EA3n h\u1ED3i, gi\u1EEF wrap v\u00E0 n\u1ED9i dung nguy\u00EAn v\u1EB9n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: d\u00F2ng monitor m\u1EABu c\u00F3 m\u00E3 v\u00E0 metadata tr\u1ECDn v\u1EB9n trong v\u00F9ng cu\u1ED9n c\u1EE7a tab \u0111\u00E3 ch\u1ECDn",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1048x540: B\u1EADt g\u1EEDi v\u00E0 L\u00E0m m\u1EDBi th\u1EB3ng h\u00E0ng, hi\u1EC3n th\u1ECB trong viewport, gi\u1EEF runtime \u0111\u00E3 t\u1EAFt",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: ch\u1ECDn \u0111\u00FAng tab monitor v\u00E0 c\u00F3 v\u00F9ng n\u1ED9i dung h\u1EEFu h\u1EA1n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: tab monitor c\u00F3 \u00EDt nh\u1EA5t 24px v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: tab \u0111\u00E3 ch\u1ECDn hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7 m\u00E3/PO/tr\u1EA1ng th\u00E1i/ph\u1EA3n h\u1ED3i, gi\u1EEF wrap v\u00E0 n\u1ED9i dung nguy\u00EAn v\u1EB9n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: d\u00F2ng monitor m\u1EABu c\u00F3 m\u00E3 v\u00E0 metadata tr\u1ECDn v\u1EB9n trong v\u00F9ng cu\u1ED9n c\u1EE7a tab \u0111\u00E3 ch\u1ECDn",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Sent_1280x720: B\u1EADt g\u1EEDi v\u00E0 L\u00E0m m\u1EDBi th\u1EB3ng h\u00E0ng, hi\u1EC3n th\u1ECB trong viewport, gi\u1EEF runtime \u0111\u00E3 t\u1EAFt",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: ch\u1ECDn \u0111\u00FAng tab monitor v\u00E0 c\u00F3 v\u00F9ng n\u1ED9i dung h\u1EEFu h\u1EA1n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: tab monitor c\u00F3 \u00EDt nh\u1EA5t 24px v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: tab \u0111\u00E3 ch\u1ECDn hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7 m\u00E3/PO/tr\u1EA1ng th\u00E1i/ph\u1EA3n h\u1ED3i, gi\u1EEF wrap v\u00E0 n\u1ED9i dung nguy\u00EAn v\u1EB9n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: d\u00F2ng monitor m\u1EABu c\u00F3 m\u00E3 v\u00E0 metadata tr\u1ECDn v\u1EB9n trong v\u00F9ng cu\u1ED9n c\u1EE7a tab \u0111\u00E3 ch\u1ECDn",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1048x540: B\u1EADt g\u1EEDi v\u00E0 L\u00E0m m\u1EDBi th\u1EB3ng h\u00E0ng, hi\u1EC3n th\u1ECB trong viewport, gi\u1EEF runtime \u0111\u00E3 t\u1EAFt",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: ch\u1ECDn \u0111\u00FAng tab monitor v\u00E0 c\u00F3 v\u00F9ng n\u1ED9i dung h\u1EEFu h\u1EA1n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: tab monitor c\u00F3 \u00EDt nh\u1EA5t 24px v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: tab \u0111\u00E3 ch\u1ECDn hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7 m\u00E3/PO/tr\u1EA1ng th\u00E1i/ph\u1EA3n h\u1ED3i, gi\u1EEF wrap v\u00E0 n\u1ED9i dung nguy\u00EAn v\u1EB9n",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: d\u00F2ng monitor m\u1EABu c\u00F3 m\u00E3 v\u00E0 metadata tr\u1ECDn v\u1EB9n trong v\u00F9ng cu\u1ED9n c\u1EE7a tab \u0111\u00E3 ch\u1ECDn",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_monitor_Failed_1280x720: B\u1EADt g\u1EEDi v\u00E0 L\u00E0m m\u1EDBi th\u1EB3ng h\u00E0ng, hi\u1EC3n th\u1ECB trong viewport, gi\u1EEF runtime \u0111\u00E3 t\u1EAFt",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1280x720: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1280x720: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1048x540: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1048x540: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1048x540: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1048x540: b\u1EA3ng c\u00E1c l\u1EA7n qu\u00E9t c\u00F2n v\u00F9ng cu\u1ED9n nh\u00ECn th\u1EA5y \u00EDt nh\u1EA5t m\u1ED9t d\u00F2ng",
+      "passed": true
+    },
+    {
+      "description": "CodeLookup_send_details_1048x540: th\u1EDDi gian/k\u1EBFt qu\u1EA3/PLC/PO/g\u1EEDi hi\u1EC7n c\u00F9ng \u0111\u1EA7u m\u00E3 d\u00E0i",
+      "passed": true
+    },
+    {
+      "description": "ProductionInfo ph\u1EA3n \u00E1nh tr\u1EA1ng th\u00E1i halt \u0111\u1EC3 \u0111\u1ED1i so\u00E1t",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: n\u1ED9i dung m\u00E3 \u0111\u1EA7y \u0111\u1EE7 d\u00F9ng wrap, kh\u00F4ng ellipsis",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: m\u00E3 d\u00E0i c\u00F3 v\u00F9ng hi\u1EC3n th\u1ECB h\u1EEFu h\u1EA1n theo chi\u1EC1u ngang",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: kh\u00F4ng c\u00F2n c\u1ED9t \u0111\u1ECBnh danh GTIN/serial",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: n\u00FAt PLC v\u00E0 hai badge th\u1EB3ng h\u00E0ng, cao \u0111\u1ED3ng nh\u1EA5t, n\u1EB1m trong viewport",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: l\u00FD do kh\u1EA3 d\u1EE5ng l\u1EC7nh PLC lu\u00F4n hi\u1EC7n, k\u1EC3 c\u1EA3 khi n\u00FAt b\u1ECB kh\u00F3a",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: m\u00E3 cu\u1ED1i c\u00F3 v\u00F9ng cu\u1ED9n gi\u1EDBi h\u1EA1n 72px",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: ba b\u1ED9 \u0111\u1EBFm PLC l\u1EDBn t\u1EF1 co v\u1EEBa \u00F4 KPI",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: banner halt h\u01B0\u1EDBng d\u1EABn \u0111\u1ED1i so\u00E1t PLC/PO, kh\u00F4ng kh\u1EB3ng \u0111\u1ECBnh hu\u1EF7 PO",
+      "passed": true
+    },
+    {
+      "description": "Info_halted_1280x720: kh\u00F4ng hi\u1EC7n nguy\u00EAn nh\u00E2n hu\u1EF7 PO kh\u00F4ng \u0111\u01B0\u1EE3c x\u00E1c nh\u1EADn",
+      "passed": true
+    },
+    {
+      "description": "\u0110\u0103ng xu\u1EA5t t\u1EAFt quy\u1EC1n reset trong ViewModel",
+      "passed": true
+    },
+    {
+      "description": "\u0110\u0103ng xu\u1EA5t t\u1EAFt quy\u1EC1n Clear trong ViewModel",
+      "passed": true
+    },
+    {
+      "description": "\u0110\u0103ng xu\u1EA5t t\u1EAFt CanExecute c\u1EE7a l\u1EC7nh reset",
+      "passed": true
+    },
+    {
+      "description": "\u0110\u0103ng xu\u1EA5t t\u1EAFt CanExecute c\u1EE7a l\u1EC7nh Clear",
+      "passed": true
+    },
+    {
+      "description": "G\u1ECDi tr\u1EF1c ti\u1EBFp l\u1EC7nh reset kh\u00F4ng quy\u1EC1n kh\u00F4ng x\u00F3a s\u1ED1 hi\u1EC3n th\u1ECB c\u1EE5c b\u1ED9",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "Info_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    },
+    {
+      "file": "Info_1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "codeLength": 723
+    },
+    {
+      "file": "Info_content_1048x540.png",
+      "width": 1048,
+      "height": 540,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_content_1048x540.png",
+      "width": 1048,
+      "height": 540,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_monitor_Pending_1048x540.png",
+      "width": 1048,
+      "height": 540,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_monitor_Pending_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_monitor_Sent_1048x540.png",
+      "width": 1048,
+      "height": 540,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_monitor_Sent_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_monitor_Failed_1048x540.png",
+      "width": 1048,
+      "height": 540,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_monitor_Failed_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_send_details_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    },
+    {
+      "file": "CodeLookup_send_details_1048x540.png",
+      "width": 1048,
+      "height": 540,
+      "codeLength": 723
+    },
+    {
+      "file": "Info_halted_1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "codeLength": 723
+    }
+  ],
+  "note": "Avalonia.Headless \u002B Skia; host/workers not started; synthetic PLC snapshot; no production DBs read or written."
+}

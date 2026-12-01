@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-11-30T20:14:12.088Z",
+  "articles": 35,
+  "handbookArticles": 19,
+  "pages": 42,
+  "simulator": true,
+  "pdf": true,
+  "output": "customer-wiki\\dist"
+}

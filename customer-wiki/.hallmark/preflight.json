@@ -1,0 +1,8 @@
+{
+  "scanned": "2026-12-01",
+  "findings": {"fonts":"New public wiki; no existing design system", "palette":"Cobalt documentation theme", "framework":"Dependency-free Node static renderer", "material":"Repository source/docs; approved handbook screenshots when available"},
+  "preserve": ["Source behavior, Vietnamese UI naming, department ownership"],
+  "introduce": ["Documentation navigation, accent-insensitive local search, accessible responsive shell"],
+  "scope": "app",
+  "inferences": "Audience: customer operators/admins. Use: locate operational instructions. Tone: technical/utilitarian. User explicitly authorized inference."
+}

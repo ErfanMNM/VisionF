@@ -1,0 +1,893 @@
+[
+  {
+    "Text": "B\u1EA3ng \u0111i\u1EC1u khi\u1EC3n qu\u00E9t m\u00E3",
+    "x": 16,
+    "y": 18,
+    "width": 876,
+    "height": 32,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Nh\u1EADn t\u00EDn hi\u1EC7u camera v\u00E0 g\u1EEDi k\u1EBFt qu\u1EA3 xu\u1ED1ng PLC Omron (D12 = k\u1EBFt qu\u1EA3, D16 = Ready)",
+    "x": 16,
+    "y": 53,
+    "width": 876,
+    "height": 18,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "X\u00F3a s\u1ED1 PLC",
+    "x": 33,
+    "y": 92,
+    "width": 65,
+    "height": 18,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "X\u00F3a l\u1ED7i PLC",
+    "x": 140,
+    "y": 92,
+    "width": 66,
+    "height": 18,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "S\u1EB5n s\u00E0ng",
+    "x": 369,
+    "y": 93,
+    "width": 51,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 k\u1EBFt n\u1ED1i",
+    "x": 700,
+    "y": 93,
+    "width": 58,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u1EC7nh PLC \u0111\u00E3 s\u1EB5n s\u00E0ng; ch\u1EC9 g\u1EEDi khi nh\u1EA5n n\u00FAt. X\u00F3a s\u1ED1 PLC kh\u00F4ng x\u00F3a s\u1ED1 App.",
+    "x": 16,
+    "y": 131,
+    "width": 876,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "T\u1ED4NG S\u1ED0 \u00B7 PLC",
+    "x": 35,
+    "y": 171,
+    "width": 183,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "2147483647",
+    "x": 35,
+    "y": 200,
+    "width": 200,
+    "height": 40,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PASS",
+    "x": 254,
+    "y": 171,
+    "width": 183,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "2147483647",
+    "x": 254,
+    "y": 200,
+    "width": 200,
+    "height": 40,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "FAIL",
+    "x": 473,
+    "y": 171,
+    "width": 182,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "4294967294",
+    "x": 473,
+    "y": 200,
+    "width": 200,
+    "height": 40,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "T\u1EF6 L\u1EC6 \u0110\u1EA0T",
+    "x": 691,
+    "y": 171,
+    "width": 182,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "100",
+    "x": 691,
+    "y": 196,
+    "width": 60,
+    "height": 40,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "%",
+    "x": 755,
+    "y": 208,
+    "width": 9,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u1ECACH S\u1EF0 M\u00C3 QU\u00C9T",
+    "x": 37,
+    "y": 278,
+    "width": 120,
+    "height": 109,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PLC: 2147483647",
+    "x": 177,
+    "y": 325,
+    "width": 92,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 cu\u1ED1i:",
+    "x": 665,
+    "y": 278,
+    "width": 206,
+    "height": 18,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 665,
+    "y": 299,
+    "width": 206,
+    "height": 469,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 665,
+    "y": 374,
+    "width": 206,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "GI\u1EDC",
+    "x": 37,
+    "y": 408,
+    "width": 90,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "N\u1ED8I DUNG M\u00C3 QR",
+    "x": 139,
+    "y": 408,
+    "width": 386,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "K\u1EBET QU\u1EA2",
+    "x": 537,
+    "y": 408,
+    "width": 100,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "X\u1EEC L\u00DD",
+    "x": 649,
+    "y": 408,
+    "width": 110,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "G\u1EECI PLC",
+    "x": 771,
+    "y": 408,
+    "width": 100,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 37,
+    "y": 526,
+    "width": 90,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 139,
+    "y": 443,
+    "width": 386,
+    "height": 179,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Sai c\u1EA5u tr\u00FAc",
+    "x": 549,
+    "y": 525,
+    "width": 55,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 649,
+    "y": 526,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "B\u1ECF qua",
+    "x": 771,
+    "y": 525,
+    "width": 100,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 37,
+    "y": 721,
+    "width": 90,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 139,
+    "y": 638,
+    "width": 386,
+    "height": 179,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Sai c\u1EA5u tr\u00FAc",
+    "x": 549,
+    "y": 720,
+    "width": 55,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 649,
+    "y": 721,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 771,
+    "y": 720,
+    "width": 100,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 37,
+    "y": 916,
+    "width": 90,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 139,
+    "y": 833,
+    "width": 386,
+    "height": 179,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "NoRead",
+    "x": 556,
+    "y": 915,
+    "width": 38,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 649,
+    "y": 916,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 771,
+    "y": 915,
+    "width": 100,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 37,
+    "y": 1111,
+    "width": 90,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 139,
+    "y": 1028,
+    "width": 386,
+    "height": 179,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Kh\u00F4ng t\u1ED3n t\u1EA1i",
+    "x": 549,
+    "y": 1110,
+    "width": 65,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 649,
+    "y": 1111,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 771,
+    "y": 1110,
+    "width": 100,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.227",
+    "x": 37,
+    "y": 1306,
+    "width": 90,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 139,
+    "y": 1223,
+    "width": 386,
+    "height": 179,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Tr\u00F9ng",
+    "x": 561,
+    "y": 1305,
+    "width": 28,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 649,
+    "y": 1306,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 771,
+    "y": 1305,
+    "width": 100,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.223",
+    "x": 37,
+    "y": 1501,
+    "width": 90,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 139,
+    "y": 1418,
+    "width": 386,
+    "height": 179,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Pass",
+    "x": 565,
+    "y": 1500,
+    "width": 21,
+    "height": 14,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0.333 ms",
+    "x": 649,
+    "y": 1501,
+    "width": 110,
+    "height": 13,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00E3 ghi",
+    "x": 771,
+    "y": 1500,
+    "width": 100,
+    "height": 15,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a c\u00F3 m\u00E3 qu\u00E9t n\u00E0o",
+    "x": 17,
+    "y": 399,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 camera qu\u00E9t \u0111\u01B0\u1EE3c s\u1EBD hi\u1EC3n th\u1ECB t\u1EA1i \u0111\u00E2y.",
+    "x": 17,
+    "y": 399,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TH\u00D4NG TIN S\u1EA2N XU\u1EA4T",
+    "x": 925,
+    "y": 33,
+    "width": 318,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "CH\u1ECCN L\u1EC6NH S\u1EA2N XU\u1EA4T",
+    "x": 925,
+    "y": 58,
+    "width": 318,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u1ECDn PO \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u s\u1EA3n xu\u1EA5t...",
+    "x": 937,
+    "y": 99,
+    "width": 146,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "T\u1EA3i PO",
+    "x": 1182,
+    "y": 99,
+    "width": 37,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "B\u1EAFt \u0111\u1EA7u",
+    "x": 989,
+    "y": 152,
+    "width": 51,
+    "height": 19,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Hu\u1EF7 PO",
+    "x": 1153,
+    "y": 151,
+    "width": 49,
+    "height": 19,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a t\u1EA3i PO n\u00E0o.",
+    "x": 925,
+    "y": 191,
+    "width": 318,
+    "height": 16,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a c\u00F3 d\u1EEF li\u1EC7u",
+    "x": 925,
+    "y": 215,
+    "width": 318,
+    "height": 19,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Ch\u01B0a c\u00F3 l\u1EC7nh s\u1EA3n xu\u1EA5t n\u00E0o. B\u1EA5m \u201CT\u1EA3i PO\u201D \u0111\u1EC3 l\u1EA5y danh s\u00E1ch t\u1EEB server.",
+    "x": 925,
+    "y": 238,
+    "width": 318,
+    "height": 32,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Kh\u00F4ng c\u00F3 PO \u0111\u1EC3 ch\u1EA1y",
+    "x": 925,
+    "y": 33,
+    "width": 0,
+    "height": 0,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "T\u1EA5t c\u1EA3 PO \u0111\u00E3 t\u1EA3i v\u1EC1 \u0111\u1EC1u ho\u00E0n t\u1EA5t ho\u1EB7c \u0111\u00E3 hu\u1EF7. H\u00E3y t\u1EA3i PO m\u1EDBi t\u1EEB server.",
+    "x": 925,
+    "y": 33,
+    "width": 0,
+    "height": 0,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00C1Y \u0110\u00C3 D\u1EEANG",
+    "x": 936,
+    "y": 321,
+    "width": 296,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "H\u1EC7 th\u1ED1ng \u0111\u00E3 d\u1EEBng x\u1EED l\u00FD m\u00E3 \u0111\u1EC3 b\u1EA3o v\u1EC7 tr\u1EA1ng th\u00E1i s\u1EA3n xu\u1EA5t. Vui l\u00F2ng \u0111\u1ED1i so\u00E1t m\u00E3, k\u1EBFt qu\u1EA3 PLC v\u00E0 d\u1EEF li\u1EC7u PO theo nh\u1EADt k\u00FD l\u1ED7i tr\u01B0\u1EDBc khi ti\u1EBFp t\u1EE5c.",
+    "x": 936,
+    "y": 341,
+    "width": 296,
+    "height": 48,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "L\u1EC6NH S\u1EA2N XU\u1EA4T",
+    "x": 925,
+    "y": 410,
+    "width": 208,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u2014",
+    "x": 925,
+    "y": 430,
+    "width": 208,
+    "height": 19,
+    "wrap": "NoWrap",
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "Text": "Ch\u01B0a b\u1EAFt \u0111\u1EA7u",
+    "x": 1155,
+    "y": 422,
+    "width": 74,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u0110\u00C3 QU\u00C9T / T\u1ED4NG",
+    "x": 925,
+    "y": 461,
+    "width": 235,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0 / 0",
+    "x": 925,
+    "y": 482,
+    "width": 235,
+    "height": 42,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "T\u1ED4NG M\u00C3 PO",
+    "x": 1172,
+    "y": 469,
+    "width": 71,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0",
+    "x": 1172,
+    "y": 490,
+    "width": 71,
+    "height": 26,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "TI\u1EBEN TR\u00CCNH S\u1EA2N XU\u1EA4T",
+    "x": 925,
+    "y": 536,
+    "width": 293,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "0%",
+    "x": 1226,
+    "y": 536,
+    "width": 17,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "T\u1EA0O PO",
+    "x": 925,
+    "y": 593,
+    "width": 310,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u2014",
+    "x": 1235,
+    "y": 594,
+    "width": 8,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "B\u1EAET \u0110\u1EA6U",
+    "x": 925,
+    "y": 627,
+    "width": 310,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u2014",
+    "x": 1235,
+    "y": 628,
+    "width": 8,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "HO\u00C0N T\u1EA4T",
+    "x": 925,
+    "y": 661,
+    "width": 310,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "\u2014",
+    "x": 1235,
+    "y": 662,
+    "width": 8,
+    "height": 16,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "S\u1EF0 KI\u1EC6N G\u1EA6N \u0110\u00C2Y",
+    "x": 925,
+    "y": 727,
+    "width": 318,
+    "height": 17,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Sai c\u1EA5u tr\u00FAc \u00B7 PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 947,
+    "y": 761,
+    "width": 207,
+    "height": 30,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 1163,
+    "y": 770,
+    "width": 71,
+    "height": 12,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Sai c\u1EA5u tr\u00FAc \u00B7 PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 947,
+    "y": 809,
+    "width": 207,
+    "height": 30,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 1163,
+    "y": 818,
+    "width": 71,
+    "height": 12,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Camera kh\u00F4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c m\u00E3 (NoRead)",
+    "x": 947,
+    "y": 857,
+    "width": 207,
+    "height": 15,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 1163,
+    "y": 859,
+    "width": 71,
+    "height": 12,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Kh\u00F4ng t\u1ED3n t\u1EA1i trong PO \u0111ang ch\u1EA1y \u00B7 PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 947,
+    "y": 890,
+    "width": 207,
+    "height": 30,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 1163,
+    "y": 899,
+    "width": 71,
+    "height": 12,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "Tr\u00F9ng m\u00E3 trong PO \u00B7 PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 947,
+    "y": 938,
+    "width": 207,
+    "height": 30,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.228",
+    "x": 1163,
+    "y": 947,
+    "width": 71,
+    "height": 12,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "M\u00E3 h\u1EE3p l\u1EC7 \u00B7 PO-CODE-CONTENT://full/A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-A9_\u0110\u1EA7y\u0110\u1EE7_%25/CaseSensitive?x=1\u0026y=2-",
+    "x": 947,
+    "y": 986,
+    "width": 207,
+    "height": 30,
+    "wrap": "Wrap",
+    "trimming": "None"
+  },
+  {
+    "Text": "01:20:54.227",
+    "x": 1163,
+    "y": 995,
+    "width": 71,
+    "height": 12,
+    "wrap": "NoWrap",
+    "trimming": "None"
+  }
+]

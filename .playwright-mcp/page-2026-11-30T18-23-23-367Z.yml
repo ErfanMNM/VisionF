@@ -1,0 +1,185 @@
+- generic [active] [ref=e1]:
+  - link "Đến nội dung chính" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "VisionF — trang tài liệu" [ref=e5] [cursor=pointer]:
+        - /url: /
+        - generic [aria-hidden] [ref=e6]: V
+        - generic [ref=e7]: VisionF
+      - search [ref=e8]:
+        - generic [ref=e9]: Tìm trong tài liệu
+        - searchbox "Tìm trong tài liệu" [ref=e10]
+        - button "Tìm kiếm" [ref=e11] [cursor=pointer]
+      - link "Mô phỏng" [ref=e14] [cursor=pointer]:
+        - /url: /simulator/
+      - button "Mục lục" [ref=e18] [cursor=pointer]
+  - generic [ref=e23]:
+    - main [ref=e24]:
+      - generic [ref=e25]: Tài liệu / Tổng quan
+      - generic [ref=e26]:
+        - heading "Cẩm nang vận hành VisionF" [level=1] [ref=e27]
+        - paragraph [ref=e28]: Hướng dẫn từng thao tác, từ chuẩn bị PO đến đối soát mã.
+        - generic [ref=e29]:
+          - link "Bắt đầu ca sản xuất" [ref=e30] [cursor=pointer]:
+            - /url: /bai-viet/bat-dau-ca-san-xuat/
+          - link "Thử trên mô phỏng" [ref=e31] [cursor=pointer]:
+            - /url: /simulator/
+      - generic [ref=e34]:
+        - generic [ref=e35]:
+          - heading "Bạn cần làm gì?" [level=2] [ref=e36]
+          - generic [ref=e37]: Đi thẳng đến hướng dẫn
+        - generic [ref=e38]:
+          - link "Nhận và chuẩn bị lệnh sản xuất Nhận PO, kiểm tra số lượng kế hoạch và mã được chấp nhận trước khi bắt đầu chạy." [ref=e39] [cursor=pointer]:
+            - /url: /bai-viet/nhan-va-chuan-bi-po/
+            - generic [ref=e40]:
+              - strong [ref=e41]: Nhận và chuẩn bị lệnh sản xuất
+              - generic [ref=e42]: Nhận PO, kiểm tra số lượng kế hoạch và mã được chấp nhận trước khi bắt đầu chạy.
+          - link "Tra cứu mã và đọc lịch sử Tìm đúng CodeContent, xem PO nguồn và tách biệt kết quả quét, PLC với kết quả gửi Checkee." [ref=e45] [cursor=pointer]:
+            - /url: /bai-viet/tra-cuu-ma/
+            - generic [ref=e46]:
+              - strong [ref=e47]: Tra cứu mã và đọc lịch sử
+              - generic [ref=e48]: Tìm đúng CodeContent, xem PO nguồn và tách biệt kết quả quét, PLC với kết quả gửi Checkee.
+          - link "Theo dõi gửi mã lên Checkee Hiểu phiên gửi theo PO, metadata GTIN/lô và ba nhóm chờ gửi, đã gửi, gửi lỗi." [ref=e51] [cursor=pointer]:
+            - /url: /bai-viet/gui-checkee/
+            - generic [ref=e52]:
+              - strong [ref=e53]: Theo dõi gửi mã lên Checkee
+              - generic [ref=e54]: Hiểu phiên gửi theo PO, metadata GTIN/lô và ba nhóm chờ gửi, đã gửi, gửi lỗi.
+          - link "Tra nhanh lỗi thường gặp Bắt đầu từ triệu chứng, giữ đúng bằng chứng và chuyển tới quy trình xử lý phù hợp." [ref=e57] [cursor=pointer]:
+            - /url: /bai-viet/xu-ly-su-co/
+            - generic [ref=e58]:
+              - strong [ref=e59]: Tra nhanh lỗi thường gặp
+              - generic [ref=e60]: Bắt đầu từ triệu chứng, giữ đúng bằng chứng và chuyển tới quy trình xử lý phù hợp.
+      - generic [ref=e63]:
+        - heading "Hướng dẫn theo vai trò" [level=2] [ref=e64]
+        - generic [ref=e65]:
+          - link "Nhân viên Theo dõi ca, đọc kết quả và tra cứu mã. Xem lộ trình" [ref=e66] [cursor=pointer]:
+            - /url: /vai-tro/nhan-vien/
+            - strong [ref=e67]: Nhân viên
+            - generic [ref=e68]: Theo dõi ca, đọc kết quả và tra cứu mã.
+            - generic [ref=e69]: Xem lộ trình
+          - link "Vận hành Chuẩn bị PO, vận hành thiết bị và xử lý sự cố. Xem lộ trình" [ref=e72] [cursor=pointer]:
+            - /url: /vai-tro/van-hanh/
+            - strong [ref=e73]: Vận hành
+            - generic [ref=e74]: Chuẩn bị PO, vận hành thiết bị và xử lý sự cố.
+            - generic [ref=e75]: Xem lộ trình
+          - link "Quản trị Phân quyền, cấu hình và bảo quản dữ liệu. Xem lộ trình" [ref=e78] [cursor=pointer]:
+            - /url: /vai-tro/quan-tri/
+            - strong [ref=e79]: Quản trị
+            - generic [ref=e80]: Phân quyền, cấu hình và bảo quản dữ liệu.
+            - generic [ref=e81]: Xem lộ trình
+      - generic [ref=e84]:
+        - heading "Một mã đi qua hệ thống thế nào?" [level=2] [ref=e85]
+        - list [ref=e86]:
+          - listitem [ref=e87]:
+            - text: "01"
+            - strong [ref=e88]: PO
+            - paragraph [ref=e89]: Nhận mã gốc và chọn đúng lệnh sản xuất.
+          - listitem [ref=e90]:
+            - text: "02"
+            - strong [ref=e91]: Camera
+            - paragraph [ref=e92]: Đọc nguyên CodeContent; nhận mã đúng PO trong RAM.
+          - listitem [ref=e93]:
+            - text: "03"
+            - strong [ref=e94]: PLC
+            - paragraph [ref=e95]: Gửi Pass/Fail; phản hồi PLC được theo dõi riêng.
+          - listitem [ref=e96]:
+            - text: "04"
+            - strong [ref=e97]: Checkee
+            - paragraph [ref=e98]: Gửi Pass sau khi lịch sử và PO đã lưu; theo dõi riêng kết quả gửi.
+        - generic [ref=e99]:
+          - strong [ref=e100]: Quét Pass và gửi thành công là hai trạng thái riêng.
+          - paragraph [ref=e101]: Luôn xem kết quả Checkee khi xác nhận mã đã được gửi.
+      - generic [ref=e102]:
+        - heading "Khám phá chủ đề" [level=2] [ref=e103]
+        - generic [ref=e104]:
+          - generic [ref=e105]:
+            - heading "Bắt đầu" [level=3] [ref=e106]
+            - list [ref=e107]:
+              - listitem [ref=e108]:
+                - link "Bắt đầu ca sản xuất" [ref=e109] [cursor=pointer]:
+                  - /url: /bai-viet/bat-dau-ca-san-xuat/
+              - listitem [ref=e110]:
+                - link "Đăng nhập và phân quyền" [ref=e111] [cursor=pointer]:
+                  - /url: /bai-viet/dang-nhap-va-phan-quyen/
+              - listitem [ref=e112]:
+                - link "Tổng quan VisionF tại chuyền" [ref=e113] [cursor=pointer]:
+                  - /url: /bai-viet/tong-quan-visionf/
+          - generic [ref=e114]:
+            - heading "Sản xuất" [level=3] [ref=e115]
+            - list [ref=e116]:
+              - listitem [ref=e117]:
+                - link "Nhận và chuẩn bị lệnh sản xuất" [ref=e118] [cursor=pointer]:
+                  - /url: /bai-viet/nhan-va-chuan-bi-po/
+              - listitem [ref=e119]:
+                - link "Hiểu mã CodeContent và cấu trúc GS1" [ref=e120] [cursor=pointer]:
+                  - /url: /bai-viet/doi-chieu-codecontent/
+              - listitem [ref=e121]:
+                - link "Vận hành camera và kết quả PLC" [ref=e122] [cursor=pointer]:
+                  - /url: /bai-viet/van-hanh-camera-plc/
+              - listitem [ref=e123]:
+                - link "Tra cứu mã và đọc lịch sử" [ref=e124] [cursor=pointer]:
+                  - /url: /bai-viet/tra-cuu-ma/
+              - listitem [ref=e125]:
+                - link "Thêm mã bằng tay quét, nhập tay hoặc PDA" [ref=e126] [cursor=pointer]:
+                  - /url: /bai-viet/them-ma-thu-cong/
+          - generic [ref=e127]:
+            - heading "Thiết bị" [level=3] [ref=e128]
+            - list [ref=e129]:
+              - listitem [ref=e130]:
+                - link "Bộ đếm PLC, App và tiến độ PO" [ref=e131] [cursor=pointer]:
+                  - /url: /bai-viet/bo-dem-va-xoa-so/
+              - listitem [ref=e132]:
+                - link "Vận hành máy in G10" [ref=e133] [cursor=pointer]:
+                  - /url: /bai-viet/may-in-g10/
+              - listitem [ref=e134]:
+                - link "Camera, tay quét và MultiConnect" [ref=e135] [cursor=pointer]:
+                  - /url: /bai-viet/camera-va-ket-noi/
+          - generic [ref=e136]:
+            - heading "Đồng bộ" [level=3] [ref=e137]
+            - list [ref=e138]:
+              - listitem [ref=e139]:
+                - link "Theo dõi gửi mã lên Checkee" [ref=e140] [cursor=pointer]:
+                  - /url: /bai-viet/gui-checkee/
+              - listitem [ref=e141]:
+                - link "Xử lý chờ gửi, gửi lỗi và chưa xác định" [ref=e142] [cursor=pointer]:
+                  - /url: /bai-viet/loi-gui-checkee/
+          - generic [ref=e143]:
+            - heading "Xử lý sự cố" [level=3] [ref=e144]
+            - list [ref=e145]:
+              - listitem [ref=e146]:
+                - link "Halt và đối soát khi máy dừng bảo vệ" [ref=e147] [cursor=pointer]:
+                  - /url: /bai-viet/halt-va-doi-soat/
+              - listitem [ref=e148]:
+                - link "Tra nhanh lỗi thường gặp" [ref=e149] [cursor=pointer]:
+                  - /url: /bai-viet/xu-ly-su-co/
+          - generic [ref=e150]:
+            - heading "Quản trị" [level=3] [ref=e151]
+            - list [ref=e152]:
+              - listitem [ref=e153]:
+                - link "License và cập nhật phần mềm" [ref=e154] [cursor=pointer]:
+                  - /url: /bai-viet/license-va-cap-nhat/
+              - listitem [ref=e155]:
+                - link "Bảo quản dữ liệu và bàn giao ca" [ref=e156] [cursor=pointer]:
+                  - /url: /bai-viet/sao-luu-va-ban-giao/
+      - generic [ref=e157]:
+        - generic [ref=e158]: VisionF — Cẩm nang vận hành
+        - link "Tài nguyên & cách sử dụng" [ref=e159] [cursor=pointer]:
+          - /url: /tai-nguyen/
+    - complementary "Mục lục bài viết" [ref=e160]:
+      - generic [ref=e161]:
+        - paragraph [ref=e162]: Trên trang này
+        - list [ref=e163]:
+          - listitem [ref=e164]:
+            - link "Bắt đầu ở đây" [ref=e165] [cursor=pointer]:
+              - /url: "#bat-dau"
+          - listitem [ref=e166]:
+            - link "Hướng dẫn theo vai trò" [ref=e167] [cursor=pointer]:
+              - /url: "#theo-vai-tro"
+          - listitem [ref=e168]:
+            - link "Hiểu luồng vận hành" [ref=e169] [cursor=pointer]:
+              - /url: "#luong-van-hanh"
+          - listitem [ref=e170]:
+            - link "Khám phá chủ đề" [ref=e171] [cursor=pointer]:
+              - /url: "#chu-de"
+  - status [ref=e172]
