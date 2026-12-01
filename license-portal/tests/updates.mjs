@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { test } from 'node:test';
 import { createPortalFixture, testPassword, testUser } from './fixture.mjs';
 
@@ -224,6 +224,27 @@ test('Phát hành TanTienQR qua Worker, D1 và GitHub Releases', async (suite) =
       const oversizedStream = await updatePost('download', { version: '3.0.0' });
       assert.equal(oversizedStream.status, 200);
       await assert.rejects(() => oversizedStream.arrayBuffer());
+
+      github.setAssetResponse(packageAsset.browser_download_url, () => new Response(new ReadableStream({
+        start(controller) {
+          controller.enqueue(Uint8Array.of(1, 2, 3));
+          controller.close();
+        },
+      })));
+      const truncatedStream = await updatePost('download', { version: '3.0.0' });
+      assert.equal(truncatedStream.status, 200);
+      assert.equal(truncatedStream.headers.get('Content-Length'), String(packageAsset.size));
+      await assert.rejects(() => truncatedStream.arrayBuffer());
+
+      github.setAssetResponse(packageAsset.browser_download_url, () => new Response(new ReadableStream({
+        start(controller) {
+          controller.enqueue(Uint8Array.of(1, 2, 3));
+          setTimeout(() => controller.error(new Error('upstream interrupted')), 5);
+        },
+      })));
+      const interruptedStream = await updatePost('download', { version: '3.0.0' });
+      assert.equal(interruptedStream.status, 200);
+      await assert.rejects(() => interruptedStream.arrayBuffer());
       github.setAsset(packageAsset.browser_download_url, packageBytes['win-x64']);
 
       const manifestAsset = newest.release.assets.find((asset) => asset.name === 'manifest-win-x64.json');
@@ -262,6 +283,43 @@ test('Phát hành TanTienQR qua Worker, D1 và GitHub Releases', async (suite) =
       github.setAssetResponse(url, () => Response.redirect('https://evil.example/asset', 302));
       await expectStatus(503, 'download', { version: '5.0.0' });
       assert.equal(github.requests.some((request) => request.url.startsWith('https://evil.example/')), false);
+    });
+
+    await suite.test('Gói 71 MB qua HTTP thật giữ Content-Length, đủ byte và SHA-256', async () => {
+      const newest = publish('6.0.0', { rids: ['win-x64'] });
+      const packageAsset = newest.release.assets.find((asset) => asset.name === 'package-win-x64.zip');
+      const size = 71_117_986;
+      const chunk = new Uint8Array(16 * 1024).fill(0x5a);
+      packageAsset.size = size;
+      github.setReleases([newest.release]);
+      github.setAssetResponse(packageAsset.browser_download_url, () => {
+        let remaining = size;
+        return new Response(new ReadableStream({
+          pull(controller) {
+            if (remaining === 0) { controller.close(); return; }
+            const count = Math.min(remaining, chunk.length);
+            controller.enqueue(chunk.subarray(0, count));
+            remaining -= count;
+          },
+        }));
+      });
+      const response = await globalThis.fetch(new URL('/api/updates/v1/download', await runtime.ready), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...defaultBody, version: '6.0.0' }),
+      });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('Content-Length'), String(size));
+      const actualHash = createHash('sha256');
+      let received = 0;
+      for await (const bytes of response.body) { received += bytes.length; actualHash.update(bytes); }
+      const expectedHash = createHash('sha256');
+      for (let remaining = size; remaining > 0;) {
+        const count = Math.min(remaining, chunk.length);
+        expectedHash.update(chunk.subarray(0, count));
+        remaining -= count;
+      }
+      assert.equal(received, size);
+      assert.equal(actualHash.digest('hex'), expectedHash.digest('hex'));
     });
   } finally {
     await fixture.dispose();

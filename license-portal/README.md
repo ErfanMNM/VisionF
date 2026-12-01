@@ -358,6 +358,8 @@ public-key.spki
 
 Manifest giữ nguyên envelope đã ký. Worker giới hạn manifest 256 KiB và package 256 MiB, chỉ tải URL thuộc repo đã chốt và redirect qua các origin GitHub cho phép. App/launcher tiếp tục xác minh chữ ký RSA, RID, kích thước và SHA-256 trước khi cài.
 
+Body cập nhật đi qua `FixedLengthStream` native với kích thước asset đã kiểm tra. Runtime tự đặt `Content-Length` và từ chối stream thiếu/thừa byte; không xử lý JavaScript trên từng chunk hoặc giữ toàn bộ ZIP trong bộ nhớ. Không thay bằng `TransformStream` đếm chunk: với stream thường, Workers bỏ qua `Content-Length` gán thủ công và việc xử lý từng chunk của gói lớn có thể vượt giới hạn CPU.
+
 Repo công khai nên asset trong GitHub Releases có thể tải trực tiếp công khai. D1 kiểm soát request cập nhật qua app; chữ ký manifest là điều kiện xác thực gói cài. Worker hiện không cần GitHub token. Metadata release có cache qua `UPDATE_METADATA_CACHE_TTL_SECONDS` trong `wrangler.jsonc` (mặc định 300 giây); kiểm tra license vẫn chạy ở mỗi request và phản hồi cho app vẫn có `no-store`. Việc rút release có thể mất đến 5 phút để được phản ánh. Nếu số lượt kiểm tra tăng cao, tăng TTL hoặc cân nhắc xác thực server-side để giảm nguy cơ chạm quota GitHub API.
 
 Dùng `deploy/update/github-release.ps1` từ thư mục gốc repo để upload pilot, promote sang stable hoặc withdraw. Upload xác minh artifact và tag/commit trước, tải vào draft rồi kiểm tra SHA-256/kích thước trên GitHub mới công bố pilot. Promote dùng đúng asset đã kiểm chứng; withdraw chuyển release về draft và giữ tag/asset. Không ghi đè asset đã công bố. Hướng dẫn build, phát hành, cài bootstrap và rollback nằm trong [docs/cloudflare-updates.md](../docs/cloudflare-updates.md).

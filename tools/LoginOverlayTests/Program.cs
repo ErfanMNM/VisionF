@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -528,8 +529,29 @@ var operatorUser = operatorLookup.Result!;
 CompleteUiTask(userService.UpdateAsync(operatorUser.Id, null, null, false));
 CompleteUiTask(userService.DeleteAsync(lockedUser.Id));
 
-await ExecAsync(mainVm, "LogoutCommand");
+var logoutButton = mainWindow.FindControl<Button>("LogoutButton");
+Check("Có nút Đăng xuất trên thanh tiêu đề", logoutButton is not null);
+Check("Nút Đăng xuất có nhãn gợi ý đúng", logoutButton is not null
+    && Equals(ToolTip.GetTip(logoutButton), "Đăng xuất"));
+Check("Nút Đăng xuất dùng đúng lệnh kết thúc phiên", logoutButton is not null
+    && ReferenceEquals(logoutButton.Command, GetProp(mainVm, "LogoutCommand")));
+Check("Thanh tiêu đề không còn nút nguồn cũ", mainWindow.FindControl<Button>("PowerButton") is null);
+Check("Nút Đăng xuất có biểu tượng vector", logoutButton?.Content is Avalonia.Controls.Shapes.Path { Data: not null });
+mainWindow.UpdateLayout();
+AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+Check("Nút Đăng xuất sẵn sàng nhận thao tác", logoutButton is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }
+    && logoutButton.Bounds.Width >= 44 && logoutButton.Bounds.Height >= 44);
+if (logoutButton is not null)
+{
+    // Đi qua input của nút thật để bắt cả lỗi binding lẫn thao tác click.
+    var point = logoutButton.TranslatePoint(
+        new Point(logoutButton.Bounds.Width / 2, logoutButton.Bounds.Height / 2), mainWindow)!.Value;
+    mainWindow.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+    mainWindow.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+}
 Dispatcher.UIThread.RunJobs();
+Check("Click Đăng xuất xóa tài khoản khỏi phiên", services.GetRequiredService<ISessionContext>().CurrentUser is null);
+Check("Click Đăng xuất dừng timer poll", mainVm.GetType().GetField("_pollTimer", All)?.GetValue(mainVm) is null);
 // ShowLoginOverlay tai lai bat dong bo. Pump cho toi khi thay tai khoan vua tao.
 var accountRefreshDeadline = Environment.TickCount64 + 15000;
 while (!Accounts(loginVm).Any(a => GetStr(a, "Username") == "newworker")
