@@ -138,8 +138,8 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Nút nguồn -->
-                    <Button x:Name="PowerButton"
+                    <!-- Đăng xuất về màn hình đăng nhập, giữ cửa sổ chính. -->
+                    <Button x:Name="LogoutButton"
                             Width="44" Height="44"
                             MinWidth="0" MinHeight="0"
                             Padding="0"
@@ -147,7 +147,11 @@
                             Background="{StaticResource BgPanel}"
                             BorderBrush="#D2D7E0"
                             BorderThickness="1"
-                            ToolTip.Tip="Nguồn"
+                            ToolTip.Tip="Đăng xuất"
+                            AutomationProperties.Name="Đăng xuất"
+                            Command="{Binding LogoutCommand}"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                         <Path Width="18" Height="18"
@@ -156,7 +160,7 @@
                               StrokeThickness="2"
                               StrokeLineCap="Round"
                               StrokeJoin="Round"
-                              Data="{StaticResource Icon.Power}" />
+                              Data="M9,21 L5,21 A2,2 0 0 1 3,19 L3,5 A2,2 0 0 1 5,3 L9,3 M16,17 L21,12 L16,7 M21,12 L9,12" />
                     </Button>
 
                     <!-- Nút ? mở nhanh tab Giới thiệu (license + cập nhật) -->

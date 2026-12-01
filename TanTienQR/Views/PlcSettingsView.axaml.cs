@@ -1,7 +1,11 @@
 using System;
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using TanTienQR.ViewModels;
 
 namespace TanTienQR.Views;
@@ -14,12 +18,79 @@ namespace TanTienQR.Views;
 /// </summary>
 public partial class PlcSettingsView : UserControl
 {
+    private Grid? _cameraFullscreenRoot;
+    private Window? _cameraFullscreenWindow;
+    private LazyTabHost? _cameraFullscreenTabHost;
+    private MainViewModel? _cameraFullscreenViewModel;
+    private WindowState _cameraPreviousWindowState;
+    private int _cameraPanelIndex;
+    private int _cameraFullscreenGeneration;
+    private bool _isViewDetached;
+
     public PlcSettingsView()
     {
         InitializeComponent();
     }
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
+
+    /// <summary>Camera đang phủ toàn bộ cửa sổ, dùng chính WebView hiện tại.</summary>
+    internal bool IsCameraFullscreen => _cameraFullscreenRoot is not null;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (IsCameraFullscreen && (change.Property == DataContextProperty
+            || (change.Property == IsVisibleProperty && !IsVisible)))
+        {
+            RequestCameraFullscreenExit();
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _isViewDetached = false;
+        base.OnAttachedToVisualTree(e);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _isViewDetached = true;
+        // Parent có thể đang duyệt các visual con để detach. Không được sửa
+        // root.Children ngay trong vòng duyệt đó (camera là sibling của view).
+        DeferCameraFullscreenExit();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void RequestCameraFullscreenExit()
+    {
+        if (_isViewDetached)
+        {
+            DeferCameraFullscreenExit();
+        }
+        else
+        {
+            ExitCameraFullscreen();
+        }
+    }
+
+    private void DeferCameraFullscreenExit()
+    {
+        if (_cameraFullscreenWindow is not { } window)
+        {
+            return;
+        }
+
+        var generation = _cameraFullscreenGeneration;
+        Dispatcher.UIThread.Post(() =>
+        {
+            // Callback của lần zoom trước không được đóng lần zoom vừa mở lại.
+            if (IsCameraFullscreen && generation == _cameraFullscreenGeneration)
+            {
+                ExitCameraFullscreen(restoreWindowState: window.IsVisible);
+            }
+        });
+    }
 
     /// <summary>
     /// Chạm vào một dòng trong bảng ô nhớ -> chọn dòng đó.
@@ -74,36 +145,160 @@ public partial class PlcSettingsView : UserControl
     }
 
     /// <summary>
-    /// Mở trang camera trong trình duyệt mặc định của hệ điều hành.
+    /// Phóng camera lên toàn màn hình / trả lại bố cục PLC.
+    /// Header giữ nút thu nhỏ ngoài vùng native để luôn thao tác được.
     /// </summary>
-    private async void OnOpenCameraExternalClick(object? sender, RoutedEventArgs e)
+    private void OnCameraFullscreenClick(object? sender, RoutedEventArgs e)
     {
-        var vm = ViewModel;
-        if (vm is null)
+        if (IsCameraFullscreen)
+        {
+            ExitCameraFullscreen();
+            return;
+        }
+
+        // MainWindow dùng Grid làm lớp gốc; không tạo cửa sổ/WebView thứ hai.
+        if (TopLevel.GetTopLevel(this) is not Window { Content: Grid root } window
+            || CameraPanel.Parent != PlcContent
+            || ViewModel is { IsLoginOverlayVisible: true })
         {
             return;
         }
 
-        var uri = vm.PlcSettings.CameraMonitorUri;
-        if (uri.AbsoluteUri == "about:blank")
+        _cameraFullscreenRoot = root;
+        _cameraFullscreenWindow = window;
+        _cameraFullscreenGeneration++;
+        _cameraPreviousWindowState = window.WindowState;
+        _cameraPanelIndex = PlcContent.Children.IndexOf(CameraPanel);
+        _cameraFullscreenTabHost = this.FindAncestorOfType<LazyTabHost>();
+        _cameraFullscreenViewModel = ViewModel;
+
+        // Giữ binding ổn định khi panel đổi logical parent trong cùng cửa sổ.
+        CameraPanel.DataContext = DataContext;
+        CameraRecipeFooter.IsVisible = false;
+        SetCameraFullscreenPresentation(true);
+
+        // API WebView 12 giữ native adapter sống khi đổi parent; nếu không có
+        // scope này, thao tác detach sẽ hủy trang/session camera đang xem.
+        using (CameraBrowser.BeginReparenting())
+        {
+            PlcContent.Children.Remove(CameraPanel);
+            Grid.SetRow(CameraPanel, 0);
+            Grid.SetColumn(CameraPanel, 0);
+            Grid.SetRowSpan(CameraPanel, Math.Max(1, root.RowDefinitions.Count));
+            Grid.SetColumnSpan(CameraPanel, Math.Max(1, root.ColumnDefinitions.Count));
+            CameraPanel.ZIndex = 900; // Overlay đăng nhập của MainWindow là 1000.
+            CameraPanel.CornerRadius = new CornerRadius(0);
+            root.Children.Add(CameraPanel);
+        }
+
+        window.AddHandler(KeyDownEvent, OnCameraFullscreenKeyDown, RoutingStrategies.Tunnel);
+        window.Closing += OnCameraWindowClosing;
+        window.Closed += OnCameraWindowClosed;
+        if (_cameraFullscreenTabHost is { } tabHost)
+        {
+            tabHost.PropertyChanged += OnCameraTabPropertyChanged;
+        }
+        if (_cameraFullscreenViewModel is { } vm)
+        {
+            vm.PropertyChanged += OnCameraViewModelPropertyChanged;
+        }
+
+        window.WindowState = WindowState.FullScreen;
+        CameraFullscreenButton.Focus();
+    }
+
+    private void ExitCameraFullscreen(bool restoreWindowState = true)
+    {
+        if (_cameraFullscreenRoot is not { } root
+            || _cameraFullscreenWindow is not { } window)
         {
             return;
         }
 
-        var launcher = TopLevel.GetTopLevel(this)?.Launcher;
-        if (launcher is null)
+        // Xóa trạng thái trước khi đổi cây visual để tránh dọn dẹp lặp.
+        _cameraFullscreenRoot = null;
+        _cameraFullscreenWindow = null;
+        window.RemoveHandler(KeyDownEvent, OnCameraFullscreenKeyDown);
+        window.Closing -= OnCameraWindowClosing;
+        window.Closed -= OnCameraWindowClosed;
+        if (_cameraFullscreenTabHost is { } tabHost)
         {
-            return;
+            tabHost.PropertyChanged -= OnCameraTabPropertyChanged;
+            _cameraFullscreenTabHost = null;
+        }
+        if (_cameraFullscreenViewModel is { } vm)
+        {
+            vm.PropertyChanged -= OnCameraViewModelPropertyChanged;
+            _cameraFullscreenViewModel = null;
         }
 
-        try
+        using (CameraBrowser.BeginReparenting())
         {
-            await launcher.LaunchUriAsync(uri);
+            root.Children.Remove(CameraPanel);
+            Grid.SetRow(CameraPanel, 0);
+            Grid.SetColumn(CameraPanel, 1);
+            Grid.SetRowSpan(CameraPanel, 1);
+            Grid.SetColumnSpan(CameraPanel, 1);
+            CameraPanel.ClearValue(ZIndexProperty);
+            CameraPanel.ClearValue(Border.CornerRadiusProperty);
+            PlcContent.Children.Insert(Math.Min(_cameraPanelIndex, PlcContent.Children.Count), CameraPanel);
         }
-        catch (Exception)
+        CameraPanel.ClearValue(DataContextProperty);
+        CameraRecipeFooter.IsVisible = true;
+        SetCameraFullscreenPresentation(false);
+        if (restoreWindowState)
         {
-            // Không có trình duyệt mặc định: bỏ qua, người dùng vẫn xem được trong khung nhúng.
+            window.WindowState = _cameraPreviousWindowState;
         }
+    }
+
+    private void SetCameraFullscreenPresentation(bool fullscreen)
+    {
+        CameraExpandIcon.IsVisible = !fullscreen;
+        CameraRestoreIcon.IsVisible = fullscreen;
+        CameraFullscreenLabel.Text = fullscreen ? "Thu nhỏ" : "Phóng to";
+        ToolTip.SetTip(CameraFullscreenButton, fullscreen
+            ? "Thu nhỏ camera (Esc)" : "Phóng to camera toàn màn hình");
+    }
+
+    private void OnCameraFullscreenKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Escape or Key.F11)
+        {
+            RequestCameraFullscreenExit();
+            e.Handled = true;
+        }
+    }
+
+    private void OnCameraTabPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty && _cameraFullscreenTabHost is { IsVisible: false })
+        {
+            RequestCameraFullscreenExit();
+        }
+    }
+
+    private void OnCameraViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if ((e.PropertyName == nameof(MainViewModel.IsPlcSettingsVisible)
+                && _cameraFullscreenViewModel is { IsPlcSettingsVisible: false })
+            || (e.PropertyName == nameof(MainViewModel.IsLoginOverlayVisible)
+                && _cameraFullscreenViewModel is { IsLoginOverlayVisible: true }))
+        {
+            RequestCameraFullscreenExit();
+        }
+    }
+
+    private void OnCameraWindowClosing(object? sender, WindowClosingEventArgs e)
+    {
+        // Closing xảy ra trước khi cửa sổ bắt đầu detach toàn bộ visual tree.
+        ExitCameraFullscreen();
+    }
+
+    private void OnCameraWindowClosed(object? sender, EventArgs e)
+    {
+        // Dự phòng đường đóng native không phát Closing; chờ traversal kết thúc.
+        DeferCameraFullscreenExit();
     }
 
     private void OnCameraNavigationStarted(object? sender, WebViewNavigationStartingEventArgs e)

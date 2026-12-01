@@ -12,7 +12,21 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
+    <UserControl.Resources>
+        <!-- Hình học cục bộ: mũi tên liền nét, đúng chiều đọc / ghi. -->
+        <Geometry x:Key="Icon.PlcDownload">M12,3 L12,15 M7,10 L12,15 L17,10 M5,17 L5,21 L19,21 L19,17</Geometry>
+        <Geometry x:Key="Icon.PlcUpload">M12,16 L12,3 M7,8 L12,3 L17,8 M5,17 L5,21 L19,21 L19,17</Geometry>
+        <Geometry x:Key="Icon.PlcEdit">M16,3 L21,8 L8,21 L3,21 L3,16 Z M14,5 L19,10</Geometry>
+        <Geometry x:Key="Icon.PlcChevronLeft">M15,6 L9,12 L15,18</Geometry>
+        <Geometry x:Key="Icon.CameraExpand">M8,3 L3,3 L3,8 M16,3 L21,3 L21,8 M21,16 L21,21 L16,21 M8,21 L3,21 L3,16</Geometry>
+        <Geometry x:Key="Icon.CameraRestore">M3,8 L8,8 L8,3 M16,3 L16,8 L21,8 M21,16 L16,16 L16,21 M8,21 L8,16 L3,16</Geometry>
+    </UserControl.Resources>
+
     <UserControl.Styles>
+        <Style Selector="Path">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
         <!-- ===== Badge đếm số lượng ===== -->
         <Style Selector="Border.badge">
             <Setter Property="Background" Value="{StaticResource AccentSoft}" />
@@ -248,7 +262,7 @@
                           StrokeLineCap="Round"
                           StrokeJoin="Round"
                           IsVisible="{Binding PlcSettings.IsParameterPanelVisible}"
-                          Data="{StaticResource Icon.ChevronRight}" />
+                          Data="{StaticResource Icon.PlcChevronLeft}" />
                     <!-- Mũi tên phải: hiện bảng -->
                     <Path Width="14" Height="14"
                           Stretch="Uniform"
@@ -257,7 +271,7 @@
                           StrokeLineCap="Round"
                           StrokeJoin="Round"
                           IsVisible="{Binding !PlcSettings.IsParameterPanelVisible}"
-                          Data="{StaticResource Icon.ChevronDown}" />
+                          Data="{StaticResource Icon.ChevronRight}" />
                 </Panel>
             </Button>
         </Grid>
@@ -311,7 +325,7 @@
         <!-- ================= NỘI DUNG =================
              Cột trái (bảng ô nhớ + recipe) bị ẩn khi bấm nút toggle ở header ->
              camera chiếm trọn phần chiều rộng còn lại. -->
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="14">
+        <Grid x:Name="PlcContent" Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="14">
 
             <!-- ============ CỘT TRÁI: RECIPE + BẢNG Ô NHỚ ============ -->
             <Grid Grid.Column="0"
@@ -362,7 +376,7 @@
                                       StrokeThickness="1.8"
                                       StrokeLineCap="Round"
                                       StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Upload}" />
+                                      Data="{StaticResource Icon.PlcUpload}" />
                             </Button>
 
                             <!-- Xoá -->
@@ -461,7 +475,10 @@
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <Path Width="13" Height="13"
                                           Stretch="Uniform"
-                                          Fill="White"
+                                          Stroke="White"
+                                          StrokeThickness="2"
+                                          StrokeLineCap="Round"
+                                          StrokeJoin="Round"
                                           Data="{StaticResource Icon.Plus}" />
                                     <TextBlock Text="Tham số" />
                                 </StackPanel>
@@ -517,7 +534,7 @@
                                                                       StrokeLineCap="Round"
                                                                       StrokeJoin="Round"
                                                                       IsVisible="{Binding !IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronDown}" />
+                                                                      Data="{StaticResource Icon.ChevronRight}" />
                                                                 <Path Width="12" Height="12"
                                                                       Stretch="Uniform"
                                                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -525,7 +542,7 @@
                                                                       StrokeLineCap="Round"
                                                                       StrokeJoin="Round"
                                                                       IsVisible="{Binding IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronRight}" />
+                                                                      Data="{StaticResource Icon.ChevronDown}" />
                                                             </Panel>
                                                         </Button>
 
@@ -665,7 +682,7 @@
                                                                       StrokeLineCap="Round"
                                                                       StrokeJoin="Round"
                                                                       IsVisible="{Binding !IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronDown}" />
+                                                                      Data="{StaticResource Icon.ChevronRight}" />
                                                                 <Path Width="12" Height="12"
                                                                       Stretch="Uniform"
                                                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -673,7 +690,7 @@
                                                                       StrokeLineCap="Round"
                                                                       StrokeJoin="Round"
                                                                       IsVisible="{Binding IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronRight}" />
+                                                                      Data="{StaticResource Icon.ChevronDown}" />
                                                             </Panel>
                                                         </Button>
 
@@ -945,7 +962,7 @@
                                               StrokeThickness="1.6"
                                               StrokeLineCap="Round"
                                               StrokeJoin="Round"
-                                              Data="{StaticResource Icon.Download}" />
+                                              Data="{StaticResource Icon.PlcDownload}" />
                                     </Button>
                                     <!-- Ghi -->
                                     <Button Classes="soft iconBtn"
@@ -958,7 +975,7 @@
                                               StrokeThickness="1.6"
                                               StrokeLineCap="Round"
                                               StrokeJoin="Round"
-                                              Data="{StaticResource Icon.Upload}" />
+                                              Data="{StaticResource Icon.PlcUpload}" />
                                     </Button>
                                     <!-- Sửa -->
                                     <Button Classes="soft iconBtn"
@@ -971,7 +988,7 @@
                                               StrokeThickness="1.6"
                                               StrokeLineCap="Round"
                                               StrokeJoin="Round"
-                                              Data="{StaticResource Icon.Settings}" />
+                                              Data="{StaticResource Icon.PlcEdit}" />
                                     </Button>
                                     <!-- Xoá -->
                                     <Button Classes="soft iconBtn danger"
@@ -1023,7 +1040,7 @@
                                                   StrokeThickness="1.9"
                                                   StrokeLineCap="Round"
                                                   StrokeJoin="Round"
-                                                  Data="{StaticResource Icon.Download}" />
+                                                  Data="{StaticResource Icon.PlcDownload}" />
                                             <TextBlock Text="Tải lên" />
                                         </StackPanel>
                                     </Button>
@@ -1059,7 +1076,10 @@
                                         <StackPanel Orientation="Horizontal" Spacing="5">
                                             <Path Width="13" Height="13"
                                                   Stretch="Uniform"
-                                                  Fill="White"
+                                                  Stroke="White"
+                                                  StrokeThickness="2"
+                                                  StrokeLineCap="Round"
+                                                  StrokeJoin="Round"
                                                   Data="{StaticResource Icon.Check}" />
                                             <TextBlock Text="Áp dụng" />
                                         </StackPanel>
@@ -1072,7 +1092,29 @@
             </Grid>
 
             <!-- ============ CỘT PHẢI: CAMERA ============ -->
-            <Border Grid.Column="1" Classes="panel" Padding="0">
+            <Border x:Name="CameraPanel" Grid.Column="1" Classes="panel" Padding="0">
+                <!-- Các kiểu đi cùng panel khi phóng lên lớp toàn màn của cửa sổ. -->
+                <Border.Styles>
+                    <Style Selector="Button.smallbtn">
+                        <Setter Property="MinHeight" Value="34" />
+                        <Setter Property="MinWidth" Value="76" />
+                        <Setter Property="Padding" Value="12,0" />
+                        <Setter Property="FontSize" Value="11.5" />
+                        <Setter Property="CornerRadius" Value="9" />
+                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                    </Style>
+                    <Style Selector="TextBlock.sectionTitle">
+                        <Setter Property="FontSize" Value="14" />
+                        <Setter Property="FontWeight" Value="Bold" />
+                        <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                    <Style Selector="Path">
+                        <Setter Property="HorizontalAlignment" Value="Center" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                </Border.Styles>
                 <Grid RowDefinitions="Auto,*,Auto">
 
                     <!-- Header camera -->
@@ -1118,22 +1160,33 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Grid.Column="2"
+                        <Button x:Name="CameraFullscreenButton" Grid.Column="2"
                                 Classes="soft smallbtn"
                                 MinWidth="108" Padding="10,0"
                                 FontSize="11"
+                                ToolTip.Tip="Phóng to camera toàn màn hình"
                                 HorizontalContentAlignment="Center"
                                 VerticalContentAlignment="Center"
-                                Click="OnOpenCameraExternalClick">
+                                Click="OnCameraFullscreenClick">
                             <StackPanel Orientation="Horizontal" Spacing="5">
-                                <Path Width="13" Height="13"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.9"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Link}" />
-                                <TextBlock Text="Mở trình duyệt" />
+                                <Panel Width="14" Height="14">
+                                    <Path x:Name="CameraExpandIcon" Width="14" Height="14"
+                                          Stretch="Uniform"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineCap="Round"
+                                          StrokeJoin="Round"
+                                          Data="{StaticResource Icon.CameraExpand}" />
+                                    <Path x:Name="CameraRestoreIcon" Width="14" Height="14"
+                                          Stretch="Uniform"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineCap="Round"
+                                          StrokeJoin="Round"
+                                          IsVisible="False"
+                                          Data="{StaticResource Icon.CameraRestore}" />
+                                </Panel>
+                                <TextBlock x:Name="CameraFullscreenLabel" Text="Phóng to" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -1185,7 +1238,7 @@
                     </Border>
 
                     <!-- Footer: áp dụng recipe xuống PLC -->
-                    <Border Grid.Row="2"
+                    <Border x:Name="CameraRecipeFooter" Grid.Row="2"
                             BorderBrush="{StaticResource LineColor}"
                             BorderThickness="0,1,0,0"
                             Padding="14,11"
