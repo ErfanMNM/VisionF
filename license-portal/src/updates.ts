@@ -230,17 +230,14 @@ async function readBounded(response: Response, maxBytes: number): Promise<Uint8A
 
 function boundedBody(body: ReadableStream<Uint8Array> | null, expectedBytes: number): ReadableStream<Uint8Array> {
   if (!body) throw new Error('GitHub asset body is missing.');
-  let total = 0;
-  return body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
-      total += chunk.byteLength;
-      if (total > expectedBytes) throw new Error('GitHub asset exceeds its declared size.');
-      controller.enqueue(chunk);
-    },
-    flush() {
-      if (total !== expectedBytes) throw new Error('GitHub asset does not match its declared size.');
-    },
-  }));
+  // Runtime native kiểm đúng số byte và tự đặt Content-Length trên wire.
+  // Không đếm từng chunk bằng JavaScript: gói lớn có thể vượt CPU rồi bị cắt.
+  const { readable, writable } = new FixedLengthStream(expectedBytes);
+  void body.pipeTo(writable).catch(() => {
+    // Lỗi đã truyền sang readable; chỉ ghi mã cố định, không lộ upstream/license.
+    console.error('update_asset_stream_failed');
+  });
+  return readable;
 }
 
 function readCredential(value: unknown): { data: string; sig: string } {
