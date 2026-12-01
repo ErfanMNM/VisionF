@@ -390,3 +390,6 @@ tmp-*/
 
 /.session-org/visionf/sessions
 /.playwright-cli
+/.playwright-mcp
+/customer-wiki/.hallmark
+/customer-wiki/simulator/.hallmark/verification
