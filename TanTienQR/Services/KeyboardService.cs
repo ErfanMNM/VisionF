@@ -331,7 +331,8 @@ public sealed class KeyboardService
             textBox,
             ResolveLayout(textBox),
             BuildHint(textBox),
-            owner ?? TopLevel.GetTopLevel(textBox));
+            owner ?? TopLevel.GetTopLevel(textBox),
+            IsNumericInput(textBox));
     }
 
     private void OnLostFocus(object? sender, RoutedEventArgs e)
@@ -414,6 +415,8 @@ public sealed class KeyboardService
     /// <returns>Layout bàn phím phù hợp.</returns>
     private static KeyboardLayout ResolveLayout(TextBox textBox)
     {
+        if (IsNumericInput(textBox)) return KeyboardLayout.Numeric;
+
         // 1) ContentType được khai báo rõ -> tin theo đó.
         var contentType = TextInputOptions.GetContentType(textBox);
         switch (contentType)
@@ -433,6 +436,12 @@ public sealed class KeyboardService
 
         return KeyboardLayout.Alpha;
     }
+
+    /// <summary>NumericUpDown chứa TextBox trong template nhưng vẫn là trường chỉ nhập số.</summary>
+    private static bool IsNumericInput(TextBox textBox) =>
+        FindAncestor<NumericUpDown>(textBox) is not null
+        || TextInputOptions.GetContentType(textBox) is TextInputContentType.Digits
+            or TextInputContentType.Number or TextInputContentType.Pin;
 
     /// <summary>Kiểm tra chuỗi có toàn số (hoặc rỗng) không.</summary>
     private static bool LooksNumeric(string? text)

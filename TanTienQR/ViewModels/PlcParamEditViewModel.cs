@@ -68,7 +68,18 @@ internal sealed partial class PlcParamEditViewModel : ViewModelBase
 
     /// <summary>Thứ tự sắp xếp trong bảng.</summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(IncreaseSortOrderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DecreaseSortOrderCommand))]
     public partial int SortOrder { get; set; }
+
+    private bool CanIncreaseSortOrder => SortOrder < 9999;
+    private bool CanDecreaseSortOrder => SortOrder > 0;
+
+    [RelayCommand(CanExecute = nameof(CanIncreaseSortOrder))]
+    private void IncreaseSortOrder() => SortOrder = Math.Min(9999, SortOrder + 1);
+
+    [RelayCommand(CanExecute = nameof(CanDecreaseSortOrder))]
+    private void DecreaseSortOrder() => SortOrder = Math.Max(0, SortOrder - 1);
 
     /// <summary>Thông báo lỗi.</summary>
     [ObservableProperty]

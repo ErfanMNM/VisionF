@@ -210,12 +210,31 @@
                                                         </DataTemplate>
 
                                                         <DataTemplate DataType="vm:NumberField">
-                                                            <NumericUpDown Minimum="{Binding Minimum}"
-                                                                           Maximum="{Binding Maximum}"
-                                                                           Increment="{Binding Increment}"
-                                                                           FormatString="0"
-                                                                           Value="{Binding Value, Mode=TwoWay}"
-                                                                           HorizontalAlignment="Stretch" />
+                                                            <Grid ColumnDefinitions="44,*,44" ColumnSpacing="6" Classes="numericStepper">
+                                                                <Button Grid.Column="0" Classes="soft numericStepButton"
+                                                                        Content="−" FontSize="24" Padding="0"
+                                                                        MinWidth="44" MinHeight="44" Focusable="False"
+                                                                        HorizontalContentAlignment="Center"
+                                                                        AutomationProperties.Name="Giảm giá trị"
+                                                                        Command="{Binding DecreaseCommand}" />
+                                                                <NumericUpDown Grid.Column="1" Classes="numericStepInput"
+                                                                               Minimum="{Binding Minimum}"
+                                                                               Maximum="{Binding Maximum}"
+                                                                               Increment="{Binding Increment}"
+                                                                               ShowButtonSpinner="False"
+                                                                               MinHeight="44"
+                                                                               FormatString="0"
+                                                                               TextInputOptions.ContentType="Number"
+                                                                               Value="{Binding Value, Mode=TwoWay}"
+                                                                               AutomationProperties.Name="{Binding Label}"
+                                                                               HorizontalAlignment="Stretch" />
+                                                                <Button Grid.Column="2" Classes="soft numericStepButton"
+                                                                        Content="+" FontSize="24" Padding="0"
+                                                                        MinWidth="44" MinHeight="44" Focusable="False"
+                                                                        HorizontalContentAlignment="Center"
+                                                                        AutomationProperties.Name="Tăng giá trị"
+                                                                        Command="{Binding IncreaseCommand}" />
+                                                            </Grid>
                                                         </DataTemplate>
 
                                                         <DataTemplate DataType="vm:BoolField">
