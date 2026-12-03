@@ -7,10 +7,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using System.Windows.Input;
-using TanTienQR.Views;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ClassLibraryMT.Plc;
@@ -458,11 +454,8 @@ try
     Check("PlcValueKeypad tao duoc va render", viewCount > 10, "visuals=" + viewCount);
 
     // Tim nut OK trong cay visual va bam that (kiem tra Click -> Commit).
-    var okButton = FindByText(keypadControl, "Enter");
-    Check("Tìm thấy nút Enter trên bàn phím số", okButton is not null);
-    var keypadButtons = keypadControl.GetVisualDescendants().OfType<Button>().ToList();
-    Check("Phím số có vùng chạm tối thiểu 48px", keypadButtons.All(button => button.Bounds.Height >= 48));
-    Check("Enter PLC lớn gấp đôi chiều cao phím thường", okButton is not null && okButton.Bounds.Height >= 102);
+    var okButton = FindByText(keypadControl, "OK");
+    Check("Tim thay nut OK tren ban phim so", okButton is not null);
 
     if (okButton is not null)
     {
@@ -496,172 +489,6 @@ try
 catch (Exception ex)
 {
     Check("PlcValueKeypad tao duoc va render", false, ex.Message);
-}
-
-// Chạm ô nhập thật trong trang PLC, bao gồm trường hợp vẫn giữ focus sau Enter.
-Console.WriteLine("\n[7] Chạm ô số PLC, giới hạn giảm/tăng và bố cục 1280x720");
-try
-{
-    var main = services.GetRequiredService(asm.GetType("TanTienQR.ViewModels.MainViewModel")!);
-    var view = new PlcSettingsView { DataContext = main };
-    var nativeCamera = view.FindControl<NativeWebView>("CameraBrowser")!;
-    ((Panel)nativeCamera.Parent!).Children.Remove(nativeCamera);
-    var window = new Window { Width = 1280, Height = 720, Content = view };
-    var keyboardService = services.GetRequiredService<KeyboardService>();
-    keyboardService.Attach(window);
-    window.Show();
-    Dispatcher.UIThread.RunJobs();
-    var input = view.GetVisualDescendants().OfType<TextBox>()
-        .First(box => box.Name == KeyboardService.PlcKeypadName && ReferenceEquals(box.DataContext, row));
-    var point = input.TranslatePoint(new Point(input.Bounds.Width / 2, input.Bounds.Height / 2), window)!.Value;
-    InvokeMethod(plcSettings, "CloseKeypad");
-    window.MouseDown(point, MouseButton.Left);
-    window.MouseUp(point, MouseButton.Left);
-    Dispatcher.UIThread.RunJobs();
-    Check("Chạm ô số PLC tự mở keypad của đúng dòng", (bool)GetProp(plcSettings, "IsKeypadOpen")!
-        && ReferenceEquals(GetProp(plcSettings, "KeypadRow"), row));
-    Check("Ô PLC không mở bàn phím chữ toàn cục", !keyboardService.Keyboard.IsVisible);
-
-    rowType.GetProperty("InputValue")!.SetValue(row, "32767");
-    Dispatcher.UIThread.RunJobs();
-    var increase = (ICommand)GetProp(row, "IncreaseValueCommand")!;
-    var decrease = (ICommand)GetProp(row, "DecreaseValueCommand")!;
-    Check("Nút tăng PLC khóa tại Int16.MaxValue", !increase.CanExecute(null) && decrease.CanExecute(null));
-    rowType.GetProperty("InputValue")!.SetValue(row, "-32768");
-    Dispatcher.UIThread.RunJobs();
-    Check("Nút giảm PLC khóa tại Int16.MinValue", !decrease.CanExecute(null) && increase.CanExecute(null));
-    increase.Execute(null);
-    Check("Nút tăng PLC thay đổi riêng giá trị soạn thảo", (string)GetProp(row, "InputValue")! == "-32767");
-    InvokeMethod(keypad, "InputDigit", "1");
-    Check("Nhập tiếp chữ số vẫn giữ dấu âm", ((string)GetProp(row, "InputValue")!).StartsWith('-'));
-    rowType.GetProperty("InputValue")!.SetValue(row, "5");
-
-    var embeddedKeypad = view.GetVisualDescendants().OfType<Control>()
-        .First(control => control.GetType().Name == "PlcValueKeypad");
-    var outputDirectory = args.Length > 0 ? Path.GetFullPath(args[0]) : Path.Combine(root, "screenshots");
-    Directory.CreateDirectory(outputDirectory);
-    foreach (var viewport in new[] { new PixelSize(1280, 720), new PixelSize(1024, 768) })
-    {
-        window.Width = viewport.Width;
-        window.Height = viewport.Height;
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        ExecCommand(plcSettings, "OpenKeypadCommand", row);
-        rowType.GetProperty("InputValue")!.SetValue(row, "5");
-        Dispatcher.UIThread.RunJobs();
-        var buttons = embeddedKeypad.GetVisualDescendants().OfType<Button>().ToList();
-        var blocked = buttons.Select(button => FullyVisibleThroughAncestors(button, window))
-            .FirstOrDefault(message => message.Length > 0);
-        Check($"Mọi phím PLC nằm trọn vùng nhìn thấy qua các ancestor tại {viewport}",
-            buttons.Count >= 15 && blocked is null, blocked ?? string.Empty);
-        var zero = buttons.First(button => Equals(button.Content, "0"));
-        var enter = buttons.First(button => Equals(button.Content, "Enter"));
-        var zeroPoint = zero.TranslatePoint(new Point(zero.Bounds.Width / 2, zero.Bounds.Height / 2), window)!.Value;
-        window.MouseDown(zeroPoint, MouseButton.Left);
-        window.MouseUp(zeroPoint, MouseButton.Left);
-        Dispatcher.UIThread.RunJobs();
-        Check($"Chạm thật phím 0 ở hàng cuối tại {viewport}", (string)GetProp(row, "InputValue")! == "50");
-        var enterPoint = enter.TranslatePoint(new Point(enter.Bounds.Width / 2, enter.Bounds.Height - 12), window)!.Value;
-        using (var bitmap = new RenderTargetBitmap(viewport))
-        {
-            bitmap.Render(window);
-            bitmap.Save(Path.Combine(outputDirectory, $"plc-keypad-{viewport.Width}x{viewport.Height}.png"));
-        }
-        foreach (var location in new[] { "tâm", "phần dưới" })
-        {
-            ExecCommand(plcSettings, "OpenKeypadCommand", row);
-            Dispatcher.UIThread.RunJobs();
-            enterPoint = enter.TranslatePoint(new Point(enter.Bounds.Width / 2,
-                location == "tâm" ? enter.Bounds.Height / 2 : enter.Bounds.Height - 12), window)!.Value;
-            window.MouseDown(enterPoint, MouseButton.Left);
-            window.MouseUp(enterPoint, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-            Check($"Chạm thật {location} Enter tại {viewport} chốt và đóng keypad", !(bool)GetProp(plcSettings, "IsKeypadOpen")!
-                && (string)GetProp(row, "InputValue")! == "50");
-        }
-    }
-    window.Width = 1280;
-    window.Height = 720;
-    window.UpdateLayout();
-    Dispatcher.UIThread.RunJobs();
-    point = input.TranslatePoint(new Point(input.Bounds.Width / 2, input.Bounds.Height / 2), window)!.Value;
-    ExecCommand(plcSettings, "OpenKeypadCommand", row);
-
-    input.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
-    Dispatcher.UIThread.RunJobs();
-    Check("Enter tại ô số PLC chốt và đóng keypad", !(bool)GetProp(plcSettings, "IsKeypadOpen")!);
-    window.MouseDown(point, MouseButton.Left);
-    window.MouseUp(point, MouseButton.Left);
-    Dispatcher.UIThread.RunJobs();
-    Check("Chạm lại ô còn focus vẫn mở keypad PLC", (bool)GetProp(plcSettings, "IsKeypadOpen")!);
-    var floatRow = Activator.CreateInstance(rowType,
-        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-        binder: null, args: new object[] { new PlcParameter
-        {
-            Id = 2, Name = "Float lịch sử", Address = "D20", ValueType = PlcValueType.Float,
-            AccessMode = PlcAccessMode.ReadWrite,
-        } }, culture: null)!;
-    rowType.GetProperty("InputValue")!.SetValue(floatRow, "1.25");
-    rows.GetType().GetMethod("Add")!.Invoke(rows, new[] { floatRow });
-    Dispatcher.UIThread.RunJobs();
-    var floatInput = view.GetVisualDescendants().OfType<TextBox>()
-        .First(box => box.Name == "PlcFloatInput" && ReferenceEquals(box.DataContext, floatRow));
-    Check("Float đã lưu vẫn có editor hiển thị", floatInput.IsEffectivelyVisible && floatInput.Bounds.Width > 0);
-    var floatIncrease = (ICommand)GetProp(floatRow, "IncreaseValueCommand")!;
-    var floatDecrease = (ICommand)GetProp(floatRow, "DecreaseValueCommand")!;
-    floatIncrease.Execute(null);
-    Check("Tăng Float giữ phần thập phân", (string)GetProp(floatRow, "InputValue")! == "2.25");
-    floatDecrease.Execute(null);
-    Check("Giảm Float giữ phần thập phân", (string)GetProp(floatRow, "InputValue")! == "1.25");
-    floatInput.Focus();
-    Dispatcher.UIThread.RunJobs();
-    Check("Float dùng layout số toàn cục có dấu thập phân", keyboardService.Keyboard.IsVisible
-        && keyboardService.Keyboard.IsNumericLayout && !KeyboardService.UsesOwnKeypad(floatInput));
-    Check("Float không dùng keypad ép số nguyên", !(bool)GetProp(plcSettings, "IsKeypadOpen")!);
-    keyboardService.Keyboard.Clear();
-    keyboardService.Keyboard.Input("-1.75");
-    Dispatcher.UIThread.RunJobs();
-    Check("Bàn phím số nhập Float có dấu và phần thập phân", (string)GetProp(floatRow, "InputValue")! == "-1.75");
-    keyboardService.Keyboard.Submit();
-    Dispatcher.UIThread.RunJobs();
-    Check("Enter Float không có lệnh thì đóng bàn phím", !keyboardService.Keyboard.IsVisible);
-
-    keyboardService.Detach(window);
-    window.Close();
-    Dispatcher.UIThread.RunJobs();
-}
-catch (Exception ex)
-{
-    Check("Trang PLC nhập số và bố cục hoạt động", false, ex.ToString());
-}
-
-/// <summary>
-/// Kiểm từng phím và toàn bộ slot ancestor; chỉ so với window sẽ bỏ sót Grid/card cắt nội dung.
-/// Không chấp nhận con tràn ra khỏi slot dù ClipToBounds chưa được bật ở chính control đó.
-/// </summary>
-static string FullyVisibleThroughAncestors(Control control, Window window)
-{
-    if (!control.IsEffectivelyVisible || control.Bounds.Width < 44 || control.Bounds.Height < 44)
-    {
-        return $"Phím {((Button)control).Content} bị ẩn hoặc nhỏ: {control.Bounds}";
-    }
-
-    var topLeft = control.TranslatePoint(new Point(), window)!.Value;
-    var rectangle = new Rect(topLeft, control.Bounds.Size);
-    foreach (var ancestor in control.GetVisualAncestors())
-    {
-        var position = ancestor.TranslatePoint(new Point(), window);
-        if (position is null) continue;
-        var viewport = ancestor is Window ? new Rect(window.ClientSize) : new Rect(position.Value, ancestor.Bounds.Size);
-        const double tolerance = 1;
-        if (rectangle.Left < viewport.Left - tolerance || rectangle.Top < viewport.Top - tolerance
-            || rectangle.Right > viewport.Right + tolerance || rectangle.Bottom > viewport.Bottom + tolerance)
-        {
-            return $"Phím {((Button)control).Content}: {rectangle} vượt slot {ancestor.GetType().Name}: {viewport}, ClipToBounds={ancestor.ClipToBounds}";
-        }
-    }
-
-    return string.Empty;
 }
 
 /// <summary>Tim control co Text/Content chua duong chon (de tim nut OK).</summary>

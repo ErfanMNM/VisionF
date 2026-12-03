@@ -26,7 +26,7 @@
       <Setter Property="RenderTransform" Value="none" />
       <Setter Property="Transitions">
         <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.06" />
         </Transitions>
       </Setter>
     </Style>
@@ -43,7 +43,7 @@
     </Style>
     <!-- Hiệu ứng nhấn: phím lún nhẹ + đổi màu -->
     <Style Selector="Button.key:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.98)" />
+      <Setter Property="RenderTransform" Value="scale(0.95)" />
     </Style>
     <Style Selector="Button.key:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource Accent}" />
@@ -304,16 +304,9 @@
                         IsChecked="{Binding IsVietnameseKeysVisible, Mode=OneWay}"
                         Click="OnVietnameseToggleClick"
                         ToolTip.Tip="Bật / tắt hàng phím tiếng Việt">
-            <TextBlock Text="Bảng dấu" />
+            <TextBlock Text="Tiếng Việt" />
           </ToggleButton>
-          <ToggleButton x:Name="InputModeToggle" Classes="kbvn"
-                        IsVisible="{Binding CanSwitchInputMode}"
-                        IsChecked="{Binding IsTelexEnabled, Mode=OneWay}"
-                        Click="OnInputModeClick"
-                        Content="{Binding InputModeLabel}"
-                        ToolTip.Tip="Chuyển Telex / English (aa=â, aw=ă, dd=đ; s f r x j là dấu)" />
           <Button Classes="key fn pill"
-                  IsVisible="{Binding CanSwitchLayout}"
                   Height="32" MinWidth="64"
                   Click="OnLayoutClick"
                   Content="123 / ABC" />
@@ -342,12 +335,11 @@
         <TextBox x:Name="MirrorPlainBox"
                  Grid.Column="0"
                  Classes="kbmirror"
-                 Height="48"
+                 Height="44"
                  PlaceholderText="{Binding TargetHint}"
                  Text="{Binding MirrorText, Mode=OneWay}"
                  IsVisible="{Binding IsMirrorPlainVisible}"
                  TextChanged="OnMirrorTextChanged"
-                 KeyDown="OnMirrorKeyDown"
                  GotFocus="OnMirrorGotFocus">
           <TextBox.InnerRightContent>
             <Grid ColumnDefinitions="Auto,Auto">
@@ -382,13 +374,12 @@
         <TextBox x:Name="MirrorMaskBox"
                  Grid.Column="0"
                  Classes="kbmirror"
-                 Height="48"
+                 Height="44"
                  PasswordChar="•"
                  PlaceholderText="{Binding TargetHint}"
                  Text="{Binding MirrorText, Mode=OneWay}"
                  IsVisible="{Binding IsMirrorMaskVisible}"
                  TextChanged="OnMirrorTextChanged"
-                 KeyDown="OnMirrorKeyDown"
                  GotFocus="OnMirrorGotFocus">
           <TextBox.InnerRightContent>
             <Grid ColumnDefinitions="Auto,Auto">
@@ -425,44 +416,44 @@
 
         <!-- Hàng số -->
         <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*" ColumnSpacing="5">
-          <Button Grid.Column="0" Classes="key" Height="46" Content="1" Click="OnKeyClick" />
-          <Button Grid.Column="1" Classes="key" Height="46" Content="2" Click="OnKeyClick" />
-          <Button Grid.Column="2" Classes="key" Height="46" Content="3" Click="OnKeyClick" />
-          <Button Grid.Column="3" Classes="key" Height="46" Content="4" Click="OnKeyClick" />
-          <Button Grid.Column="4" Classes="key" Height="46" Content="5" Click="OnKeyClick" />
-          <Button Grid.Column="5" Classes="key" Height="46" Content="6" Click="OnKeyClick" />
-          <Button Grid.Column="6" Classes="key" Height="46" Content="7" Click="OnKeyClick" />
-          <Button Grid.Column="7" Classes="key" Height="46" Content="8" Click="OnKeyClick" />
-          <Button Grid.Column="8" Classes="key" Height="46" Content="9" Click="OnKeyClick" />
-          <Button Grid.Column="9" Classes="key" Height="46" Content="0" Click="OnKeyClick" />
+          <Button Grid.Column="0" Classes="key" Height="42" Content="1" Click="OnKeyClick" />
+          <Button Grid.Column="1" Classes="key" Height="42" Content="2" Click="OnKeyClick" />
+          <Button Grid.Column="2" Classes="key" Height="42" Content="3" Click="OnKeyClick" />
+          <Button Grid.Column="3" Classes="key" Height="42" Content="4" Click="OnKeyClick" />
+          <Button Grid.Column="4" Classes="key" Height="42" Content="5" Click="OnKeyClick" />
+          <Button Grid.Column="5" Classes="key" Height="42" Content="6" Click="OnKeyClick" />
+          <Button Grid.Column="6" Classes="key" Height="42" Content="7" Click="OnKeyClick" />
+          <Button Grid.Column="7" Classes="key" Height="42" Content="8" Click="OnKeyClick" />
+          <Button Grid.Column="8" Classes="key" Height="42" Content="9" Click="OnKeyClick" />
+          <Button Grid.Column="9" Classes="key" Height="42" Content="0" Click="OnKeyClick" />
         </Grid>
 
         <!-- Hàng 1: QWERTY (hiển thị chữ thường, phím Shift sẽ hoa khi bật) -->
         <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*" ColumnSpacing="5">
-          <Button Grid.Column="0" Classes="key" Height="52" Tag="q" Content="q" Click="OnKeyClick" />
-          <Button Grid.Column="1" Classes="key" Height="52" Tag="w" Content="w" Click="OnKeyClick" />
-          <Button Grid.Column="2" Classes="key" Height="52" Tag="e" Content="e" Click="OnKeyClick" />
-          <Button Grid.Column="3" Classes="key" Height="52" Tag="r" Content="r" Click="OnKeyClick" />
-          <Button Grid.Column="4" Classes="key" Height="52" Tag="t" Content="t" Click="OnKeyClick" />
-          <Button Grid.Column="5" Classes="key" Height="52" Tag="y" Content="y" Click="OnKeyClick" />
-          <Button Grid.Column="6" Classes="key" Height="52" Tag="u" Content="u" Click="OnKeyClick" />
-          <Button Grid.Column="7" Classes="key" Height="52" Tag="i" Content="i" Click="OnKeyClick" />
-          <Button Grid.Column="8" Classes="key" Height="52" Tag="o" Content="o" Click="OnKeyClick" />
-          <Button Grid.Column="9" Classes="key" Height="52" Tag="p" Content="p" Click="OnKeyClick" />
+          <Button Grid.Column="0" Classes="key" Height="48" Tag="q" Content="q" Click="OnKeyClick" />
+          <Button Grid.Column="1" Classes="key" Height="48" Tag="w" Content="w" Click="OnKeyClick" />
+          <Button Grid.Column="2" Classes="key" Height="48" Tag="e" Content="e" Click="OnKeyClick" />
+          <Button Grid.Column="3" Classes="key" Height="48" Tag="r" Content="r" Click="OnKeyClick" />
+          <Button Grid.Column="4" Classes="key" Height="48" Tag="t" Content="t" Click="OnKeyClick" />
+          <Button Grid.Column="5" Classes="key" Height="48" Tag="y" Content="y" Click="OnKeyClick" />
+          <Button Grid.Column="6" Classes="key" Height="48" Tag="u" Content="u" Click="OnKeyClick" />
+          <Button Grid.Column="7" Classes="key" Height="48" Tag="i" Content="i" Click="OnKeyClick" />
+          <Button Grid.Column="8" Classes="key" Height="48" Tag="o" Content="o" Click="OnKeyClick" />
+          <Button Grid.Column="9" Classes="key" Height="48" Tag="p" Content="p" Click="OnKeyClick" />
         </Grid>
 
         <!-- Hàng 2: ASDF + Enter (10 cột: 9 chữ + Enter) -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*,*,*,*,*,*,1.8*" ColumnSpacing="5">
-          <Button Grid.Column="0" Classes="key" Height="52" Tag="a" Content="a" Click="OnKeyClick" />
-          <Button Grid.Column="1" Classes="key" Height="52" Tag="s" Content="s" Click="OnKeyClick" />
-          <Button Grid.Column="2" Classes="key" Height="52" Tag="d" Content="d" Click="OnKeyClick" />
-          <Button Grid.Column="3" Classes="key" Height="52" Tag="f" Content="f" Click="OnKeyClick" />
-          <Button Grid.Column="4" Classes="key" Height="52" Tag="g" Content="g" Click="OnKeyClick" />
-          <Button Grid.Column="5" Classes="key" Height="52" Tag="h" Content="h" Click="OnKeyClick" />
-          <Button Grid.Column="6" Classes="key" Height="52" Tag="j" Content="j" Click="OnKeyClick" />
-          <Button Grid.Column="7" Classes="key" Height="52" Tag="k" Content="k" Click="OnKeyClick" />
-          <Button Grid.Column="8" Classes="key" Height="52" Tag="l" Content="l" Click="OnKeyClick" />
-          <Button x:Name="AlphaEnterButton" Grid.Column="9" Classes="key enter" Height="52" Click="OnEnterClick" Content="⏎ Enter" />
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*" ColumnSpacing="5">
+          <Button Grid.Column="0" Classes="key" Height="48" Tag="a" Content="a" Click="OnKeyClick" />
+          <Button Grid.Column="1" Classes="key" Height="48" Tag="s" Content="s" Click="OnKeyClick" />
+          <Button Grid.Column="2" Classes="key" Height="48" Tag="d" Content="d" Click="OnKeyClick" />
+          <Button Grid.Column="3" Classes="key" Height="48" Tag="f" Content="f" Click="OnKeyClick" />
+          <Button Grid.Column="4" Classes="key" Height="48" Tag="g" Content="g" Click="OnKeyClick" />
+          <Button Grid.Column="5" Classes="key" Height="48" Tag="h" Content="h" Click="OnKeyClick" />
+          <Button Grid.Column="6" Classes="key" Height="48" Tag="j" Content="j" Click="OnKeyClick" />
+          <Button Grid.Column="7" Classes="key" Height="48" Tag="k" Content="k" Click="OnKeyClick" />
+          <Button Grid.Column="8" Classes="key" Height="48" Tag="l" Content="l" Click="OnKeyClick" />
+          <Button Grid.Column="9" Classes="key enter" Height="48" Click="OnEnterClick" Content="⏎" />
         </Grid>
 
         <!-- Hàng 3: Shift + ZXCV + Backspace -->
@@ -471,18 +462,18 @@
                   x:Name="ShiftButton"
                   Classes="key fn"
                   Classes.active="{Binding IsShiftOn}"
-                  Height="52"
+                  Height="48"
                   Click="OnShiftClick"
                   FontSize="20"
                   Content="⇧" />
-          <Button Grid.Column="1" Classes="key" Height="52" Tag="z" Content="z" Click="OnKeyClick" />
-          <Button Grid.Column="2" Classes="key" Height="52" Tag="x" Content="x" Click="OnKeyClick" />
-          <Button Grid.Column="3" Classes="key" Height="52" Tag="c" Content="c" Click="OnKeyClick" />
-          <Button Grid.Column="4" Classes="key" Height="52" Tag="v" Content="v" Click="OnKeyClick" />
-          <Button Grid.Column="5" Classes="key" Height="52" Tag="b" Content="b" Click="OnKeyClick" />
-          <Button Grid.Column="6" Classes="key" Height="52" Tag="n" Content="n" Click="OnKeyClick" />
-          <Button Grid.Column="7" Classes="key" Height="52" Tag="m" Content="m" Click="OnKeyClick" />
-          <Button Grid.Column="8" Classes="key fn" Height="52" Click="OnBackspaceClick" FontSize="20" Content="⌫" />
+          <Button Grid.Column="1" Classes="key" Height="48" Tag="z" Content="z" Click="OnKeyClick" />
+          <Button Grid.Column="2" Classes="key" Height="48" Tag="x" Content="x" Click="OnKeyClick" />
+          <Button Grid.Column="3" Classes="key" Height="48" Tag="c" Content="c" Click="OnKeyClick" />
+          <Button Grid.Column="4" Classes="key" Height="48" Tag="v" Content="v" Click="OnKeyClick" />
+          <Button Grid.Column="5" Classes="key" Height="48" Tag="b" Content="b" Click="OnKeyClick" />
+          <Button Grid.Column="6" Classes="key" Height="48" Tag="n" Content="n" Click="OnKeyClick" />
+          <Button Grid.Column="7" Classes="key" Height="48" Tag="m" Content="m" Click="OnKeyClick" />
+          <Button Grid.Column="8" Classes="key fn" Height="48" Click="OnBackspaceClick" FontSize="20" Content="⌫" />
         </Grid>
 
         <!-- ===== Hàng 4: bảng phím tiếng Việt (mặc định ẨN) =====
@@ -609,47 +600,47 @@
 
         <!-- Hàng 5: ký tự đặc biệt + Space -->
         <Grid Grid.Row="5" ColumnDefinitions="*,*,*,*,*,6*" ColumnSpacing="5">
-          <Button Grid.Column="0" Classes="key" Height="48" Content="." Click="OnKeyClick" />
-          <Button Grid.Column="1" Classes="key" Height="48" Content="-" Click="OnKeyClick" />
-          <Button Grid.Column="2" Classes="key" Height="48" Content="/" Click="OnKeyClick" />
-          <Button Grid.Column="3" Classes="key" Height="48" Content="_" Click="OnKeyClick" />
-          <Button Grid.Column="4" Classes="key" Height="48" Content="đ" Click="OnKeyClick" />
-          <Button Grid.Column="5" Classes="key fn" Height="48" Click="OnSpaceClick" Content="Khoảng trắng" />
+          <Button Grid.Column="0" Classes="key" Height="44" Content="." Click="OnKeyClick" />
+          <Button Grid.Column="1" Classes="key" Height="44" Content="-" Click="OnKeyClick" />
+          <Button Grid.Column="2" Classes="key" Height="44" Content="/" Click="OnKeyClick" />
+          <Button Grid.Column="3" Classes="key" Height="44" Content="_" Click="OnKeyClick" />
+          <Button Grid.Column="4" Classes="key" Height="44" Content="đ" Click="OnKeyClick" />
+          <Button Grid.Column="5" Classes="key fn" Height="44" Click="OnSpaceClick" Content="Khoảng trắng" />
         </Grid>
       </Grid>
 
       <!-- ===== Bàn phím số (dạng máy POS) ===== -->
       <Grid Grid.Row="2" IsVisible="{Binding IsNumericLayout}"
             ColumnDefinitions="*,Auto" ColumnSpacing="8"
-            HorizontalAlignment="Center" MaxWidth="620">
+            HorizontalAlignment="Center" MaxWidth="560">
 
-        <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="7" MinWidth="348">
+        <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" MinWidth="320">
           <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="6">
-            <Button Grid.Column="0" Classes="key" Height="60" FontSize="22" Content="1" Click="OnKeyClick" />
-            <Button Grid.Column="1" Classes="key" Height="60" FontSize="22" Content="2" Click="OnKeyClick" />
-            <Button Grid.Column="2" Classes="key" Height="60" FontSize="22" Content="3" Click="OnKeyClick" />
+            <Button Grid.Column="0" Classes="key" Height="56" FontSize="22" Content="1" Click="OnKeyClick" />
+            <Button Grid.Column="1" Classes="key" Height="56" FontSize="22" Content="2" Click="OnKeyClick" />
+            <Button Grid.Column="2" Classes="key" Height="56" FontSize="22" Content="3" Click="OnKeyClick" />
           </Grid>
           <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="6">
-            <Button Grid.Column="0" Classes="key" Height="60" FontSize="22" Content="4" Click="OnKeyClick" />
-            <Button Grid.Column="1" Classes="key" Height="60" FontSize="22" Content="5" Click="OnKeyClick" />
-            <Button Grid.Column="2" Classes="key" Height="60" FontSize="22" Content="6" Click="OnKeyClick" />
+            <Button Grid.Column="0" Classes="key" Height="56" FontSize="22" Content="4" Click="OnKeyClick" />
+            <Button Grid.Column="1" Classes="key" Height="56" FontSize="22" Content="5" Click="OnKeyClick" />
+            <Button Grid.Column="2" Classes="key" Height="56" FontSize="22" Content="6" Click="OnKeyClick" />
           </Grid>
           <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="6">
-            <Button Grid.Column="0" Classes="key" Height="60" FontSize="22" Content="7" Click="OnKeyClick" />
-            <Button Grid.Column="1" Classes="key" Height="60" FontSize="22" Content="8" Click="OnKeyClick" />
-            <Button Grid.Column="2" Classes="key" Height="60" FontSize="22" Content="9" Click="OnKeyClick" />
+            <Button Grid.Column="0" Classes="key" Height="56" FontSize="22" Content="7" Click="OnKeyClick" />
+            <Button Grid.Column="1" Classes="key" Height="56" FontSize="22" Content="8" Click="OnKeyClick" />
+            <Button Grid.Column="2" Classes="key" Height="56" FontSize="22" Content="9" Click="OnKeyClick" />
           </Grid>
           <Grid Grid.Row="3" ColumnDefinitions="*,*,*" ColumnSpacing="6">
-            <Button Grid.Column="0" Classes="key" Height="60" FontSize="22" Content="0" Click="OnKeyClick" />
-            <Button Grid.Column="1" Classes="key" Height="60" FontSize="22" Content="." Click="OnKeyClick" />
-            <Button Grid.Column="2" Classes="key fn" Height="60" FontSize="20" Click="OnBackspaceClick" Content="⌫" />
+            <Button Grid.Column="0" Classes="key" Height="56" FontSize="22" Content="0" Click="OnKeyClick" />
+            <Button Grid.Column="1" Classes="key" Height="56" FontSize="22" Content="." Click="OnKeyClick" />
+            <Button Grid.Column="2" Classes="key fn" Height="56" FontSize="20" Click="OnBackspaceClick" Content="⌫" />
           </Grid>
         </Grid>
 
         <!-- Cột phải: Space + Enter cao bằng bàn số -->
-        <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="7" MinWidth="160">
-          <Button Grid.Row="0" Classes="key" Height="60" FontSize="24" Click="OnKeyClick" Content="-" />
-          <Button x:Name="NumericEnterButton" Grid.Row="1" Classes="key enter" VerticalAlignment="Stretch" Click="OnEnterClick" Content="⏎ Enter" />
+        <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6" MinWidth="130">
+          <Button Grid.Row="0" Classes="key fn" Height="56" Click="OnSpaceClick" Content="Khoảng trắng" />
+          <Button Grid.Row="1" Classes="key enter" VerticalAlignment="Stretch" Click="OnEnterClick" Content="⏎ Nhập" />
         </Grid>
       </Grid>
     </Grid>

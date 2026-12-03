@@ -556,22 +556,7 @@ try
     boundField.Value = originalValue;
     Dispatcher.UIThread.RunJobs();
     Check("Cau hinh cap nhat lai trang thai cong tac", boundSwitch.IsChecked == originalValue);
-    var numericControls = view.GetVisualDescendants().OfType<NumericUpDown>().ToList();
-    Check("Form render NumericUpDown", numericControls.Count > 0);
-    Check("Ô số ẩn spinner mũi tên và có nút giảm/tăng hai bên", numericControls.All(input =>
-        !input.ShowButtonSpinner && input.Parent is Grid grid
-        && grid.Children.OfType<Button>().Count() == 2
-        && grid.Children.OfType<Button>().All(button => !button.Focusable && button.MinHeight >= 44)));
-    var numericField = (NumberField)numericControls.First().DataContext!;
-    var numericOriginal = numericField.Value;
-    numericField.Value = numericField.Maximum;
-    Check("Nút tăng cấu hình khóa khi đạt giới hạn trên", !numericField.IncreaseCommand.CanExecute(null));
-    numericField.Value = numericField.Minimum;
-    Check("Nút giảm cấu hình khóa khi đạt giới hạn dưới", !numericField.DecreaseCommand.CanExecute(null));
-    numericField.IncreaseCommand.Execute(null);
-    Check("Nút tăng cấu hình dùng bước của schema", Convert.ToDouble(numericField.Value) == numericField.Minimum + numericField.Increment);
-    numericField.Value = numericOriginal;
-    Dispatcher.UIThread.RunJobs();
+    Check("Form render NumericUpDown", view.GetVisualDescendants().OfType<NumericUpDown>().Any());
 
     CaptureWindow(window, "config-switches.png");
 

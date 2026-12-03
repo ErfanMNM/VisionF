@@ -150,12 +150,6 @@ internal static class Program
             input.RaiseEvent(enter); Pump(40);
             Check(enter.Handled && Recent(service).Count == 0 && vm.CodeInput == "KEYBOARD-CODE",
                 "typing and keyboard Enter never submit manual code");
-            var keyboard = host.Services.GetRequiredService<VirtualKeyboardViewModel>();
-            TanTienQR.Controls.VirtualKeyboardHost.Register(host.Services.GetRequiredService<KeyboardService>());
-            keyboard.Open(input, KeyboardLayout.Alpha, owner: window);
-            keyboard.Submit(); Pump(30);
-            Check(!keyboard.IsVisible && Recent(service).Count == 0 && vm.CodeInput == "KEYBOARD-CODE",
-                "Enter ảo đóng bàn phím, giữ mã nhập tay và không tự thêm mã");
             Check(Math.Abs(input.Bounds.Height - add.Bounds.Height) < 0.5 && input.Bounds.Height == 38,
                 "manual textbox and action buttons align at 38px");
             Complete(vm.AddCommand.ExecuteAsync(null));

@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TanTienQR.ViewModels"
              xmlns:controls="using:TanTienQR.Controls"
@@ -495,7 +495,7 @@
                                 BorderThickness="0,1,0,1"
                                 Padding="14,7,30,7"
                                 Background="#F8F9FB">
-                            <Grid ColumnDefinitions="26,*,58,180" ColumnSpacing="8">
+                            <Grid ColumnDefinitions="Auto,*,84,104" ColumnSpacing="8">
                                 <TextBlock Grid.Column="1" Classes="th" Text="TÊN" />
                                 <TextBlock Grid.Column="2" Classes="th" Text="GIÁ TRỊ" />
                                 <TextBlock Grid.Column="3" Classes="th" Text="NHẬP" />
@@ -666,7 +666,7 @@
                                                 <StackPanel Spacing="5">
 
                                                     <!-- Hàng gọn: tên + giá trị + ô nhập -->
-                                                    <Grid ColumnDefinitions="26,*,58,180" ColumnSpacing="8">
+                                                    <Grid ColumnDefinitions="Auto,*,84,104" ColumnSpacing="8">
 
                                                         <!-- Nút xổ -->
                                                         <Button Grid.Column="0"
@@ -741,59 +741,31 @@
                                                                         Command="{Binding SetBoolFalseCommand}" />
                                                             </StackPanel>
 
-                                                            <!-- Trường số: giảm / ô nhập / tăng; chạm ô để mở keypad. -->
+                                                            <!-- Short / Int32: ô nhập số + nút mở bàn phím số nhỏ -->
                                                             <Grid Grid.Column="0"
-                                                                  IsVisible="{Binding IsNumericType}"
-                                                                  ColumnDefinitions="40,*,40"
+                                                                  ColumnDefinitions="*,Auto"
                                                                   ColumnSpacing="4">
-                                                                <Button Grid.Column="0" Classes="soft numericStepButton"
-                                                                        Content="−" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Giảm giá trị PLC"
-                                                                        Command="{Binding DecreaseValueCommand}" />
-                                                                <TextBox Grid.Column="1"
+                                                                <TextBox Grid.Column="0"
                                                                          Classes="field cellInput"
-                                                                         MinHeight="44" Height="44" FontSize="13" Padding="4,0"
                                                                          Tag="plc-keypad"
                                                                          Name="PlcKeypad"
-                                                                         GotFocus="OnNumericInputGotFocus"
-                                                                         KeyDown="OnNumericInputKeyDown"
                                                                          TextInputOptions.ContentType="Number"
                                                                          PlaceholderText="Nhập…"
                                                                          Text="{Binding InputValue}" />
-                                                                <Button Grid.Column="2" Classes="soft numericStepButton"
-                                                                        Content="+" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Tăng giá trị PLC"
-                                                                        Command="{Binding IncreaseValueCommand}" />
-                                                            </Grid>
-                                                            <!-- Float cũ trong DB dùng layout số toàn cục có dấu thập phân. -->
-                                                            <Grid Grid.Column="0"
-                                                                  IsVisible="{Binding IsFloatType}"
-                                                                  ColumnDefinitions="40,*,40"
-                                                                  ColumnSpacing="4">
-                                                                <Button Grid.Column="0" Classes="soft numericStepButton"
-                                                                        Content="−" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Giảm giá trị Float PLC"
-                                                                        Command="{Binding DecreaseValueCommand}" />
-                                                                <TextBox Grid.Column="1"
-                                                                         Name="PlcFloatInput"
-                                                                         Classes="field cellInput"
-                                                                         MinHeight="44" Height="44" FontSize="13" Padding="4,0"
-                                                                         GotFocus="OnFloatInputGotFocus"
-                                                                         TextInputOptions.ContentType="Number"
-                                                                         PlaceholderText="Nhập…"
-                                                                         Text="{Binding InputValue}" />
-                                                                <Button Grid.Column="2" Classes="soft numericStepButton"
-                                                                        Content="+" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Tăng giá trị Float PLC"
-                                                                        Command="{Binding IncreaseValueCommand}" />
+                                                                <Button Grid.Column="1"
+                                                                        Classes="soft keypadOpen"
+                                                                        ToolTip.Tip="Mở bàn phím số"
+                                                                        IsVisible="{Binding IsNumericType}"
+                                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.OpenKeypadCommand}"
+                                                                        CommandParameter="{Binding}">
+                                                                    <Path Width="13" Height="13"
+                                                                          Stretch="Uniform"
+                                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                                          StrokeThickness="1.6"
+                                                                          StrokeLineCap="Round"
+                                                                          StrokeJoin="Round"
+                                                                          Data="{StaticResource Icon.List}" />
+                                                                </Button>
                                                             </Grid>
                                                         </Grid>
                                                     </Grid>
@@ -898,7 +870,47 @@
                                            Text="Bấm “+ Tham số” để thêm ô nhớ cần đọc hoặc ghi." />
                             </StackPanel>
 
+                            <!-- ===== Bàn phím số nhỏ (overlay) =====
+                                 Nổi lên trên danh sách, neo góc phải. Không đẩy danh sách,
+                                 không che mất footer. -->
+                            <Border HorizontalAlignment="Right"
+                                    VerticalAlignment="Bottom"
+                                    Margin="0,0,8,8"
+                                    Padding="8"
+                                    CornerRadius="12"
+                                    Background="{StaticResource BgPanel}"
+                                    BorderBrush="{StaticResource LineAccent}"
+                                    BorderThickness="1"
+                                    BoxShadow="0 6 20 0 #22000000"
+                                    IsVisible="{Binding PlcSettings.IsKeypadOpen}">
+                                <StackPanel Spacing="6">
 
+                                    <!-- Đầu bàn phím: tên ô nhớ + nút đóng -->
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0"
+                                                   FontSize="10.5"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextMuted}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding PlcSettings.KeypadTitle}" />
+                                        <Button Grid.Column="1"
+                                                Classes="soft iconBtn"
+                                                ToolTip.Tip="Đóng bàn phím số"
+                                                Command="{Binding PlcSettings.CloseKeypadCommand}">
+                                            <Path Width="11" Height="11"
+                                                  Stretch="Uniform"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeLineCap="Round"
+                                                  StrokeJoin="Round"
+                                                  Data="{StaticResource Icon.Close}" />
+                                        </Button>
+                                    </Grid>
+
+                                    <controls:PlcValueKeypad DataContext="{Binding PlcSettings.Keypad}" />
+                                </StackPanel>
+                            </Border>
                         </Panel>
 
                         <!-- ===== Thanh thao tac cho dong da chon =====
@@ -1076,48 +1088,6 @@
                             </Grid>
                         </Border>
                     </Grid>
-                </Border>
-
-                <!-- Overlay phủ hai hàng của cột PLC để không bị giới hạn bởi viewport danh sách.
-                     Neo phía trên, giữ thanh thao tác dưới bảng cho màn hình cảm ứng. -->
-                <Border x:Name="PlcKeypadOverlay" Grid.Row="0" Grid.RowSpan="2" ZIndex="20"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Margin="0,8,8,0"
-                        Padding="8"
-                        CornerRadius="12"
-                        Background="{StaticResource BgPanel}"
-                        BorderBrush="{StaticResource LineAccent}"
-                        BorderThickness="1"
-                        BoxShadow="0 6 20 0 #22000000"
-                        IsVisible="{Binding PlcSettings.IsKeypadOpen}">
-                    <StackPanel Spacing="6">
-
-                        <!-- Đầu bàn phím: tên ô nhớ + nút đóng -->
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                            <TextBlock Grid.Column="0"
-                                       FontSize="10.5"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource TextMuted}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"
-                                       Text="{Binding PlcSettings.KeypadTitle}" />
-                            <Button Grid.Column="1"
-                                    Classes="soft iconBtn"
-                                    ToolTip.Tip="Đóng bàn phím số"
-                                    Command="{Binding PlcSettings.CloseKeypadCommand}">
-                                <Path Width="11" Height="11"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.7"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Close}" />
-                            </Button>
-                        </Grid>
-
-                        <controls:PlcValueKeypad Width="280" DataContext="{Binding PlcSettings.Keypad}" />
-                    </StackPanel>
                 </Border>
             </Grid>
 

@@ -140,15 +140,21 @@ internal sealed partial class PlcValueKeypadViewModel : ObservableObject
 
             var current = row.InputValue.Trim();
 
-            // Giữ dấu khi nhập tiếp số âm; tối đa 10 chữ số của Int32.
-            var negative = current.StartsWith('-');
-            var digits = negative ? current[1..] : current;
-            if (digits.Length >= 10)
+            // Bỏ dấu "-" ở đầu khi nối thêm số -> tránh "-1" -> "-12".
+            if (current.StartsWith('-'))
             {
-                continue;
+                current = current[1..];
             }
 
-            row.InputValue = (negative ? "-" : string.Empty) + digits + c;
+            var next = current + c;
+
+            // Giới hạn độ dài để không vượt quá số 10 chữ số của Int32.
+            if (next.Length > 10)
+            {
+                next = next[..10];
+            }
+
+            row.InputValue = next;
         }
 
         ClearError(row);

@@ -7,7 +7,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TanTienQR.ViewModels;
-using TanTienQR.Services;
 
 namespace TanTienQR.Views;
 
@@ -31,8 +30,6 @@ public partial class PlcSettingsView : UserControl
     public PlcSettingsView()
     {
         InitializeComponent();
-        AddHandler(PointerPressedEvent, OnNumericInputPointerPressed,
-            RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
@@ -118,48 +115,6 @@ public partial class PlcSettingsView : UserControl
         }
 
         ViewModel?.PlcSettings.SelectRowCommand.Execute(row);
-    }
-
-    /// <summary>Chạm hoặc focus ô giá trị số sẽ mở đúng keypad PLC.</summary>
-    private void OpenNumericKeypad(object? sender)
-    {
-        if (sender is TextBox { DataContext: PlcParamRowViewModel { IsNumericType: true } row })
-        {
-            var command = ViewModel?.PlcSettings.OpenKeypadCommand;
-            if (command?.CanExecute(row) == true)
-            {
-                command.Execute(row);
-            }
-        }
-    }
-
-    private void OnNumericInputGotFocus(object? sender, RoutedEventArgs e) => OpenNumericKeypad(sender);
-
-    private void OnFloatInputGotFocus(object? sender, RoutedEventArgs e)
-    {
-        // Float dùng keyboard số toàn cục; không để keypad số nguyên che cùng lúc.
-        ViewModel?.PlcSettings.CloseKeypadCommand.Execute(null);
-    }
-
-    private void OnNumericInputPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.Source is Visual source)
-        {
-            var textBox = source as TextBox ?? source.FindAncestorOfType<TextBox>();
-            if (textBox?.Tag is KeyboardService.PlcKeypadTag)
-            {
-                OpenNumericKeypad(textBox);
-            }
-        }
-    }
-
-    private void OnNumericInputKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-        {
-            ViewModel?.PlcSettings.Keypad.Commit();
-            e.Handled = true;
-        }
     }
 
     /// <summary>

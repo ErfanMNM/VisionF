@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>TanTienQR</AssemblyName>
     <RootNamespace>TanTienQR</RootNamespace>
-    <Version>1.0.3</Version>
+    <Version>1.0.2</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
 

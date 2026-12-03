@@ -97,24 +97,13 @@
                     <!-- Thứ tự -->
                     <StackPanel Spacing="6">
                         <TextBlock Classes="fieldLabel" Text="THỨ TỰ SẮP XẾP" />
-                        <Grid ColumnDefinitions="44,*,44" ColumnSpacing="6">
-                            <Button Grid.Column="0" Classes="soft" Content="−" FontSize="24"
-                                    MinWidth="44" MinHeight="44" Padding="0" Focusable="False"
-                                    HorizontalContentAlignment="Center"
-                                    AutomationProperties.Name="Giảm thứ tự"
-                                    Command="{Binding DecreaseSortOrderCommand}" />
-                            <NumericUpDown Grid.Column="1" Classes="field"
-                                           MinHeight="44"
-                                           Minimum="0" Maximum="9999" Increment="1" FormatString="0"
-                                           ShowButtonSpinner="False"
-                                           TextInputOptions.ContentType="Number"
-                                           Value="{Binding SortOrder}" />
-                            <Button Grid.Column="2" Classes="soft" Content="+" FontSize="24"
-                                    MinWidth="44" MinHeight="44" Padding="0" Focusable="False"
-                                    HorizontalContentAlignment="Center"
-                                    AutomationProperties.Name="Tăng thứ tự"
-                                    Command="{Binding IncreaseSortOrderCommand}" />
-                        </Grid>
+                        <NumericUpDown Classes="field"
+                                       Height="42"
+                                       Minimum="0"
+                                       Maximum="9999"
+                                       Increment="1"
+                                       FormatString="0"
+                                       Value="{Binding SortOrder}" />
                     </StackPanel>
 
                     <!-- Lỗi -->
