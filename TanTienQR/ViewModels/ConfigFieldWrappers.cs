@@ -1,3 +1,7 @@
+using System;
+using System.ComponentModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.Input;
 using TanTienQR.Services.Config;
 
 namespace TanTienQR.ViewModels;
@@ -21,12 +25,68 @@ public sealed class TextField : ConfigFieldViewModel
     }
 }
 
-/// <summary>Kiểu "vỏ" cho trường cấu hình dạng ô nhập số (NumericUpDown).</summary>
+/// <summary>Trường số dùng ô nhập native và hai nút giảm/tăng cảm ứng.</summary>
 public sealed class NumberField : ConfigFieldViewModel
 {
     public NumberField(ConfigFieldSchema schema, object? value)
         : base(schema, value)
     {
+        IncreaseCommand = new RelayCommand(() => Step(1), () => CanIncrease);
+        DecreaseCommand = new RelayCommand(() => Step(-1), () => CanDecrease);
+        PropertyChanged += OnFieldPropertyChanged;
+    }
+
+    public IRelayCommand IncreaseCommand { get; }
+    public IRelayCommand DecreaseCommand { get; }
+
+    public bool CanIncrease => CurrentNumber < UpperBound && Increment > 0;
+    public bool CanDecrease => CurrentNumber > LowerBound && Increment > 0;
+
+    private decimal CurrentNumber => decimal.TryParse(TextValue, NumberStyles.Float,
+        CultureInfo.InvariantCulture, out var number) ? number : 0;
+    private decimal LowerBound => ToDecimal(Minimum);
+    private decimal UpperBound => ToDecimal(Maximum);
+
+    private static decimal ToDecimal(double value) => value switch
+    {
+        >= (double)decimal.MaxValue => decimal.MaxValue,
+        <= (double)decimal.MinValue => decimal.MinValue,
+        _ => (decimal)value,
+    };
+
+    private void Step(int direction)
+    {
+        var current = Math.Clamp(CurrentNumber, LowerBound, UpperBound);
+        var step = ToDecimal(Increment);
+        if (step <= 0)
+        {
+            return;
+        }
+
+        decimal next;
+        try
+        {
+            next = Math.Clamp(checked(current + direction * step), LowerBound, UpperBound);
+        }
+        catch (OverflowException)
+        {
+            next = direction > 0 ? UpperBound : LowerBound;
+        }
+
+        Value = ParseText(next.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private void OnFieldPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(Value))
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(CanIncrease));
+        OnPropertyChanged(nameof(CanDecrease));
+        IncreaseCommand.NotifyCanExecuteChanged();
+        DecreaseCommand.NotifyCanExecuteChanged();
     }
 }
 

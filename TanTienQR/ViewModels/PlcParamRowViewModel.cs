@@ -91,6 +91,8 @@ internal sealed partial class PlcParamRowViewModel : ObservableObject
     /// dạng chuẩn hoá của <c>PlcSettingsService</c> khi ghi xuống PLC.
     /// </summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(IncreaseValueCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DecreaseValueCommand))]
     public partial string InputValue { get; set; } = string.Empty;
 
     /// <summary>Thông báo trạng thái của dòng (lỗi / thành công).</summary>
@@ -129,6 +131,9 @@ internal sealed partial class PlcParamRowViewModel : ObservableObject
     /// True nếu kiểu dữ liệu là số nguyên -> dùng ô nhập số + bàn phím số nhỏ.
     /// </summary>
     public bool IsNumericType => ValueType is PlcValueType.Int16 or PlcValueType.Int32;
+
+    /// <summary>Float đã lưu trong DB vẫn được đọc/ghi; dùng bàn phím số có dấu thập phân.</summary>
+    public bool IsFloatType => ValueType == PlcValueType.Float;
 
     /// <summary>
     /// Giá trị Bool đang chọn (true / false) — nguồn cho bộ chọn ON/OFF.
@@ -202,6 +207,56 @@ internal sealed partial class PlcParamRowViewModel : ObservableObject
 
             OnPropertyChanged();
         }
+    }
+
+    public bool CanIncreaseValue => IsFloatType ? TryFloatStep(1, out _)
+        : IsNumericType && NumericValue < (ValueType == PlcValueType.Int16
+            ? PlcValueValidator.Int16Max : PlcValueValidator.Int32Max);
+    public bool CanDecreaseValue => IsFloatType ? TryFloatStep(-1, out _)
+        : IsNumericType && NumericValue > (ValueType == PlcValueType.Int16
+            ? PlcValueValidator.Int16Min : PlcValueValidator.Int32Min);
+
+    /// <summary>Tăng giá trị soạn thảo một đơn vị, không gửi lệnh xuống PLC.</summary>
+    [RelayCommand(CanExecute = nameof(CanIncreaseValue))]
+    private void IncreaseValue() => StepValue(1);
+
+    /// <summary>Giảm giá trị soạn thảo một đơn vị, không gửi lệnh xuống PLC.</summary>
+    [RelayCommand(CanExecute = nameof(CanDecreaseValue))]
+    private void DecreaseValue() => StepValue(-1);
+
+    private void StepValue(int direction)
+    {
+        if (IsFloatType)
+        {
+            if (!TryFloatStep(direction, out var next))
+            {
+                return;
+            }
+
+            // PLC lưu số thực 32 bit: giữ phần thập phân thay vì ép qua NumericValue (long).
+            InputValue = next.ToString(CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            NumericValue += direction;
+        }
+
+        StatusText = string.Empty;
+        IsError = false;
+    }
+
+    private bool TryFloatStep(int direction, out float next)
+    {
+        next = 0;
+        var text = string.IsNullOrWhiteSpace(InputValue) ? "0" : InputValue;
+        if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var current)
+            || !float.IsFinite(current))
+        {
+            return false;
+        }
+
+        next = current + direction;
+        return float.IsFinite(next) && next != current;
     }
 
     /// <summary>

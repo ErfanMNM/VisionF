@@ -60,6 +60,9 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     /// </summary>
     private bool _syncing;
 
+    // Sau thao tác lặp để thoát Telex, giữ nguyên phần còn lại của từ.
+    private bool _telexLiteralWord;
+
     /// <summary>Vị trí con trỏ trong ô mirror.</summary>
     private int _mirrorCaret;
 
@@ -110,6 +113,19 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     private bool _isVietnameseKeysVisible;
+
+    /// <summary>Chế độ gõ tiếng Việt Telex; ô mật khẩu luôn nhập nguyên bản.</summary>
+    [ObservableProperty]
+    private bool _isTelexEnabled = true;
+
+    /// <summary>Trường số chỉ được dùng bố cục số.</summary>
+    [ObservableProperty]
+    private bool _isNumericOnly;
+
+    public bool CanSwitchLayout => !IsNumericOnly;
+    public bool CanSwitchInputMode => IsAlphaLayout && !IsTargetPassword;
+    public bool IsTelexActive => IsAlphaLayout && IsTelexEnabled && !IsTargetPassword;
+    public string InputModeLabel => IsTelexEnabled ? "Telex" : "English";
 
     /// <summary>Ô đang nhập (readonly cho VM).</summary>
     public TextBox? Target => _target;
@@ -179,7 +195,8 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
         TextBox target,
         KeyboardLayout layout,
         string? hint = null,
-        TopLevel? owner = null)
+        TopLevel? owner = null,
+        bool numericOnly = false)
     {
         ArgumentNullException.ThrowIfNull(target);
 
@@ -189,10 +206,13 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
             DetachTargetHandler();
         }
 
+        AttachMirrorBox(null);
         _target = target;
         _owner = owner;
         OnPropertyChanged(nameof(Owner));
-        Layout = layout;
+        IsNumericOnly = numericOnly;
+        Layout = numericOnly ? KeyboardLayout.Numeric : layout;
+        _telexLiteralWord = false;
         IsShiftOn = false;
         TargetHint = hint ?? string.Empty;
 
@@ -228,6 +248,8 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     public void Close()
     {
         DetachTargetHandler();
+        AttachMirrorBox(null);
+        _telexLiteralWord = false;
 
         _target = null;
         _owner = null;
@@ -282,7 +304,13 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     /// <param name="box">Ô mirror.</param>
     public void AttachMirrorBox(TextBox? box)
     {
-        if (_mirrorBox is not null && !ReferenceEquals(_mirrorBox, box))
+        if (ReferenceEquals(_mirrorBox, box))
+        {
+            SyncMirrorCaretFromBox();
+            return;
+        }
+
+        if (_mirrorBox is not null)
         {
             _mirrorBox.PropertyChanged -= OnMirrorBoxPropertyChanged;
         }
@@ -308,6 +336,9 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
             || e.Property == TextBox.SelectionStartProperty
             || e.Property == TextBox.SelectionEndProperty)
         {
+            // Cờ thoát chỉ thuộc vị trí đang gõ. Khi người dùng quay sang chỗ khác,
+            // bắt đầu lại Telex; caret do ApplyToTarget đặt không kết thúc từ đó.
+            if (!_syncing) _telexLiteralWord = false;
             SyncMirrorCaretFromBox();
         }
     }
@@ -353,15 +384,36 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
         var start = caret;
         var end = caret;
 
-        // Nếu đang bôi đen một đoạn -> thay thế đoạn đó.
-        if (_mirrorSelectionStart >= 0
-            && _mirrorSelectionEnd > _mirrorSelectionStart)
+        // Vùng chọn có thể kéo xuôi hoặc ngược; luôn thay đúng đoạn đã chọn.
+        if (_mirrorSelectionStart >= 0 && _mirrorSelectionEnd >= 0
+            && _mirrorSelectionEnd != _mirrorSelectionStart)
         {
-            start = Math.Clamp(_mirrorSelectionStart, 0, current.Length);
-            end = Math.Clamp(_mirrorSelectionEnd, 0, current.Length);
+            start = Math.Clamp(Math.Min(_mirrorSelectionStart, _mirrorSelectionEnd), 0, current.Length);
+            end = Math.Clamp(Math.Max(_mirrorSelectionStart, _mirrorSelectionEnd), 0, current.Length);
         }
 
-        var updated = current[..start] + text + current[end..];
+        var before = current[..start];
+        var updatedPrefix = before + text;
+        if (IsTelexActive && text.Length == 1 && start == end)
+        {
+            var wordStart = before.Length;
+            while (wordStart > 0 && char.IsLetter(before[wordStart - 1]))
+                wordStart--;
+
+            if (!char.IsLetter(text[0]))
+                _telexLiteralWord = false;
+            else if (!_telexLiteralWord)
+            {
+                var word = before[wordStart..];
+                updatedPrefix = before[..wordStart]
+                    + TelexComposer.Append(word, text[0], out _telexLiteralWord);
+            }
+        }
+        else
+        {
+            _telexLiteralWord = false;
+        }
+        var updated = updatedPrefix + current[end..];
 
         // Chặn vượt quá MaxLength (giống hành vi khi gõ bằng bàn phím thật).
         var maxLength = _target.MaxLength;
@@ -370,7 +422,7 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
             updated = updated[..maxLength];
         }
 
-        var newCaret = Math.Min(start + text.Length, updated.Length);
+        var newCaret = Math.Min(updatedPrefix.Length, updated.Length);
         ApplyToTarget(updated, newCaret);
 
         // Tự tắt Shift sau 1 ký tự (giống bàn phím di động).
@@ -408,6 +460,7 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
             return;
         }
 
+        _telexLiteralWord = false;
         var current = MirrorText ?? string.Empty;
         if (current.Length == 0)
         {
@@ -419,12 +472,12 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
 
         var caret = Math.Clamp(_mirrorCaret, 0, current.Length);
 
-        // Đang bôi đen -> xoá luôn đoạn bôi đen.
-        if (_mirrorSelectionStart >= 0
-            && _mirrorSelectionEnd > _mirrorSelectionStart)
+        // Xoá vùng chọn bất kể hướng người dùng kéo chọn.
+        if (_mirrorSelectionStart >= 0 && _mirrorSelectionEnd >= 0
+            && _mirrorSelectionEnd != _mirrorSelectionStart)
         {
-            var s = Math.Clamp(_mirrorSelectionStart, 0, current.Length);
-            var e = Math.Clamp(_mirrorSelectionEnd, 0, current.Length);
+            var s = Math.Clamp(Math.Min(_mirrorSelectionStart, _mirrorSelectionEnd), 0, current.Length);
+            var e = Math.Clamp(Math.Max(_mirrorSelectionStart, _mirrorSelectionEnd), 0, current.Length);
             ApplyToTarget(current[..s] + current[e..], s);
             return;
         }
@@ -449,6 +502,7 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
             return;
         }
 
+        _telexLiteralWord = false;
         ApplyToTarget(string.Empty, 0);
     }
 
@@ -456,12 +510,23 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     [RelayCommand]
     public void ToggleVietnameseKeys() => IsVietnameseKeysVisible = !IsVietnameseKeysVisible;
 
+    /// <summary>Chuyển Telex / English mà không đổi nội dung đã nhập.</summary>
+    public void ToggleInputMode()
+    {
+        IsTelexEnabled = !IsTelexEnabled;
+        _telexLiteralWord = false;
+    }
+
     /// <summary>Bật/tắt Shift.</summary>
     public void ToggleShift() => IsShiftOn = !IsShiftOn;
 
     /// <summary>Chuyển qua lại giữa bàn phím chữ và bàn phím số.</summary>
-    public void ToggleLayout() =>
+    public void ToggleLayout()
+    {
+        if (IsNumericOnly) return;
         Layout = Layout == KeyboardLayout.Alpha ? KeyboardLayout.Numeric : KeyboardLayout.Alpha;
+        _telexLiteralWord = false;
+    }
 
     /// <summary>
     /// Bật/tắt hiện rõ mật khẩu (nút "con mắt" trên ô nhập mirror).
@@ -481,12 +546,8 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     /// <summary>
     /// Gửi giá trị hiện tại của ô đang nhập (phím Enter).
     ///
-    /// Trong Avalonia, <c>IsDefault="True"</c> của Button chỉ được kích hoạt
-    /// khi nhấn Enter VẬT LÝ trên TextBox. Bàn phím ảo không đi qua đường
-    /// đó nên phải tự tìm nút default trong cửa sổ và bấm nó.
-    ///
-    /// Nếu không tìm thấy nút default -> fallback: gửi sự kiện Enter thật
-    /// vào ô đang nhập để form nào cũng nhận được phím Enter.
+    /// Handler Enter của ô nhập được ưu tiên; nếu không có hành động khả dụng,
+    /// bàn phím đóng để người dùng tiếp tục thao tác trên màn hình.
     /// </summary>
     public void Submit()
     {
@@ -499,53 +560,31 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
         // khi submit (gán Text đã tự cập nhật binding trong lúc gõ).
         var top = _owner ?? TopLevel.GetTopLevel(_target);
 
-        // 1) Tìm nút mặc định (IsDefault) trong cửa sổ và kích hoạt nó.
-        var defaultButton = FindDefaultButton(top);
-        if (defaultButton is not null && defaultButton.IsEnabled)
-        {
-            // Ưu tiên gọi Command trực tiếp: đây là cách chắc chắn chạy
-            // được logic của nút (RaiseEvent không kích hoạt command).
-            if (defaultButton.Command is { } command
-                && command.CanExecute(defaultButton.CommandParameter))
-            {
-                command.Execute(defaultButton.CommandParameter);
-                return;
-            }
+        // Ưu tiên handler Enter cục bộ (tìm kiếm, xác nhận tại ô nhập).
+        // Focus ô gốc trước để binding LostFocus của ô mirror kịp hoàn tất.
+        var target = _target;
+        target.Focus();
+        if (RaiseEnterKey(target)) return;
 
-            // Không có Command -> phát sự kiện Click để handler trong XAML chạy.
-            defaultButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // Chỉ chọn nút mặc định đang hiển thị và thật sự có thể chạy.
+        var defaultButton = top?.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(b => b.IsDefault && b.IsEffectivelyVisible && b.IsEffectivelyEnabled
+                && (b.Command is null || b.Command.CanExecute(b.CommandParameter)));
+        if (defaultButton is not null)
+        {
+            if (defaultButton.Command is { } command)
+                command.Execute(defaultButton.CommandParameter);
+            else
+                defaultButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             return;
         }
 
-        // 2) Fallback: gửi phím Enter thật vào ô đang nhập.
-        _target.Focus();
-        RaiseEnterKey(target: _target);
+        // Không có hành động Enter: hoàn thành nhập và nhường lại màn hình.
+        Close();
     }
 
-    /// <summary>
-    /// Tìm nút mặc định (IsDefault) đầu tiên trong cây cửa sổ.
-    /// </summary>
-    /// <param name="top">Cửa sổ cần tìm.</param>
-    /// <returns>Nút mặc định, null nếu không có.</returns>
-    private static Button? FindDefaultButton(TopLevel? top)
-    {
-        if (top is null)
-        {
-            return null;
-        }
-
-        // GetVisualDescendants đi xuyên qua cả ContentPresenter / template
-        // nên tìm được nút nằm sâu trong ScrollViewer, Grid, StackPanel...
-        return top.GetVisualDescendants()
-            .OfType<Button>()
-            .FirstOrDefault(b => b.IsDefault);
-    }
-
-    /// <summary>
-    /// Gửi sự kiện phím Enter vào một control (fallback khi không có nút default).
-    /// </summary>
-    /// <param name="target">Control nhận phím.</param>
-    private static void RaiseEnterKey(Control target)
+    /// <summary>Gửi Enter tới ô nhập; trả về true nếu handler đã xử lý.</summary>
+    private static bool RaiseEnterKey(Control target)
     {
         var keyEvent = new KeyEventArgs
         {
@@ -554,8 +593,8 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
             KeySymbol = "Enter",
             Source = target,
         };
-
         target.RaiseEvent(keyEvent);
+        return keyEvent.Handled;
     }
 
     // ---------- Đồng bộ hai chiều ----------
@@ -619,6 +658,7 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     /// <param name="value">Nội dung mới người dùng nhập vào ô mirror.</param>
     public void SetMirrorTextFromUser(string? value)
     {
+        _telexLiteralWord = false;
         var text = value ?? string.Empty;
 
         _syncing = true;
@@ -700,6 +740,8 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
         OnPropertyChanged(nameof(CanReveal));
         OnPropertyChanged(nameof(IsMirrorPlainVisible));
         OnPropertyChanged(nameof(IsMirrorMaskVisible));
+        OnPropertyChanged(nameof(CanSwitchInputMode));
+        OnPropertyChanged(nameof(IsTelexActive));
     }
 
     /// <summary>Bật/tắt hiện rõ -> cập nhật nội dung hiển thị + bản hiển thị.</summary>
@@ -713,7 +755,19 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
     partial void OnLayoutChanged(KeyboardLayout value)
     {
         OnPropertyChanged(nameof(IsAlphaLayout));
+        OnPropertyChanged(nameof(IsNumericLayout));
+        OnPropertyChanged(nameof(CanSwitchInputMode));
+        OnPropertyChanged(nameof(IsTelexActive));
         OnPropertyChanged(nameof(IsVietnameseRowVisible));
+    }
+
+    partial void OnIsNumericOnlyChanged(bool value) => OnPropertyChanged(nameof(CanSwitchLayout));
+
+    partial void OnIsTelexEnabledChanged(bool value)
+    {
+        _telexLiteralWord = false;
+        OnPropertyChanged(nameof(IsTelexActive));
+        OnPropertyChanged(nameof(InputModeLabel));
     }
 
     /// <summary>Bật/tắt hàng phím tiếng Việt -> cập nhật trạng thái hiển thị hàng.</summary>
@@ -760,4 +814,175 @@ public sealed partial class VirtualKeyboardViewModel : ObservableObject
 
         SyncMirrorFromTarget();
     }
+}
+
+/// <summary>Biến đổi một từ đang gõ; không đụng các từ trước con trỏ hoặc dữ liệu dán.</summary>
+internal static class TelexComposer
+{
+    // Thứ tự dấu: ngang, huyền, sắc, hỏi, ngã, nặng.
+    private static readonly string[] Vowels =
+    [
+        "aàáảãạ", "ăằắẳẵặ", "âầấẩẫậ", "eèéẻẽẹ", "êềếểễệ", "iìíỉĩị",
+        "oòóỏõọ", "ôồốổỗộ", "ơờớởỡợ", "uùúủũụ", "ưừứửữự", "yỳýỷỹỵ",
+    ];
+
+    public static string Append(string word, char key, out bool literalWord)
+    {
+        literalWord = false;
+        var lower = char.ToLowerInvariant(key);
+        var letters = word.ToCharArray();
+        if (letters.Length == 0) return key.ToString();
+
+        if (lower == 'd' && char.ToLowerInvariant(letters[^1]) is 'd' or 'đ')
+        {
+            var undo = char.ToLowerInvariant(letters[^1]) == 'đ';
+            letters[^1] = MatchCase(letters[^1], undo ? 'd' : 'đ');
+            literalWord = undo;
+            return new string(letters) + (undo ? key.ToString() : "");
+        }
+
+        var tone = lower switch { 'f' => 1, 's' => 2, 'r' => 3, 'x' => 4, 'j' => 5, _ => -1 };
+        var indices = VowelIndices(letters);
+        if (indices.Count == 0) return word + key;
+
+        if (tone >= 0)
+        {
+            var oldTone = ExistingTone(letters);
+            RemoveTones(letters);
+            if (oldTone == tone)
+            {
+                literalWord = true;
+                return new string(letters) + key;
+            }
+            var target = TonePosition(letters, indices);
+            letters[target] = WithTone(letters[target], tone);
+            return new string(letters);
+        }
+
+        if (lower == 'z')
+        {
+            var changed = false;
+            for (var i = 0; i < letters.Length; i++)
+            {
+                var plain = PlainLetter(letters[i]);
+                changed |= plain != letters[i];
+                letters[i] = plain;
+            }
+            if (changed) return new string(letters);
+        }
+
+        if (lower is 'a' or 'e' or 'o' or 'w')
+        {
+            var last = indices[^1];
+            var root = Root(letters[last]);
+            var next = lower switch
+            {
+                'a' when root == 'a' => 'â', 'a' when root == 'â' => 'a',
+                'e' when root == 'e' => 'ê', 'e' when root == 'ê' => 'e',
+                'o' when root == 'o' => 'ô', 'o' when root == 'ô' => 'o',
+                'w' when root == 'a' => 'ă', 'w' when root == 'ă' => 'a',
+                'w' when root == 'o' => 'ơ', 'w' when root == 'ơ' => 'o',
+                'w' when root == 'u' => 'ư', 'w' when root == 'ư' => 'u',
+                _ => '\0',
+            };
+            if (next != '\0')
+            {
+                var oldTone = ExistingTone(letters);
+                var undo = next is 'a' or 'e' or 'o' or 'u';
+                RemoveTones(letters);
+                letters[last] = MatchCase(letters[last], next);
+                // uow/uwow -> ươ; chữ u trong qu không thuộc cụm nguyên âm.
+                if (lower == 'w' && last > 0 && Root(letters[last - 1]) is 'u' or 'ư'
+                    && (last < 2 || char.ToLowerInvariant(letters[last - 2]) != 'q'))
+                    letters[last - 1] = MatchCase(letters[last - 1], undo ? 'u' : 'ư');
+                if (oldTone > 0)
+                {
+                    var target = TonePosition(letters, VowelIndices(letters));
+                    letters[target] = WithTone(letters[target], oldTone);
+                }
+                literalWord = undo;
+                return new string(letters) + (undo ? key.ToString() : "");
+            }
+        }
+
+        // Khi gõ tiếp nguyên âm/phụ âm, đặt lại vị trí dấu của cụm đã có.
+        var result = (word + key).ToCharArray();
+        var priorTone = ExistingTone(result);
+        if (priorTone > 0)
+        {
+            RemoveTones(result);
+            var target = TonePosition(result, VowelIndices(result));
+            result[target] = WithTone(result[target], priorTone);
+        }
+        return new string(result);
+    }
+
+    private static List<int> VowelIndices(char[] letters)
+    {
+        var indices = new List<int>();
+        for (var i = 0; i < letters.Length; i++)
+            if (VowelGroup(letters[i]) >= 0) indices.Add(i);
+        if (indices.Count > 1 && indices[0] == 1
+            && ((char.ToLowerInvariant(letters[0]) == 'q' && Root(letters[1]) == 'u')
+                || (char.ToLowerInvariant(letters[0]) == 'g' && Root(letters[1]) == 'i')))
+            indices.RemoveAt(0);
+        return indices;
+    }
+
+    private static int TonePosition(char[] letters, List<int> indices)
+    {
+        // ê/ơ nhận dấu ưu tiên; trong ươ, dấu nằm ở ơ.
+        for (var i = indices.Count - 1; i >= 0; i--)
+            if (Root(letters[indices[i]]) is 'ê' or 'ơ') return indices[i];
+        if (indices.Count == 1) return indices[0];
+        if (indices.Count >= 3) return indices[^2];
+        // Hai nguyên âm: âm tiết đóng đặt ở nguyên âm cuối, âm tiết mở ở đầu.
+        return indices[^1] < letters.Length - 1 ? indices[^1] : indices[0];
+    }
+
+    private static int VowelGroup(char value)
+    {
+        var lower = char.ToLowerInvariant(value);
+        for (var i = 0; i < Vowels.Length; i++)
+            if (Vowels[i].Contains(lower)) return i;
+        return -1;
+    }
+
+    private static char Root(char value)
+    {
+        var group = VowelGroup(value);
+        return group >= 0 ? Vowels[group][0] : char.ToLowerInvariant(value);
+    }
+
+    private static int ExistingTone(char[] letters)
+    {
+        foreach (var letter in letters)
+        {
+            var group = VowelGroup(letter);
+            if (group >= 0)
+            {
+                var tone = Vowels[group].IndexOf(char.ToLowerInvariant(letter));
+                if (tone > 0) return tone;
+            }
+        }
+        return 0;
+    }
+
+    private static void RemoveTones(char[] letters)
+    {
+        for (var i = 0; i < letters.Length; i++)
+            letters[i] = MatchCase(letters[i], Root(letters[i]));
+    }
+
+    private static char WithTone(char value, int tone) =>
+        MatchCase(value, Vowels[VowelGroup(value)][tone]);
+
+    private static char PlainLetter(char value) => MatchCase(value, Root(value) switch
+    {
+        'ă' or 'â' => 'a', 'ê' => 'e', 'ô' or 'ơ' => 'o', 'ư' => 'u', 'đ' => 'd',
+        var root => root,
+    });
+
+    private static char MatchCase(char original, char value) =>
+        char.IsUpper(original) ? char.ToUpperInvariant(value) : value;
 }

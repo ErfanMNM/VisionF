@@ -221,6 +221,17 @@ public partial class VirtualKeyboard : UserControl
     private void OnVietnameseToggleClick(object? sender, RoutedEventArgs e) =>
         Vm?.ToggleVietnameseKeys();
 
+    /// <summary>Chuyển bộ gõ Telex / English.</summary>
+    private void OnInputModeClick(object? sender, RoutedEventArgs e) => Vm?.ToggleInputMode();
+
+    /// <summary>Enter ở ô mirror dùng cùng đường xác nhận như phím ảo.</summary>
+    private void OnMirrorKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        Vm?.Submit();
+    }
+
     /// <summary>Bấm phím Xoá hết.</summary>
     /// <param name="sender">Nút phím.</param>
     /// <param name="e">Tham số sự kiện.</param>
