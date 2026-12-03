@@ -83,6 +83,7 @@ public static class TanTienAppServices
             o.QueueCapacity = ConfigReader.GetInt(configuration, $"{section}:QueueCapacity", o.QueueCapacity);
             o.HistoryPath = ConfigReader.GetString(configuration, $"{section}:HistoryPath", o.HistoryPath);
             o.HttpPrefix = ConfigReader.GetString(configuration, $"{section}:HttpPrefix", o.HttpPrefix);
+            o.PublicBaseUrl = ConfigReader.GetString(configuration, $"{section}:PublicBaseUrl", o.PublicBaseUrl);
             o.MaxCodeLength = ConfigReader.GetInt(configuration, $"{section}:MaxCodeLength", o.MaxCodeLength);
             o.MaxBodyBytes = ConfigReader.GetInt(configuration, $"{section}:MaxBodyBytes", o.MaxBodyBytes);
             o.MaxConcurrentRequests = ConfigReader.GetInt(configuration, $"{section}:MaxConcurrentRequests", o.MaxConcurrentRequests);

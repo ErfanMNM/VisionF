@@ -120,6 +120,7 @@ internal static class Program
             ["PlcSettings:DbPath"] = Path.Combine(root, "plc.db"), ["Logging:Sqlite:Path"] = Path.Combine(root, "app.db"),
             ["ManualActivation:HistoryPath"] = Path.Combine(root, "manual.db"),
             ["ManualActivation:HttpPrefix"] = "http://127.0.0.1:18080/",
+            ["ManualActivation:PublicBaseUrl"] = "https://pda.example/tunnel",
         });
         builder.Logging.ClearProviders();
         builder.Services.AddTanTienServices(builder.Configuration);
@@ -130,6 +131,9 @@ internal static class Program
         using var host = builder.Build();
         var main = host.Services.GetRequiredService<MainViewModel>();
         var vm = main.ManualActivation;
+        Check(vm.PdaEndpointText == "https://pda.example/tunnel/manual-activation"
+            && vm.PdaCodeLookupEndpointText == "https://pda.example/tunnel/code-lookup",
+            "PDA links use the configured public tunnel URL and preserve its path prefix");
         var service = host.Services.GetRequiredService<ManualActivationService>();
         var history = host.Services.GetRequiredService<ManualActivationHistoryStore>();
         var scanner = host.Services.GetRequiredService<HandheldScannerService>();

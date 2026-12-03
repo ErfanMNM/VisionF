@@ -115,7 +115,7 @@ internal sealed class ManualActivationHttpServer : IHostedService, IDisposable
         deadline.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(_options.RequestTimeoutSeconds, 1, 120)));
         try
         {
-            var path = request.Url?.AbsolutePath ?? "";
+            var path = ResolvePath(request.Url);
             if (request.HttpMethod == "GET" && path is "/" or "/manual-activation")
             {
                 response.ContentType = "text/html; charset=utf-8";
@@ -211,13 +211,60 @@ internal sealed class ManualActivationHttpServer : IHostedService, IDisposable
         finally { try { response.Close(); } catch (Exception ex) { _logger.LogDebug(ex, "PDA connection already closed."); } }
     }
 
-    private static bool IsSameOrigin(HttpListenerRequest request)
+    private bool IsSameOrigin(HttpListenerRequest request)
     {
         // Native PDA clients may omit Origin; browser calls must originate from this listener.
-        return request.Headers["Origin"] is not { Length: > 0 } origin
-            || Uri.TryCreate(origin, UriKind.Absolute, out var originUri) && request.Url is { } url
-                && string.Equals(originUri.Scheme, url.Scheme, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(originUri.Host, url.Host, StringComparison.OrdinalIgnoreCase) && originUri.Port == url.Port;
+        // A Cloudflare Tunnel terminates TLS before forwarding to HttpListener, so request.Url
+        // is usually http://... while the browser Origin is https://<tunnel-host>. Use Cloudflare's
+        // visitor scheme header to compare against the public origin. Do not trust generic
+        // Forwarded/X-Forwarded-Host values supplied directly to the listener.
+        if (request.Headers["Origin"] is not { Length: > 0 } origin) return true;
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var originUri) || request.Url is not { } url)
+            return false;
+
+        var publicBase = Uri.TryCreate(_options.PublicBaseUrl?.Trim(), UriKind.Absolute, out var configuredBase)
+            ? configuredBase : null;
+        var scheme = FirstNonEmpty(TryGetCloudflareScheme(request.Headers["CF-Visitor"]),
+            request.Headers["X-Forwarded-Proto"], publicBase?.Scheme, url.Scheme);
+        var host = FirstNonEmpty(publicBase?.Authority, request.Headers["Host"], url.Authority);
+        if (!Uri.TryCreate($"{scheme}://{host}", UriKind.Absolute, out var expected)) return false;
+
+        return string.Equals(originUri.Scheme, expected.Scheme, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(originUri.Host, expected.Host, StringComparison.OrdinalIgnoreCase)
+            && EffectivePort(originUri) == EffectivePort(expected);
+    }
+
+    private string ResolvePath(Uri? requestUrl)
+    {
+        var path = requestUrl?.AbsolutePath ?? "";
+        if (!Uri.TryCreate(_options.PublicBaseUrl?.Trim(), UriKind.Absolute, out var publicUri))
+            return path;
+
+        var basePath = publicUri.AbsolutePath.TrimEnd('/');
+        if (basePath.Length == 0) return path;
+        if (string.Equals(path, basePath, StringComparison.Ordinal)) return "/";
+        return path.StartsWith(basePath + "/", StringComparison.Ordinal)
+            ? path[basePath.Length..]
+            : path;
+    }
+
+    private static string FirstNonEmpty(params string?[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
+    private static int EffectivePort(Uri uri) => uri.IsDefaultPort
+        ? uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? 443 : 80
+        : uri.Port;
+
+    private static string? TryGetCloudflareScheme(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        try
+        {
+            using var json = JsonDocument.Parse(value);
+            return json.RootElement.TryGetProperty("scheme", out var scheme)
+                && scheme.ValueKind == JsonValueKind.String ? scheme.GetString() : null;
+        }
+        catch (JsonException) { return null; }
     }
 
     private static void WriteLookupResult(Utf8JsonWriter writer, ScanRecordEntity row)
@@ -291,12 +338,12 @@ internal sealed class ManualActivationHttpServer : IHostedService, IDisposable
         <meta name="viewport" content="width=device-width, initial-scale=1"><title>Thêm mã</title>
         <style>body{font:18px system-ui;max-width:38rem;margin:2rem auto;padding:0 1rem;color:#162b3d;background:#f5f7fa}h1{font-size:1.55rem}label{display:block;margin:1rem 0 .5rem}input,button{box-sizing:border-box;width:100%;font:inherit;padding:.8rem;border-radius:.5rem}input{border:1px solid #8498aa}button{margin-top:.8rem;border:0;color:white;background:#146b63}#result{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:1rem 0;overflow-wrap:anywhere}</style>
         </head><body><h1>Thêm mã</h1><p>Quét mã GS1 của PO đang chạy. Enter để gửi.</p>
-        <form id="activation" action="/api/manual-activation" method="post"><label for="codeContent">Nội dung mã</label>
+        <form id="activation" action="api/manual-activation" method="post"><label for="codeContent">Nội dung mã</label>
         <input id="codeContent" name="codeContent" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" required>
         <button id="submit" type="submit">Thêm mã</button></form><p id="result" role="status" aria-live="polite"></p>
         <h2>10 lần gần nhất</h2><ol id="history"></ol>
         <script>const form=document.getElementById('activation'),code=document.getElementById('codeContent'),button=document.getElementById('submit'),result=document.getElementById('result'),history=document.getElementById('history');
-        async function recent(){try{const r=await fetch('/api/manual-activation/status');if(!r.ok)return;const rows=await r.json();history.replaceChildren();for(const row of rows){const li=document.createElement('li');li.textContent=row.status+' · '+row.codeContent+'\n'+row.message;history.appendChild(li);}}catch{}}
+        async function recent(){try{const r=await fetch('api/manual-activation/status');if(!r.ok)return;const rows=await r.json();history.replaceChildren();for(const row of rows){const li=document.createElement('li');li.textContent=row.status+' · '+row.codeContent+'\n'+row.message;history.appendChild(li);}}catch{}}
         form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;result.textContent='Đang xử lý…';try{const r=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codeContent:code.value,source:'PDA'})});const row=await r.json();result.textContent=row.status+' — '+row.message;code.value='';await recent();}catch{result.textContent='Mất kết nối. Kiểm tra 10 lần gần nhất trước khi quét lại.';}finally{button.disabled=false;code.focus();}});recent();window.addEventListener('pageshow',()=>code.focus());</script>
         </body></html>
         """;
@@ -319,12 +366,12 @@ internal sealed class ManualActivationHttpServer : IHostedService, IDisposable
         <input id="codeContent" name="codeContent" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" required>
         <button id="submit" type="submit">Tra cứu</button></form>
         <p id="message" role="status" aria-live="polite"></p><section id="results" aria-live="polite"></section>
-        <p class="hint"><a href="/manual-activation">Mở trang Thêm mã</a></p>
+        <p class="hint"><a href="manual-activation">Mở trang Thêm mã</a></p>
         <script>
         const form=document.getElementById('lookup'),code=document.getElementById('codeContent'),button=document.getElementById('submit'),message=document.getElementById('message'),results=document.getElementById('results');
         function addLine(parent,label,value){const line=document.createElement('p');line.className='meta';line.textContent=label+': '+(value||'—');parent.appendChild(line);}
         form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;message.textContent='Đang tra cứu…';results.replaceChildren();try{
-          const r=await fetch('/api/code-lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codeContent:code.value})});
+          const r=await fetch('api/code-lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codeContent:code.value})});
           if(!r.ok)throw new Error(r.status===400?'Mã trống hoặc vượt giới hạn.':'Không truy cập được dữ liệu tra cứu.');
           const data=await r.json();message.textContent=data.totalCount?`Tìm thấy ${data.totalCount} lần quét.`:'Không tìm thấy mã đã quét qua hệ thống.';
           for(const row of data.items){const card=document.createElement('article');card.className='card';const full=document.createElement('div');full.className='code';full.textContent=row.codeContent;card.appendChild(full);

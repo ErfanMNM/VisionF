@@ -197,6 +197,7 @@ internal static class Program
         await f.StartCameraAsync();
         var port = FreePort();
         f.Options.HttpPrefix = $"http://127.0.0.1:{port}/";
+        f.Options.PublicBaseUrl = "https://license-tunnel.example/line";
         using var server = new ManualActivationHttpServer(f.Manual, f.Query,
             f.Provider.GetRequiredService<IScanRecordWriter>(), Microsoft.Extensions.Options.Options.Create(f.Options),
             NullLogger<ManualActivationHttpServer>.Instance);
@@ -208,7 +209,7 @@ internal static class Program
         Check(html.Contains("autofocus") && html.Contains("<title>Thêm mã</title>") && html.Contains("code.focus()") && html.Contains("textContent"),
             "PDA GET form uses Thêm mã, autofocus/refocus, safe text rendering");
         var lookupHtml = await client.GetStringAsync("code-lookup");
-        Check(lookupHtml.Contains("<title>Tra cứu mã</title>") && lookupHtml.Contains("/api/code-lookup")
+        Check(lookupHtml.Contains("<title>Tra cứu mã</title>") && lookupHtml.Contains("api/code-lookup")
             && lookupHtml.Contains("autofocus") && lookupHtml.Contains("code.select()") && lookupHtml.Contains("textContent"),
             "PDA GET form provides mobile exact-code lookup with safe rendering and scanner refocus");
         var post = await client.PostAsync("api/manual-activation", new FormUrlEncodedContent(new Dictionary<string, string> { ["codeContent"] = Code("A") }));
@@ -246,6 +247,28 @@ internal static class Program
         foreignLookup.Headers.Add("Origin", "https://unrelated.invalid");
         Check((await client.SendAsync(foreignLookup)).StatusCode == HttpStatusCode.Forbidden,
             "Browser lookup POST from unrelated origin rejected");
+        var tunneledPage = await client.GetStringAsync("line/manual-activation");
+        Check(tunneledPage.Contains("api/manual-activation") && tunneledPage.Contains("api/manual-activation/status"),
+            "Cloudflare path-prefix page keeps its API links under the tunnel prefix");
+        using var tunneled = new HttpRequestMessage(HttpMethod.Post, "line/api/manual-activation")
+        { Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["codeContent"] = Code("B") }) };
+        tunneled.Headers.Add("Origin", "https://license-tunnel.example");
+        tunneled.Headers.Host = "license-tunnel.example";
+        tunneled.Headers.Add("CF-Visitor", "{\"scheme\":\"https\"}");
+        var tunneledResponse = await client.SendAsync(tunneled);
+        using var tunneledResult = JsonDocument.Parse(await tunneledResponse.Content.ReadAsStringAsync());
+        Check(tunneledResponse.IsSuccessStatusCode && tunneledResult.RootElement.GetProperty("source").GetString() == "PDA",
+            "Cloudflare HTTPS tunnel origin and path prefix are accepted after TLS termination");
+        using var tunneledLookup = new HttpRequestMessage(HttpMethod.Post, "line/api/code-lookup")
+        { Content = new StringContent(JsonSerializer.Serialize(new { codeContent = Code("A") }), Encoding.UTF8, "application/json") };
+        tunneledLookup.Headers.Add("Origin", "https://license-tunnel.example");
+        tunneledLookup.Headers.Host = "127.0.0.1";
+        tunneledLookup.Headers.Add("X-Forwarded-Proto", "https");
+        var tunneledLookupResponse = await client.SendAsync(tunneledLookup);
+        var tunneledLookupBody = await tunneledLookupResponse.Content.ReadAsStringAsync();
+        using var tunneledLookupResult = JsonDocument.Parse(tunneledLookupBody);
+        Check(tunneledLookupResponse.IsSuccessStatusCode && tunneledLookupResult.RootElement.GetProperty("totalCount").GetInt64() == 2,
+            $"Cloudflare HTTPS tunnel code lookup resolves the configured path prefix and public host even when the origin Host is overridden (HTTP {(int)tunneledLookupResponse.StatusCode}: {tunneledLookupBody})");
         if (preview)
         {
             Console.WriteLine("PDA_PREVIEW_URL=" + f.Options.HttpPrefix + "manual-activation");

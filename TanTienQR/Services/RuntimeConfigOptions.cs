@@ -50,7 +50,7 @@ internal sealed class RuntimeConfigOptions(
         logging.Value.EnableUserActions = snapshot.Logging.Sqlite.EnableUserActions;
         logging.Value.BatchSize = snapshot.Logging.Sqlite.BatchSize;
         logging.Value.FlushIntervalMs = snapshot.Logging.Sqlite.FlushIntervalMs;
-        logging.Value.PruneIntervalMs = snapshot.Logging.Sqlite.PruneIntervalMs;
+        logging.Value.PruneIntervalMs = (int)Math.Clamp(snapshot.Logging.Sqlite.PruneIntervalMs, 1L, int.MaxValue);
         sqliteLogger.ApplyMinLevel(logging.Value.MinLevel);
 
         history.Value.Enabled = snapshot.Logging.History.Enabled;
@@ -59,6 +59,6 @@ internal sealed class RuntimeConfigOptions(
         scans.Value.BatchSize = snapshot.Scans.BatchSize;
         scans.Value.FlushIntervalMs = snapshot.Scans.FlushIntervalMs;
         scans.Value.RetentionDays = snapshot.Scans.RetentionDays;
-        scans.Value.PruneIntervalMs = snapshot.Scans.PruneIntervalMs;
+        scans.Value.PruneIntervalMs = (int)Math.Clamp(snapshot.Scans.PruneIntervalMs, 1L, int.MaxValue);
     }
 }

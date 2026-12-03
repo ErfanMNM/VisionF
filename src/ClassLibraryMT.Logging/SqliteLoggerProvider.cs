@@ -16,7 +16,7 @@ namespace ClassLibraryMT.Logging;
 public sealed class SqliteLoggerProvider : ILoggerProvider
 {
     private readonly SqliteLogWriter _writer;
-    private readonly LogLevel _minLevel;
+    private volatile LogLevel _minLevel;
 
     /// <summary>
     /// Khởi tạo provider.
@@ -33,7 +33,10 @@ public sealed class SqliteLoggerProvider : ILoggerProvider
     /// Tạo logger cho một category.
     /// </summary>
     /// <param name="categoryName">Tên category.</param>
-    public ILogger CreateLogger(string categoryName) => new SqliteLogger(_writer, categoryName, _minLevel);
+    public ILogger CreateLogger(string categoryName) => new SqliteLogger(_writer, categoryName, () => _minLevel);
+
+    /// <summary>Applies the minimum log level to loggers created before this update.</summary>
+    public void ApplyMinLevel(LogLevel minLevel) => _minLevel = minLevel;
 
     /// <summary>Giải phóng tài nguyên (không cần làm gì thêm).</summary>
     public void Dispose()
@@ -48,13 +51,13 @@ public sealed class SqliteLoggerProvider : ILoggerProvider
     {
         private readonly SqliteLogWriter _writer;
         private readonly string _category;
-        private readonly LogLevel _minLevel;
+        private readonly Func<LogLevel> _getMinLevel;
 
-        public SqliteLogger(SqliteLogWriter writer, string category, LogLevel minLevel)
+        public SqliteLogger(SqliteLogWriter writer, string category, Func<LogLevel> getMinLevel)
         {
             _writer = writer;
             _category = category;
-            _minLevel = minLevel;
+            _getMinLevel = getMinLevel;
         }
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => NullScope.Instance;
@@ -62,7 +65,7 @@ public sealed class SqliteLoggerProvider : ILoggerProvider
         public bool IsEnabled(LogLevel logLevel)
         {
             // None luôn tắt; các mức khác so với ngưỡng cấu hình.
-            return logLevel != LogLevel.None && logLevel >= _minLevel;
+            return logLevel != LogLevel.None && logLevel >= _getMinLevel();
         }
 
         public void Log<TState>(

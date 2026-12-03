@@ -1,6 +1,7 @@
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Options;
 using TanTienQR.Services;
 
 namespace TanTienQR.ViewModels;
@@ -11,6 +12,7 @@ internal sealed partial class ManualActivationViewModel : ViewModelBase, IDispos
     private readonly ManualActivationService _service;
     private readonly HandheldScannerService _scanner;
     private readonly ManualActivationHttpServer _http;
+    private readonly ManualActivationOptions _options;
     private volatile bool _active;
     private bool _disposed;
     private long _epoch;
@@ -18,11 +20,12 @@ internal sealed partial class ManualActivationViewModel : ViewModelBase, IDispos
     private int _historyVersion;
 
     public ManualActivationViewModel(ManualActivationService service, HandheldScannerService scanner,
-        ManualActivationHttpServer http)
+        ManualActivationHttpServer http, IOptions<ManualActivationOptions> options)
     {
         _service = service;
         _scanner = scanner;
         _http = http;
+        _options = options.Value;
         PdaStatusText = _http.StatusText;
         _http.StateChanged += OnPdaStateChanged;
     }
@@ -45,11 +48,25 @@ internal sealed partial class ManualActivationViewModel : ViewModelBase, IDispos
     [ObservableProperty]
     public partial string PdaStatusText { get; set; } = "PDA: chưa xác minh trạng thái listener.";
 
-    public string PdaEndpointText => _http.Endpoint.Replace("://+", "://<IP máy>", StringComparison.Ordinal)
-        .Replace("://*", "://<IP máy>", StringComparison.Ordinal).TrimEnd('/') + "/manual-activation";
+    public string PdaEndpointText => BuildPdaEndpoint("/manual-activation");
 
-    public string PdaCodeLookupEndpointText => _http.Endpoint.Replace("://+", "://<IP máy>", StringComparison.Ordinal)
-        .Replace("://*", "://<IP máy>", StringComparison.Ordinal).TrimEnd('/') + "/code-lookup";
+    public string PdaCodeLookupEndpointText => BuildPdaEndpoint("/code-lookup");
+
+    private string BuildPdaEndpoint(string path)
+    {
+        var publicBase = _options.PublicBaseUrl?.Trim();
+        if (!string.IsNullOrWhiteSpace(publicBase)
+            && Uri.TryCreate(publicBase, UriKind.Absolute, out var publicUri)
+            && publicUri.Scheme is "http" or "https"
+            && string.IsNullOrEmpty(publicUri.Query)
+            && string.IsNullOrEmpty(publicUri.Fragment))
+        {
+            return publicBase.TrimEnd('/') + path;
+        }
+
+        return _http.Endpoint.Replace("://+", "://<IP máy>", StringComparison.Ordinal)
+            .Replace("://*", "://<IP máy>", StringComparison.Ordinal).TrimEnd('/') + path;
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCurrentResult))]
