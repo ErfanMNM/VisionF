@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using ClassLibraryMT.Logging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -45,13 +46,16 @@ internal partial class ConfigEditorViewModel : ViewModelBase
     private readonly IConfiguration _configuration;
     private readonly IUserActionLogger _actionLog;
     private readonly IDeviceConfigurationApplier _deviceApplier;
-    private readonly CheckeeSendWorker? _checkeeSendWorker;
+    private readonly RuntimeConfigOptions _runtimeConfig;
     private bool _loaded;
+    private bool _runtimeApplyFailed;
 
     /// <summary>Chủ cửa sổ gắn callback; thiếu xác nhận thì không đổi thiết bị.</summary>
     public Func<string, Task<bool>>? ConfirmConnectionChangesAsync { get; set; }
 
     public event EventHandler? DeviceConfigurationApplied;
+    public event EventHandler? RuntimeConfigurationApplied;
+    public event Action<ConfigFieldViewModel>? ValidationFocusRequested;
 
     /// <summary>
     /// Bản chụp cấu hình đang chạy tại thời điểm nạp form — dùng làm mốc so sánh
@@ -70,14 +74,20 @@ internal partial class ConfigEditorViewModel : ViewModelBase
         IConfiguration configuration,
         IUserActionLogger actionLog,
         IDeviceConfigurationApplier deviceApplier,
-        CheckeeSendWorker? checkeeSendWorker = null)
+        RuntimeConfigOptions runtimeConfig)
     {
         _store = store;
         _configuration = configuration;
         _actionLog = actionLog;
         _deviceApplier = deviceApplier;
-        _checkeeSendWorker = checkeeSendWorker;
+        _runtimeConfig = runtimeConfig;
 
+        Tabs.Add(new ConfigTabViewModel("devices", "Thiết bị"));
+        Tabs.Add(new ConfigTabViewModel("services", "Dịch vụ & tích hợp"));
+        Tabs.Add(new ConfigTabViewModel("printers", "Máy in"));
+        Tabs.Add(new ConfigTabViewModel("storage", "Lưu trữ & lịch sử"));
+        Tabs.Add(new ConfigTabViewModel("security", "Bảo mật & license"));
+        SelectedTab = Tabs[0];
         BuildSectionsFromSchema();
     }
 
@@ -87,6 +97,12 @@ internal partial class ConfigEditorViewModel : ViewModelBase
     /// Các section cấu hình (mỗi section là 1 card trên UI).
     /// </summary>
     public ObservableCollection<ConfigSectionViewModel> Sections { get; } = new();
+
+    /// <summary>Các tab hiển thị; tất cả vẫn dùng chung một tập field và trạng thái lưu.</summary>
+    public ObservableCollection<ConfigTabViewModel> Tabs { get; } = new();
+
+    [ObservableProperty]
+    public partial ConfigTabViewModel? SelectedTab { get; set; }
 
     /// <summary>
     /// Toàn bộ trường của mọi section (dạng phẳng) — dùng cho validate/diff.
@@ -103,6 +119,12 @@ internal partial class ConfigEditorViewModel : ViewModelBase
 
         foreach (var sectionSchema in ConfigSchemaProvider.Sections)
         {
+            // Section cha như Logging không có field và không cần card rỗng.
+            if (sectionSchema.Fields.Count == 0)
+            {
+                continue;
+            }
+
             var sectionVm = new ConfigSectionViewModel(sectionSchema);
 
             foreach (var fieldSchema in sectionSchema.Fields)
@@ -114,9 +136,24 @@ internal partial class ConfigEditorViewModel : ViewModelBase
             }
 
             Sections.Add(sectionVm);
+            FindTab(sectionSchema.Key).Sections.Add(sectionVm);
         }
 
         AllFields = new ReadOnlyObservableCollection<ConfigFieldViewModel>(all);
+    }
+
+    private ConfigTabViewModel FindTab(string sectionPath)
+    {
+        var key = sectionPath.Split(':').Last();
+        var tabKey = key switch
+        {
+            "Camera" or "Plc" or "Scanner" => "devices",
+            "Print" or "PrinterRemote" => "printers",
+            "Sqlite" or "History" or "PlcSettings" or "Scans" => "storage",
+            "Auth" or "LicensePortal" => "security",
+            _ => "services", // Web, PO, PoServer, Checkee, MultiConnect.
+        };
+        return Tabs.First(tab => tab.Key == tabKey);
     }
 
     /// <summary>
@@ -222,7 +259,7 @@ internal partial class ConfigEditorViewModel : ViewModelBase
     /// True khi nút "Lưu cấu hình" được phép bấm: chỉ khi form có thay đổi
     /// chưa lưu so với cấu hình đang chạy.
     /// </summary>
-    public bool CanSave => HasUnsavedChanges && !IsSaving;
+    public bool CanSave => (HasUnsavedChanges || _runtimeApplyFailed) && !IsSaving;
 
     /// <summary>Kiểu thông báo hiện tại (thông tin / lỗi).</summary>
     private MessageKind _messageKind;
@@ -400,14 +437,87 @@ internal partial class ConfigEditorViewModel : ViewModelBase
             return false;
         }
 
+        ConfigFieldViewModel? firstInvalidField = null;
+        foreach (var field in AllFields)
+        {
+            var fieldError = ConfigValidation.ValidateField(field.Schema, snapshot);
+            field.SetError(fieldError);
+            if (firstInvalidField is null && fieldError is not null)
+            {
+                firstInvalidField = field;
+            }
+        }
+
+        if (firstInvalidField is not null)
+        {
+            var tab = Tabs.FirstOrDefault(candidate =>
+                candidate.Sections.Any(section => section.Fields.Contains(firstInvalidField)));
+            if (tab is not null)
+            {
+                SelectedTab = tab;
+                ConfigMessageText = $"{tab.Title} · {firstInvalidField.JsonPath}: {firstInvalidField.Error}";
+                ConfigMessageKind = MessageKind.Error;
+            }
+        }
+
         if (!ConfigValidation.Validate(snapshot, out var error))
         {
-            ConfigMessageText = error ?? "Cấu hình không hợp lệ.";
+            error ??= "Cấu hình không hợp lệ.";
+            var errorPath = firstInvalidField is null ? FindCrossFieldErrorPath(snapshot) : null;
+            var errorField = firstInvalidField
+                ?? (errorPath is null ? null : AllFields.FirstOrDefault(field => field.JsonPath == errorPath));
+            if (errorField is not null)
+            {
+                errorField.SetError(error);
+                var tab = Tabs.FirstOrDefault(candidate =>
+                    candidate.Sections.Any(section => section.Fields.Contains(errorField)));
+                if (tab is not null)
+                {
+                    SelectedTab = tab;
+                    ConfigMessageText = $"{tab.Title} · {errorField.JsonPath}: {error}";
+                }
+                ValidationFocusRequested?.Invoke(errorField);
+            }
+            else
+            {
+                ConfigMessageText = error;
+                if (firstInvalidField is not null) ValidationFocusRequested?.Invoke(firstInvalidField);
+            }
             ConfigMessageKind = MessageKind.Error;
             return false;
         }
 
+        if (firstInvalidField is not null)
+        {
+            ValidationFocusRequested?.Invoke(firstInvalidField);
+            return false;
+        }
+
         return true;
+    }
+
+    private static string? FindCrossFieldErrorPath(AppConfigSnapshot snapshot)
+    {
+        if (snapshot.Scanner.Mode is not ("Serial" or "TcpServer" or "TcpClient"))
+            return "Scanner:Mode";
+
+        if (snapshot.Scanner.Enabled)
+        {
+            if (snapshot.Scanner.Mode != "Serial" && !ConfigValidation.IsValidIpOrHost(snapshot.Scanner.TcpHost))
+                return "Scanner:TcpHost";
+        }
+
+        if (snapshot.Web.Enabled && !Uri.TryCreate(snapshot.Web.Url, UriKind.Absolute, out _))
+            return "Web:Url";
+
+        if (!Uri.TryCreate(snapshot.Po.BaseUrl?.Trim(), UriKind.Absolute, out var poUri)
+            || (poUri.Scheme != Uri.UriSchemeHttp && poUri.Scheme != Uri.UriSchemeHttps))
+            return "Po:BaseUrl";
+
+        if (snapshot.Auth.Pbkdf2Iterations < 10_000)
+            return "Auth:Pbkdf2Iterations";
+
+        return null;
     }
 
     /// <summary>
@@ -468,33 +578,47 @@ internal partial class ConfigEditorViewModel : ViewModelBase
     /// <param name="snapshot">Snapshot đã kiểm tra hợp lệ.</param>
     private async Task SaveSnapshotAsync(AppConfigSnapshot snapshot, bool deviceChanged, CancellationToken cancellationToken)
     {
-        // Dùng SaveMerged để GIỮ NGUYÊN các key lạ có sẵn trong file.
+        // Persist before retention/prune: rollback cannot restore deleted data.
+        var previousRuntime = CloneSnapshot(_runningSnapshot);
         if (deviceChanged)
         {
             await _deviceApplier.ApplyAndSaveAsync(snapshot, _runningSnapshot,
                 () => _store.SaveMerged(snapshot), cancellationToken);
-            // Chỉ Camera/PLC đã được áp dụng; giữ runtime thật của các section khác.
             _runningSnapshot.Camera = snapshot.Camera;
             _runningSnapshot.Plc = snapshot.Plc;
             DeviceConfigurationApplied?.Invoke(this, EventArgs.Empty);
         }
         else if (!_store.SaveMerged(snapshot))
+            throw new IOException("Không ghi được file cấu hình. Kiểm tra quyền truy cập thư mục ứng dụng.");
+
+        string? applyFailure = null;
+        try
         {
-            ConfigMessageText = "Không ghi được file cấu hình. Kiểm tra quyền truy cập thư mục ứng dụng.";
-            ConfigMessageKind = MessageKind.Error;
-            _actionLog.Log(
-                "Config.Save",
-                "Config",
-                "Khong ghi duoc file cau hinh",
-                UserActionResults.Failed);
-            return;
+            using var applyTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            applyTimeout.CancelAfter(TimeSpan.FromSeconds(30));
+            await _runtimeConfig.ApplyLiveAsync(snapshot, applyTimeout.Token);
+            UpdateRunningRuntimePolicies(snapshot);
+        }
+        catch (Exception applyError)
+        {
+            applyFailure = "Đã lưu file nhưng chưa áp dụng đủ policy runtime. " + applyError.Message;
+            try
+            {
+                using var rollbackTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                await _runtimeConfig.ApplyLiveAsync(previousRuntime, rollbackTimeout.Token);
+                applyFailure += " Đã khôi phục policy cũ; hãy thử Lưu lại hoặc khởi động lại ứng dụng.";
+            }
+            catch (Exception rollbackError)
+            {
+                applyFailure += " Chưa khôi phục đủ policy: " + rollbackError.Message
+                    + " Hãy khởi động lại ứng dụng để nạp file đã lưu.";
+            }
         }
 
-        // Apply the send gate only after saving succeeds; transport credentials
-        // still use their explicitly restart-bound configuration.
-        if (_checkeeSendWorker is not null)
-            _checkeeSendWorker.SendingEnabled = snapshot.Checkee.Enabled;
-        _runningSnapshot.Checkee.Enabled = snapshot.Checkee.Enabled;
+        _runtimeApplyFailed = applyFailure is not null;
+        OnPropertyChanged(nameof(CanSave));
+        SaveCommand.NotifyCanExecuteChanged();
+        RuntimeConfigurationApplied?.Invoke(this, EventArgs.Empty);
 
         // Mốc so sánh mới = cấu hình vừa lưu (đây cũng là cấu hình sẽ chạy sau restart).
         _baseline = snapshot;
@@ -513,7 +637,15 @@ internal partial class ConfigEditorViewModel : ViewModelBase
 
         HasUnsavedChanges = false;
 
-        if (criticalChanges.Count > 0)
+        if (applyFailure is not null)
+        {
+            _pendingRestartSnapshot = snapshot;
+            RestartRequired = true;
+            RestartBannerText = applyFailure + (criticalChanges.Count > 0 ? "\n" + BuildRestartMessage(criticalChanges) : "");
+            ConfigMessageText = applyFailure;
+            ConfigMessageKind = MessageKind.Error;
+        }
+        else if (criticalChanges.Count > 0)
         {
             _pendingRestartSnapshot = snapshot;
             RestartRequired = true;
@@ -529,7 +661,7 @@ internal partial class ConfigEditorViewModel : ViewModelBase
             RestartRequired = false;
             RestartBannerText = string.Empty;
             ConfigMessageText = HasDevelopmentOverride
-                ? "Đã lưu và áp dụng cấu hình Camera/PLC. Lưu ý: appsettings.Development.json có thể ghi đè ở lần khởi động sau."
+                ? "Đã lưu và áp dụng cấu hình. Lưu ý: appsettings.Development.json có thể ghi đè ở lần khởi động sau."
                 : deviceChanged ? "Đã lưu và áp dụng cấu hình Camera/PLC ngay. Thiết bị sẽ tự kết nối lại; không cần khởi động lại ứng dụng."
                 : "Đã lưu cấu hình. Thông số không yêu cầu khởi động lại ứng dụng.";
             ConfigMessageKind = MessageKind.Info;
@@ -541,7 +673,45 @@ internal partial class ConfigEditorViewModel : ViewModelBase
             criticalChanges.Count > 0
                 ? $"Luu cau hinh, yeu cau restart ({criticalChanges.Count} thong so)"
                 : "Luu cau hinh",
-            UserActionResults.Success);
+            applyFailure is null ? UserActionResults.Success : UserActionResults.Failed);
+    }
+
+    private static AppConfigSnapshot CloneSnapshot(AppConfigSnapshot snapshot)
+    {
+        var json = JsonSerializer.Serialize(snapshot, AppConfigJsonContext.Default.AppConfigSnapshot);
+        return JsonSerializer.Deserialize(json, AppConfigJsonContext.Default.AppConfigSnapshot)
+            ?? throw new InvalidOperationException("Không thể tạo bản sao cấu hình runtime.");
+    }
+
+    private void UpdateRunningRuntimePolicies(AppConfigSnapshot snapshot)
+    {
+        _runningSnapshot.Web.Url = snapshot.Web.Url;
+        _runningSnapshot.Web.Enabled = snapshot.Web.Enabled;
+        _runningSnapshot.Checkee.Enabled = snapshot.Checkee.Enabled;
+        _runningSnapshot.Checkee.SendIntervalMs = snapshot.Checkee.SendIntervalMs;
+        _runningSnapshot.Checkee.BatchSize = snapshot.Checkee.BatchSize;
+        _runningSnapshot.Checkee.SerialType = snapshot.Checkee.SerialType;
+        _runningSnapshot.Auth.MaxFailedAttempts = snapshot.Auth.MaxFailedAttempts;
+        _runningSnapshot.Auth.LockoutMinutes = snapshot.Auth.LockoutMinutes;
+        _runningSnapshot.Auth.Pbkdf2Iterations = snapshot.Auth.Pbkdf2Iterations;
+        _runningSnapshot.Logging.Sqlite.MinLevel = snapshot.Logging.Sqlite.MinLevel;
+        _runningSnapshot.Logging.Sqlite.RetentionDays = snapshot.Logging.Sqlite.RetentionDays;
+        _runningSnapshot.Logging.Sqlite.EnableUserActions = snapshot.Logging.Sqlite.EnableUserActions;
+        _runningSnapshot.Logging.Sqlite.BatchSize = snapshot.Logging.Sqlite.BatchSize;
+        _runningSnapshot.Logging.Sqlite.FlushIntervalMs = snapshot.Logging.Sqlite.FlushIntervalMs;
+        _runningSnapshot.Logging.Sqlite.PruneIntervalMs = snapshot.Logging.Sqlite.PruneIntervalMs;
+        _runningSnapshot.Logging.History.Enabled = snapshot.Logging.History.Enabled;
+        _runningSnapshot.Logging.History.PageSize = snapshot.Logging.History.PageSize;
+        _runningSnapshot.Scans.BatchSize = snapshot.Scans.BatchSize;
+        _runningSnapshot.Scans.FlushIntervalMs = snapshot.Scans.FlushIntervalMs;
+        _runningSnapshot.Scans.RetentionDays = snapshot.Scans.RetentionDays;
+        _runningSnapshot.Scans.PruneIntervalMs = snapshot.Scans.PruneIntervalMs;
+        _runningSnapshot.Scanner.Enabled = snapshot.Scanner.Enabled;
+        _runningSnapshot.Scanner.Mode = snapshot.Scanner.Mode;
+        _runningSnapshot.Scanner.TcpHost = snapshot.Scanner.TcpHost;
+        _runningSnapshot.Scanner.TcpPort = snapshot.Scanner.TcpPort;
+        _runningSnapshot.Scanner.ComPort = snapshot.Scanner.ComPort;
+        _runningSnapshot.Scanner.BaudRate = snapshot.Scanner.BaudRate;
     }
 
     /// <summary>
@@ -801,12 +971,16 @@ internal partial class ConfigEditorViewModel : ViewModelBase
         {
             var trimmed = s.Trim();
 
-            // Chế độ máy quét chỉ nhận TcpServer / TcpClient.
+            // Chuẩn hoá các mode scanner đã biết và giữ nguyên mode lạ để validation báo lỗi.
             if (string.Equals(schema.JsonPath, "Scanner:Mode", StringComparison.Ordinal))
             {
-                return string.Equals(trimmed, "TcpClient", StringComparison.OrdinalIgnoreCase)
-                    ? "TcpClient"
-                    : "TcpServer";
+                return trimmed.ToUpperInvariant() switch
+                {
+                    "SERIAL" => "Serial",
+                    "TCPSERVER" => "TcpServer",
+                    "TCPCLIENT" => "TcpClient",
+                    _ => trimmed,
+                };
             }
 
             return trimmed;

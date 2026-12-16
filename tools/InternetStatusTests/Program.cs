@@ -5,6 +5,8 @@ using Avalonia.Headless;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using TanTienQR;
 using TanTienQR.Services;
 using TanTienQR.ViewModels;
@@ -21,6 +23,7 @@ internal static class Program
         try
         {
             RunThresholdChecks();
+            RunConfigurationChecks();
             AppBuilder.Configure<App>()
                 .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
                 .UseSkia().WithInterFont().SetupWithoutStarting();
@@ -51,6 +54,22 @@ internal static class Program
         Check(new InternetPingSample(false, 20).Level == 0, "Ping lỗi không giữ mức tốt từ RTT cũ");
         Check(InternetLatencyQuality.GetLabel(5) == "Rất tốt"
             && InternetLatencyQuality.GetLabel(1) == "Rất yếu", "Tên hai đầu thang mức chính xác");
+    }
+
+    private static void RunConfigurationChecks()
+    {
+        foreach (var (values, expected, description) in new (Dictionary<string, string?> Values, bool Expected, string Description)[]
+        {
+            (new Dictionary<string, string?>(), true, "InternetStatus:Enabled mặc định bật cho production"),
+            (new Dictionary<string, string?> { ["InternetStatus:Enabled"] = "false" }, false, "Cấu hình sandbox có thể tắt InternetStatus"),
+        })
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+            var services = new ServiceCollection().AddTanTienServices(configuration);
+            using var provider = services.BuildServiceProvider();
+            var vm = provider.GetRequiredService<InternetStatusViewModel>();
+            Check(vm.IsEnabled == expected, description);
+        }
     }
 
     private static void RunViewChecks()
@@ -98,6 +117,17 @@ internal static class Program
         vm.Dispose();
         vm.ApplySample(new InternetPingSample(true, 1));
         Check(vm.StatusText == oldStatus, "Không cập nhật card sau khi dispose");
+        using var disabledMonitor = new InternetConnectionMonitor(new NeverNetworkProbe(), enabled: false);
+        using var disabledVm = new InternetStatusViewModel(disabledMonitor, action => action());
+        card.DataContext = disabledVm;
+        disabledVm.ApplySample(new InternetPingSample(true, 1));
+        Pump(window);
+        Check(border.Classes.Contains("disabled") && disabledVm.StatusText == "Đã tắt theo cấu hình",
+            "Card gắn trạng thái disabled trung tính khi probe bị tắt");
+        Check(bars.All(b => !b.Classes.Contains("active")) && !disabledVm.IsReachable,
+            "Card tắt bỏ qua kết quả cũ, không hiện vạch mạng đang hoạt động");
+        using (var frame = window.CaptureRenderedFrame())
+            frame?.Save(Path.Combine(output, "disabled.png"), new PngBitmapEncoderOptions());
         window.Close();
         Console.WriteLine("Ảnh kiểm tra: " + output);
     }
@@ -106,11 +136,26 @@ internal static class Program
     {
         var blocked = new BlockingProbe();
         var monitor = new InternetConnectionMonitor(blocked, TimeSpan.FromMilliseconds(10));
+        Check(monitor.IsEnabled, "Monitor mặc định bật khi không truyền cấu hình");
         monitor.Start();
         monitor.Start();
         await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
         Check(blocked.Calls == 1, "Gọi Start hai lần chỉ tạo một request");
         monitor.Dispose();
+
+        var neverProbe = new CountingProbe();
+        using var disabledMonitor = new InternetConnectionMonitor(neverProbe, TimeSpan.FromMilliseconds(10), enabled: false);
+        using var disabledVm = new InternetStatusViewModel(disabledMonitor, action => action());
+        disabledMonitor.Start();
+        disabledVm.Start();
+        await Task.Delay(50).ConfigureAwait(false);
+        Check(!disabledMonitor.IsEnabled && disabledMonitor.Completion.IsCompletedSuccessfully && neverProbe.Calls == 0,
+            "Monitor tắt không gọi probe dù Start được gọi nhiều lần");
+        Check(disabledVm.StatusText == "Đã tắt theo cấu hình"
+            && disabledVm.DetailText == "Không gửi yêu cầu mạng"
+            && !disabledVm.ToolTipText.Contains(InternetPingProbe.TargetAddress),
+            "Card hiển thị rõ trạng thái tắt và không lộ đích probe");
+        disabledVm.Dispose();
         await monitor.Completion.WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
         Check(blocked.Active == 0 && blocked.Calls == 1, "Dispose hủy request đang chờ và không lặp thêm");
         monitor.Start();
@@ -164,6 +209,16 @@ internal static class Program
     {
         public Task<InternetPingSample> ProbeAsync(CancellationToken cancellationToken) =>
             Task.FromResult(new InternetPingSample(true, 20));
+    }
+
+    private sealed class CountingProbe : IInternetPingProbe
+    {
+        public int Calls;
+        public Task<InternetPingSample> ProbeAsync(CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Calls);
+            return Task.FromResult(new InternetPingSample(true, 20));
+        }
     }
 
     private sealed class ThrowingProbe : IInternetPingProbe

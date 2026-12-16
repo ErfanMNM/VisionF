@@ -21,6 +21,7 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
     private readonly ScanIntakeGate _intake;
     private readonly ILogger<ScanPersistenceWorker> _logger;
     private readonly ScanStoreOptions _options;
+    private ScanStoreRuntimePolicy _runtimePolicy;
     private readonly Channel<object> _queue = Channel.CreateUnbounded<object>(new() { SingleReader = true });
     private readonly SemaphoreSlim _slots;
     private readonly CancellationTokenSource _abort = new();
@@ -41,6 +42,8 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
     {
         _store = store; _poStore = poStore; _po = po; _intake = intake;
         _options = options.Value; _logger = logger;
+        _runtimePolicy = _options.GetRuntimePolicy();
+        _options.RuntimePolicyChanged += OnRuntimePolicyChanged;
         _workerToken = _abort.Token;
         _slots = new SemaphoreSlim(Math.Max(1, _options.QueueCapacity));
         _po.PersistenceBarrier = FlushAsync;
@@ -48,6 +51,13 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
 
     internal bool IsHealthy => Volatile.Read(ref _disposed) == 0 && Volatile.Read(ref _failure) is null && !_stopped && _worker is { IsCompleted: false };
     internal int PendingCount => Volatile.Read(ref _pending);
+    internal ScanStoreRuntimePolicy RuntimePolicy => Volatile.Read(ref _runtimePolicy);
+
+    private void OnRuntimePolicyChanged()
+    {
+        Volatile.Write(ref _runtimePolicy, _options.GetRuntimePolicy());
+        _queue.Writer.TryWrite(PolicyChangedMarker.Instance);
+    }
     private int PressureThreshold => Math.Min(Math.Max(1, _options.QueueCapacity / 20), Math.Max(0, _options.QueueCapacity - 1));
 
     internal Reservation? TryReserve()
@@ -198,10 +208,12 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
                         await PersistAsync(batch, reservations, _workerToken).ConfigureAwait(false);
                         barrier.TrySetResult(); activeBarrier = null;
                     }
-                    if (batch.Count >= Math.Max(1, _options.BatchSize))
+                    else if (item is PolicyChangedMarker) { }
+                    if (batch.Count >= Math.Max(1, RuntimePolicy.BatchSize))
                         await PersistAsync(batch, reservations, _workerToken).ConfigureAwait(false);
                 }
-                if (Environment.TickCount64 - lastFlush >= Math.Max(1, _options.FlushIntervalMs))
+                var policy = RuntimePolicy;
+                if (Environment.TickCount64 - lastFlush >= Math.Max(1, policy.FlushIntervalMs))
                 {
                     await PersistAsync(batch, reservations, _workerToken).ConfigureAwait(false);
                     lastFlush = Environment.TickCount64;
@@ -215,11 +227,11 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
                         Fault(ex);
                     }
                 }
-                if (_options.RetentionDays > 0 && Environment.TickCount64 - lastPrune >= _options.PruneIntervalMs)
+                if (policy.RetentionDays > 0 && Environment.TickCount64 - lastPrune >= policy.PruneIntervalMs)
                 {
                     try
                     {
-                        await _store.PruneAsync(DateTime.UtcNow.AddDays(-_options.RetentionDays), _workerToken).ConfigureAwait(false);
+                        await _store.PruneAsync(DateTime.UtcNow.AddDays(-policy.RetentionDays), _workerToken).ConfigureAwait(false);
                         lastPrune = Environment.TickCount64;
                     }
                     catch (OperationCanceledException) when (_workerToken.IsCancellationRequested) { throw; }
@@ -251,7 +263,7 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
     private async Task<bool> WaitForWorkAsync(CancellationToken ct)
     {
         using var tick = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        tick.CancelAfter(Math.Max(1, _options.FlushIntervalMs));
+        tick.CancelAfter(Math.Max(1, RuntimePolicy.FlushIntervalMs));
         try { return await _queue.Reader.WaitToReadAsync(tick.Token).ConfigureAwait(false); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return true; }
     }
@@ -321,10 +333,18 @@ internal sealed class ScanPersistenceWorker : IScanRecordWriter, IHostedService,
 
     public void Dispose()
     {
+        _options.RuntimePolicyChanged -= OnRuntimePolicyChanged;
         // The same singleton is registered as hosted service and writer alias;
         // the DI container may dispose more than one registration.
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         _abort.Cancel();
         _abort.Dispose();
     }
+
+    private sealed class PolicyChangedMarker
+    {
+        public static PolicyChangedMarker Instance { get; } = new();
+        private PolicyChangedMarker() { }
+    }
+
 }

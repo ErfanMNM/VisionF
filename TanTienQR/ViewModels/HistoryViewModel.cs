@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using ClassLibraryMT.Logging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,12 +19,14 @@ namespace TanTienQR.ViewModels;
 /// hỗ trợ lọc theo khoảng thời gian / hành động / kết quả, phân trang và
 /// xuất ra JSON hoặc CSV.
 /// </summary>
-internal partial class HistoryViewModel : ViewModelBase
+internal partial class HistoryViewModel : ViewModelBase, IDisposable
 {
     private readonly ILogQueryService _query;
     private readonly IUserActionLogger _actionLog;
     private readonly LoggingHistoryOptions _opt;
     private Window? _window;
+    private int _loadVersion;
+    private bool _disposed;
 
     /// <summary>
     /// Số bản ghi tối đa cho một lần xuất file (tránh xuất quá nhiều làm treo UI).
@@ -38,6 +41,8 @@ internal partial class HistoryViewModel : ViewModelBase
         _query = query;
         _actionLog = actionLog;
         _opt = options.Value;
+        _ = _opt.GetRuntimePolicy();
+        _opt.RuntimePolicyChanged += OnRuntimePolicyChanged;
 
         // Mặc định xem 7 ngày gần nhất.
         //
@@ -161,7 +166,27 @@ internal partial class HistoryViewModel : ViewModelBase
     /// True khi mục nhà phát triển (trang Lịch sử) được bật trong cấu hình
     /// (<c>Logging:History:Enabled</c>).
     /// </summary>
-    public bool IsHistoryEnabled => _opt.Enabled;
+    public bool IsHistoryEnabled => _opt.GetRuntimePolicy().Enabled;
+
+    private void OnRuntimePolicyChanged()
+    {
+        void ApplyOnUiThread()
+        {
+            if (_disposed) return;
+            OnPropertyChanged(nameof(IsHistoryEnabled));
+            if (IsHistoryEnabled) _ = LoadAsync();
+            else
+            {
+                Interlocked.Increment(ref _loadVersion);
+                Items = [];
+                TotalCount = 0; TotalPages = 0; CurrentPage = 1;
+                StatusMessage = "Lịch sử thao tác đang tắt trong cấu hình.";
+            }
+        }
+
+        if (Dispatcher.UIThread.CheckAccess()) ApplyOnUiThread();
+        else Dispatcher.UIThread.Post(ApplyOnUiThread);
+    }
 
     // ---------- Lệnh ----------
 
@@ -169,11 +194,20 @@ internal partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     public async Task LoadAsync()
     {
+        var loadVersion = Interlocked.Increment(ref _loadVersion);
+        if (!IsHistoryEnabled)
+        {
+            Items = []; TotalCount = 0; TotalPages = 0; CurrentPage = 1;
+            StatusMessage = "Lịch sử thao tác đang tắt trong cấu hình.";
+            return;
+        }
         try
         {
+            var pageSize = _opt.GetRuntimePolicy().PageSize;
             var result = await _query
-                .GetUserActionsAsync(BuildFilter(), CurrentPage, _opt.PageSize)
+                .GetUserActionsAsync(BuildFilter(), CurrentPage, pageSize)
                 .ConfigureAwait(true);
+            if (_disposed || loadVersion != Volatile.Read(ref _loadVersion) || !IsHistoryEnabled) return;
 
             // Bọc cho XAML: chuỗi đã format + class màu sẵn.
             var rows = new List<HistoryRowViewModel>(result.Items.Count);
@@ -194,6 +228,7 @@ internal partial class HistoryViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            if (_disposed || loadVersion != Volatile.Read(ref _loadVersion) || !IsHistoryEnabled) return;
             Items = [];
             StatusMessage = "Không đọc được lịch sử: " + ex.Message;
         }
@@ -202,6 +237,14 @@ internal partial class HistoryViewModel : ViewModelBase
             OnPropertyChanged(nameof(FilterSummary));
             OnPropertyChanged(nameof(HasActiveFilter));
         }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        Interlocked.Increment(ref _loadVersion);
+        _opt.RuntimePolicyChanged -= OnRuntimePolicyChanged;
     }
 
     /// <summary>

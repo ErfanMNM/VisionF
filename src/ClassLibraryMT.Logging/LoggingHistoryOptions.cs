@@ -5,6 +5,26 @@ namespace ClassLibraryMT.Logging;
 /// </summary>
 public sealed class LoggingHistoryOptions
 {
+    private readonly object _runtimePolicyGate = new();
+    private LoggingHistoryRuntimePolicy? _runtimePolicy;
+    public event Action? RuntimePolicyChanged;
+
+    public LoggingHistoryRuntimePolicy GetRuntimePolicy()
+    {
+        lock (_runtimePolicyGate) return _runtimePolicy ??= new(Enabled, PageSize);
+    }
+
+    public void ApplyRuntimePolicy(LoggingHistoryRuntimePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (policy.PageSize < 1 || policy.PageSize > 10000) throw new ArgumentOutOfRangeException(nameof(policy));
+        lock (_runtimePolicyGate)
+        {
+            _runtimePolicy = policy;
+            Enabled = policy.Enabled; PageSize = policy.PageSize;
+        }
+        RuntimePolicyChanged?.Invoke();
+    }
     /// <summary>
     /// Có hiển thị mục nhà phát triển (trang Lịch sử) hay không.
     /// Mặc định <c>true</c>.
@@ -17,3 +37,5 @@ public sealed class LoggingHistoryOptions
     /// </summary>
     public int PageSize { get; set; } = 200;
 }
+
+public sealed record LoggingHistoryRuntimePolicy(bool Enabled, int PageSize);

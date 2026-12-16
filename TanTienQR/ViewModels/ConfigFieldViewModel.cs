@@ -195,7 +195,8 @@ public partial class ConfigFieldViewModel : ObservableObject
             return;
         }
 
-        ValueChanged?.Invoke(this, EventArgs.Empty);    }
+        ValueChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private static bool ParseBool(string? value) =>
         bool.TryParse(value, out var parsed) && parsed;
@@ -317,4 +318,12 @@ public partial class ConfigFieldViewModel : ObservableObject
 
     /// <summary>Các trường thuộc section.</summary>
     public System.Collections.ObjectModel.ObservableCollection<ConfigFieldViewModel> Fields { get; } = new();
+}
+
+/// <summary>Một tab cấu hình và các section thuộc tab đó.</summary>
+public sealed class ConfigTabViewModel(string key, string title)
+{
+    public string Key { get; } = key;
+    public string Title { get; } = title;
+    public System.Collections.ObjectModel.ObservableCollection<ConfigSectionViewModel> Sections { get; } = new();
 }

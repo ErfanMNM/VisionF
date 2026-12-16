@@ -44,14 +44,16 @@ public static class ConfigValidation
 
         // ---- Quy tắc liên-section (không thể suy ra từ 1 field) ----
 
-        // Chỉ kiểm tra thông số của phương thức kết nối đang được chọn.
+        // Mode là lựa chọn được persist và phải hợp lệ ngay cả khi scanner đang tắt.
+        if (snapshot.Scanner.Mode is not ("Serial" or "TcpServer" or "TcpClient"))
+        {
+            error = "Chế độ máy quét phải là Serial, TcpServer hoặc TcpClient.";
+            return false;
+        }
+
+        // Chỉ kiểm tra thông số kết nối của phương thức đang được bật.
         if (snapshot.Scanner.Enabled)
         {
-            if (snapshot.Scanner.Mode is not ("Serial" or "TcpServer" or "TcpClient"))
-            {
-                error = "Chế độ máy quét phải là Serial, TcpServer hoặc TcpClient.";
-                return false;
-            }
             if (snapshot.Scanner.Mode != "Serial" && !IsValidIpOrHost(snapshot.Scanner.TcpHost))
             {
                 error = "Host TCP của máy quét không hợp lệ.";
@@ -144,6 +146,12 @@ public static class ConfigValidation
         if (field.Required && trimmed.Length == 0)
         {
             return $"{field.Label} không được để trống.";
+        }
+
+        if (string.Equals(field.JsonPath, "Scanner:Mode", StringComparison.Ordinal)
+            && trimmed is not ("Serial" or "TcpServer" or "TcpClient"))
+        {
+            return "Chế độ máy quét phải là Serial, TcpServer hoặc TcpClient.";
         }
 
         if (trimmed.Length == 0)

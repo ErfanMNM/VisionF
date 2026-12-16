@@ -106,10 +106,10 @@ public sealed class PlcConfig
     Description = "Trang web nhúng trong tab Sản xuất.")]
 public sealed class WebConfig
 {
-    [ConfigField("URL trang", Order = 1, Placeholder = "https://estrace.checkee.vn", RequiresRestart = true, Validation = "Url", SkipWhenDisabledBy = "Web:Enabled")]
+    [ConfigField("URL trang", Order = 1, Placeholder = "https://estrace.checkee.vn", RequiresRestart = false, Validation = "Url", SkipWhenDisabledBy = "Web:Enabled")]
     [JsonPropertyName("Url")] public string Url { get; set; } = "https://estrace.checkee.vn";
 
-    [ConfigField("Cho phép mở web", Order = 2, RequiresRestart = true, HelpText = "Bật tab Sản xuất.")]
+    [ConfigField("Cho phép mở web", Order = 2, RequiresRestart = false, HelpText = "Bật tab Sản xuất.")]
     [JsonPropertyName("Enabled")] public bool Enabled { get; set; } = true;
 }
 
@@ -117,33 +117,34 @@ public sealed class WebConfig
 /// Cấu hình máy quét cầm tay (mục "Scanner").
 ///
 /// Khớp với <c>HandheldOptions</c> — chế độ TCP server/client, host/port,
-/// cổng COM và baud rate. Cấu hình này được bind một lần khi app khởi động
-/// nên thay đổi cần restart ứng dụng.
+/// cổng COM và baud rate. Cấu hình mới được chụp khi lưu và dùng ở lần mở
+/// tab scanner kế tiếp; nếu scanner đang hoạt động thì transport được đóng,
+/// chờ đọc kết thúc rồi mới mở lại theo cấu hình mới.
 /// </summary>
 [ConfigSection(
     Key = "Scanner",
     Title = "MÁY QUÉT CẦM TAY · SCANNER",
     Order = 30,
     Icon = "Scan",
-    Description = "Máy quét cầm tay dùng COM (Serial) hoặc TCP. Chỉ thử kết nối khi mở tab Tra cứu mã hoặc Thêm mã; không tự kết nối lại.")]
+    Description = "Máy quét cầm tay dùng COM (Serial) hoặc TCP. Chỉ kết nối khi mở tab Tra cứu mã hoặc Thêm mã; cấu hình đã lưu được dùng ở lần mở tab tiếp theo.")]
 public sealed class ScannerConfig
 {
-    [ConfigField("Bật máy quét", Order = 1, RequiresRestart = true, HelpText = "Lắng nghe / kết nối thiết bị quét.")]
+    [ConfigField("Bật máy quét", Order = 1, HelpText = "Lắng nghe / kết nối thiết bị quét.")]
     [JsonPropertyName("Enabled")] public bool Enabled { get; set; } = true;
 
-    [ConfigField("Chế độ", Order = 2, Options = new[] { "Serial", "TcpServer", "TcpClient" }, RequiresRestart = true)]
+    [ConfigField("Chế độ", Order = 2, Options = new[] { "Serial", "TcpServer", "TcpClient" })]
     [JsonPropertyName("Mode")] public string Mode { get; set; } = "Serial";
 
-    [ConfigField("Host TCP", Order = 3, Placeholder = "VD: 127.0.0.1", RequiresRestart = true, Validation = "IpOrHost", SkipWhenDisabledBy = "Scanner:Enabled")]
+    [ConfigField("Host TCP", Order = 3, Placeholder = "VD: 127.0.0.1", Validation = "IpOrHost", SkipWhenDisabledBy = "Scanner:Enabled")]
     [JsonPropertyName("TcpHost")] public string TcpHost { get; set; } = "127.0.0.1";
 
-    [ConfigField("Port TCP", Order = 4, Min = 1, Max = 65535, RequiresRestart = true, SkipWhenDisabledBy = "Scanner:Enabled")]
+    [ConfigField("Port TCP", Order = 4, Min = 1, Max = 65535, SkipWhenDisabledBy = "Scanner:Enabled")]
     [JsonPropertyName("TcpPort")] public int TcpPort { get; set; } = 6999;
 
-    [ConfigField("Cổng COM", Order = 5, Placeholder = "VD: COM3", RequiresRestart = true, SkipWhenDisabledBy = "Scanner:Enabled")]
+    [ConfigField("Cổng COM", Order = 5, Placeholder = "VD: COM3", SkipWhenDisabledBy = "Scanner:Enabled")]
     [JsonPropertyName("ComPort")] public string ComPort { get; set; } = "COM3";
 
-    [ConfigField("Baud rate", Order = 6, Min = 1200, Max = 115200, Increment = 1200, RequiresRestart = true, SkipWhenDisabledBy = "Scanner:Enabled")]
+    [ConfigField("Baud rate", Order = 6, Min = 1200, Max = 115200, Increment = 1200, SkipWhenDisabledBy = "Scanner:Enabled")]
     [JsonPropertyName("BaudRate")] public int BaudRate { get; set; } = 9600;
 }
 
@@ -289,16 +290,16 @@ public sealed class CheckeeConfig
     [ConfigField("Bật gửi mã", Order = 4, RequiresRestart = false, HelpText = "Áp dụng ngay sau khi lưu. Chỉ gửi mã Pass của PO đang chạy; không cần khởi động lại ứng dụng.")]
     [JsonPropertyName("Enabled")] public bool Enabled { get; set; } = true;
 
-    [ConfigField("Chu kỳ gửi (ms)", Order = 5, Min = 100, Max = 86400000, RequiresRestart = true, HelpText = "Số mili-giây giữa hai lần gửi mã lên Checkee (mặc định 1000 ms).")]
+    [ConfigField("Chu kỳ gửi (ms)", Order = 5, Min = 100, Max = 86400000, RequiresRestart = false, HelpText = "Số mili-giây giữa hai lần gửi mã lên Checkee (mặc định 1000 ms).")]
     [JsonPropertyName("SendIntervalMs")] public int SendIntervalMs { get; set; } = 1000;
 
-    [ConfigField("Số mã / lần gửi", Order = 6, Min = 1, Max = 500, RequiresRestart = true, HelpText = "Số mã tối đa gửi trong một chu kỳ.")]
+    [ConfigField("Số mã / lần gửi", Order = 6, Min = 1, Max = 500, RequiresRestart = false, HelpText = "Số mã tối đa gửi trong một chu kỳ.")]
     [JsonPropertyName("BatchSize")] public int BatchSize { get; set; } = 100;
 
     [ConfigField("Timeout (giây)", Order = 7, Min = 5, Max = 600, RequiresRestart = true)]
     [JsonPropertyName("TimeoutSeconds")] public int TimeoutSeconds { get; set; } = 30;
 
-    [ConfigField("Loại mã TXNG", Order = 8, Options = new[] { "DECLARE", "RANDOM", "INCREASING" }, RequiresRestart = true)]
+    [ConfigField("Loại mã TXNG", Order = 8, Options = new[] { "DECLARE", "RANDOM", "INCREASING" }, RequiresRestart = false)]
     [JsonPropertyName("SerialType")] public string SerialType { get; set; } = "DECLARE";
 }
 
@@ -350,22 +351,22 @@ public sealed class SqliteLoggingConfig
     [ConfigField("File log SQLite", Order = 1, Placeholder = "VD: logs/app.db", Control = ConfigControlKind.Path, RequiresRestart = true)]
     [JsonPropertyName("Path")] public string Path { get; set; } = "logs/app.db";
 
-    [ConfigField("Mức log", Order = 2, Options = new[] { "Trace", "Debug", "Information", "Warning", "Error", "Critical", "None" }, RequiresRestart = true)]
+    [ConfigField("Mức log", Order = 2, Options = new[] { "Trace", "Debug", "Information", "Warning", "Error", "Critical", "None" }, RequiresRestart = false)]
     [JsonPropertyName("MinLevel")] public string MinLevel { get; set; } = "Information";
 
-    [ConfigField("Số ngày lưu log", Order = 3, Min = 0, Max = 3650, RequiresRestart = true)]
+    [ConfigField("Số ngày lưu log", Order = 3, Min = 0, Max = 3650, RequiresRestart = false)]
     [JsonPropertyName("RetentionDays")] public int RetentionDays { get; set; } = 30;
 
-    [ConfigField("Ghi thao tác người dùng", Order = 4, HelpText = "Bật audit thao tác.", RequiresRestart = true)]
+    [ConfigField("Ghi thao tác người dùng", Order = 4, HelpText = "Bật audit thao tác.", RequiresRestart = false)]
     [JsonPropertyName("EnableUserActions")] public bool EnableUserActions { get; set; } = true;
 
-    [ConfigField("Batch ghi log", Order = 5, Min = 1, Max = 100000, RequiresRestart = true)]
+    [ConfigField("Batch ghi log", Order = 5, Min = 1, Max = 100000, RequiresRestart = false)]
     [JsonPropertyName("BatchSize")] public int BatchSize { get; set; } = 100;
 
-    [ConfigField("Chu kỳ flush log (ms)", Order = 6, Min = 1, Max = 600000, RequiresRestart = true)]
+    [ConfigField("Chu kỳ flush log (ms)", Order = 6, Min = 1, Max = 600000, RequiresRestart = false)]
     [JsonPropertyName("FlushIntervalMs")] public int FlushIntervalMs { get; set; } = 1000;
 
-    [ConfigField("Chu kỳ dọn log (ms)", Order = 7, Min = 1, Max = 31536000000, RequiresRestart = true)]
+    [ConfigField("Chu kỳ dọn log (ms)", Order = 7, Min = 1, Max = 31536000000, RequiresRestart = false)]
     [JsonPropertyName("PruneIntervalMs")] public long PruneIntervalMs { get; set; } = 3_600_000;
 }
 
@@ -378,10 +379,10 @@ public sealed class SqliteLoggingConfig
     Description = "Tuỳ chọn trang tra cứu lịch sử quét mã.")]
 public sealed class LoggingHistoryConfig
 {
-    [ConfigField("Bật lịch sử", Order = 1, HelpText = "Cho phép tra cứu lịch sử.", RequiresRestart = true)]
+    [ConfigField("Bật lịch sử", Order = 1, HelpText = "Cho phép tra cứu lịch sử.", RequiresRestart = false)]
     [JsonPropertyName("Enabled")] public bool Enabled { get; set; } = true;
 
-    [ConfigField("Số dòng / trang", Order = 2, Min = 1, Max = 10000, RequiresRestart = true)]
+    [ConfigField("Số dòng / trang", Order = 2, Min = 1, Max = 10000, RequiresRestart = false)]
     [JsonPropertyName("PageSize")] public int PageSize { get; set; } = 200;
 }
 
@@ -420,13 +421,13 @@ public sealed class AuthConfig
     [ConfigField("Database tài khoản", Order = 1, Placeholder = "VD: logs/users.db", Control = ConfigControlKind.Path, RequiresRestart = true)]
     [JsonPropertyName("DbPath")] public string DbPath { get; set; } = "logs/users.db";
 
-    [ConfigField("Số lần đăng nhập sai", Order = 2, Min = 1, Max = 100, RequiresRestart = true)]
+    [ConfigField("Số lần đăng nhập sai", Order = 2, Min = 1, Max = 100, RequiresRestart = false)]
     [JsonPropertyName("MaxFailedAttempts")] public int MaxFailedAttempts { get; set; } = 5;
 
-    [ConfigField("Khóa tài khoản (phút)", Order = 3, Min = 1, Max = 10080, RequiresRestart = true)]
+    [ConfigField("Khóa tài khoản (phút)", Order = 3, Min = 1, Max = 10080, RequiresRestart = false)]
     [JsonPropertyName("LockoutMinutes")] public int LockoutMinutes { get; set; } = 5;
 
-    [ConfigField("PBKDF2 iterations", Order = 4, Min = 10000, Max = 10000000, Increment = 10000, RequiresRestart = true)]
+    [ConfigField("PBKDF2 iterations", Order = 4, Min = 10000, Max = 10000000, Increment = 10000, RequiresRestart = false)]
     [JsonPropertyName("Pbkdf2Iterations")] public int Pbkdf2Iterations { get; set; } = 210_000;
 
     [ConfigField("Admin mặc định", Order = 5, RequiresRestart = true)]
@@ -471,19 +472,19 @@ public sealed class ScanConfig
     [ConfigField("Database bản ghi", Order = 1, Placeholder = "VD: logs/scans.db", Control = ConfigControlKind.Path, RequiresRestart = true)]
     [JsonPropertyName("DbPath")] public string DbPath { get; set; } = "logs/scans.db";
 
-    [ConfigField("Batch ghi bản ghi", Order = 2, Min = 1, Max = 100000, RequiresRestart = true)]
+    [ConfigField("Batch ghi bản ghi", Order = 2, Min = 1, Max = 100000, RequiresRestart = false)]
     [JsonPropertyName("BatchSize")] public int BatchSize { get; set; } = 100;
 
-    [ConfigField("Chu kỳ flush (ms)", Order = 3, Min = 1, Max = 600000, RequiresRestart = true)]
+    [ConfigField("Chu kỳ flush (ms)", Order = 3, Min = 1, Max = 600000, RequiresRestart = false)]
     [JsonPropertyName("FlushIntervalMs")] public int FlushIntervalMs { get; set; } = 100;
 
     [ConfigField("Dung lượng hàng đợi", Order = 4, Min = 1, Max = 10000000, RequiresRestart = true)]
     [JsonPropertyName("QueueCapacity")] public int QueueCapacity { get; set; } = 20_000;
 
-    [ConfigField("Số ngày lưu", Order = 5, Min = 0, Max = 3650, RequiresRestart = true)]
+    [ConfigField("Số ngày lưu", Order = 5, Min = 0, Max = 3650, RequiresRestart = false)]
     [JsonPropertyName("RetentionDays")] public int RetentionDays { get; set; }
 
-    [ConfigField("Chu kỳ dọn dữ liệu (ms)", Order = 6, Min = 1, Max = 31536000000, RequiresRestart = true)]
+    [ConfigField("Chu kỳ dọn dữ liệu (ms)", Order = 6, Min = 1, Max = 31536000000, RequiresRestart = false)]
     [JsonPropertyName("PruneIntervalMs")] public long PruneIntervalMs { get; set; } = 3_600_000;
 }
 

@@ -26,6 +26,13 @@ public static class LogConfigReader
         return int.TryParse(value, out var parsed) ? parsed : fallback;
     }
 
+    /// <summary>Lấy số nguyên 64 bit, trả về fallback nếu thiếu hoặc không parse được.</summary>
+    public static long GetLong(IConfiguration config, string key, long fallback)
+    {
+        var value = config[key];
+        return long.TryParse(value, out var parsed) ? parsed : fallback;
+    }
+
     /// <summary>
     /// Lấy bool, trả về fallback nếu thiếu hoặc không parse được.
     ///

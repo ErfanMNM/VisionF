@@ -45,7 +45,7 @@
                     <TextBlock Classes="label"
                                FontSize="13"
                                TextWrapping="Wrap"
-                               Text="Camera và PLC được áp dụng ngay sau khi xác nhận lưu. Các thông số khác có thể cần khởi động lại ứng dụng." />
+                                Text="Camera và PLC được áp dụng ngay sau khi xác nhận lưu. Cấu hình máy quét được cập nhật khi lưu và áp dụng ở lần mở tab Tra cứu mã hoặc Thêm mã tiếp theo." />
                 </StackPanel>
             </Grid>
 
@@ -143,12 +143,20 @@
             </Border>
         </StackPanel>
 
-        <!-- Các nhóm cấu hình: 2 cột, luôn hiện thanh cuộn dọc khi nội dung vượt khung.
-             Toàn bộ card được sinh động từ ConfigSchemaProvider (xem ConfigEditor.Sections). -->
-        <ScrollViewer Grid.Row="1" IsEnabled="{Binding !ConfigEditor.IsSaving}"
-                      VerticalScrollBarVisibility="Visible"
-                      HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding ConfigEditor.Sections}">
+        <!-- Một ConfigEditorViewModel duy nhất giữ state xuyên suốt các tab. -->
+        <TabControl Grid.Row="1" ItemsSource="{Binding ConfigEditor.Tabs}"
+                    SelectedItem="{Binding ConfigEditor.SelectedTab, Mode=TwoWay}"
+                    IsEnabled="{Binding !ConfigEditor.IsSaving}">
+            <TabControl.ItemTemplate>
+                <DataTemplate DataType="vm:ConfigTabViewModel">
+                    <TextBlock Text="{Binding Title}" />
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+                <DataTemplate DataType="vm:ConfigTabViewModel">
+                    <ScrollViewer VerticalScrollBarVisibility="Visible"
+                                  HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Sections}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal" />
@@ -189,13 +197,13 @@
                                 <ItemsControl ItemsSource="{Binding Fields}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="vm:ConfigFieldViewModel">
-                                            <Grid ColumnDefinitions="130,*" ColumnSpacing="12" Margin="0,3">
-                                                <TextBlock Classes="label"
+                                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="130,*" ColumnSpacing="12" RowSpacing="3" Margin="0,3">
+                                                <TextBlock Grid.Row="0" Classes="label"
                                                            VerticalAlignment="Center"
                                                            TextWrapping="Wrap"
                                                            Text="{Binding Label}" />
 
-                                                <ContentControl Grid.Column="1"
+                                                <ContentControl Grid.Row="0" Grid.Column="1"
                                                                 HorizontalContentAlignment="Stretch"
                                                                 Content="{Binding}">
                                                     <!-- Bộ template cho ô nhập: chọn theo kiểu vỏ của
@@ -260,6 +268,12 @@
                                                         </DataTemplate>
                                                     </ContentControl.DataTemplates>
                                                 </ContentControl>
+                                                <TextBlock Grid.Row="1" Grid.Column="1"
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource Danger}"
+                                                           TextWrapping="Wrap"
+                                                           Text="{Binding Error}"
+                                                           IsVisible="{Binding HasError}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -281,19 +295,10 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </ScrollViewer>
-
-        <!-- ===== Card LICENSE (nằm cạnh các card cấu hình) ===== -->
-        <Border Grid.Row="1"
-                Classes="panel"
-                Padding="16,14"
-                Margin="0,0,12,12"
-                Width="470"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Top"
-                IsVisible="False">
-            <!-- Card license được render bên trong View của app chính. -->
-        </Border>
+                    </ScrollViewer>
+                </DataTemplate>
+            </TabControl.ContentTemplate>
+        </TabControl>
 
         <!-- ===== Thanh thao tác ===== -->
         <Border Grid.Row="2" Classes="panel" Padding="16,12">
@@ -302,7 +307,7 @@
                     <TextBlock FontSize="11"
                                TextWrapping="Wrap"
                                Foreground="{StaticResource TextMuted}"
-                               Text="Cấu hình được lưu vào appsettings.json trong thư mục ứng dụng. Thông số kết nối chỉ áp dụng sau khi khởi động lại ứng dụng." />
+                               Text="Cấu hình được lưu vào appsettings.json trong thư mục ứng dụng. Trạng thái áp dụng của từng thiết lập được thông báo sau khi lưu." />
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8"
                                 IsVisible="{Binding ConfigEditor.HasMessage}">

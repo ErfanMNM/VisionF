@@ -51,6 +51,7 @@ internal sealed class CheckeeSendWorker : BackgroundService
         set
         {
             Interlocked.Exchange(ref _sendingEnabled, value ? 1 : 0);
+            _opt.Enabled = value;
             _state.SetStatus(value ? "Đã bật gửi Checkee; đang chờ xử lý." : "Đã tắt gửi Checkee; lượt đã gửi đang hoàn tất.", false);
             if (value && _wake.CurrentCount == 0)
                 try { _wake.Release(); } catch (SemaphoreFullException) { }
@@ -89,7 +90,8 @@ internal sealed class CheckeeSendWorker : BackgroundService
                     _logger.LogError("Chu kỳ Checkee thất bại ({ErrorType}).", ex.GetType().Name);
                     _state.SetStatus("Không gửi được Checkee; xem audit và lịch sử lần gửi.", true);
                 }
-                await _wake.WaitAsync(_opt.ResolveSendInterval(), stoppingToken).ConfigureAwait(false);
+                var policy = _opt.GetRuntimePolicy();
+                await _wake.WaitAsync(TimeSpan.FromMilliseconds(Math.Clamp(policy.SendIntervalMs, 100, 86_400_000)), stoppingToken).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
@@ -97,6 +99,32 @@ internal sealed class CheckeeSendWorker : BackgroundService
 
     public Task<int> SendPendingAsync(CancellationToken ct = default) =>
         SendWithGateAsync(() => SendPendingCoreAsync(ct), 0, ct);
+
+    /// <summary>Changes cycle policy only between complete send transactions, then wakes the loop.</summary>
+    internal async Task ApplyRuntimePolicyAsync(CheckeeRuntimePolicy policy, CancellationToken ct = default)
+        => await ApplyRuntimePolicyAsync(policy, SendingEnabled, ct).ConfigureAwait(false);
+
+    /// <summary>Publishes enable and cycle policy under the same outbound transaction lock.</summary>
+    internal async Task ApplyRuntimePolicyAsync(CheckeeRuntimePolicy policy, bool enabled, CancellationToken ct = default)
+    {
+        await _sendLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            _opt.ApplyRuntimePolicy(policy);
+            SendingEnabled = enabled;
+        }
+        finally
+        {
+            _sendLock.Release();
+            WakePolicyLoop();
+        }
+    }
+
+    internal void WakePolicyLoop()
+    {
+        if (_wake.CurrentCount == 0)
+            try { _wake.Release(); } catch (SemaphoreFullException) { }
+    }
 
     public Task<(int Reset, int Sent)> ResendFailedAsync(IReadOnlyList<long> ids, CancellationToken ct = default) =>
         SendWithGateAsync(async () =>
@@ -143,6 +171,8 @@ internal sealed class CheckeeSendWorker : BackgroundService
 
     private async Task<int> SendPendingCoreAsync(CancellationToken ct)
     {
+        // Snapshot once: a Save cannot change the batch/serial type halfway through HTTP/audit.
+        var policy = _opt.GetRuntimePolicy();
         if (!SendingEnabled) return 0;
         if (!_opt.IsConfigured) { _state.SetStatus("Chưa cấu hình kết nối Checkee (BaseUrl / ApiKey / ClientId).", true); return 0; }
         var session=ObserveRunningOrder(); // before Flush can auto-complete final PO
@@ -153,7 +183,7 @@ internal sealed class CheckeeSendWorker : BackgroundService
         await _scanWriter.FlushAsync(ct).ConfigureAwait(false);
         if (!SameOrder(session, ObserveRunningOrder()) || !SendingEnabled) return 0;
         var pending=await _sendStore.GetPendingForOrderAsync(session.OrderNo, session.CreatedUtc,
-            gtin, _opt.BatchSize, ct).ConfigureAwait(false);
+            gtin, policy.BatchSize, ct).ConfigureAwait(false);
         var records=new List<ScanRecordEntity>();
         foreach (var record in pending)
         {
@@ -168,7 +198,7 @@ internal sealed class CheckeeSendWorker : BackgroundService
         }
         if (!SameOrder(session, ObserveRunningOrder()) || !SendingEnabled) return 0;
         var batch=ResolveBatch(session);
-        var attempt=await _sendStore.BeginSendAttemptAsync(records, sourceGtin, batch, _opt.SerialType, ct).ConfigureAwait(false);
+        var attempt=await _sendStore.BeginSendAttemptAsync(records, sourceGtin, batch, policy.SerialType, ct).ConfigureAwait(false);
         CheckeeSendResult result;
         try
         {
@@ -176,7 +206,7 @@ internal sealed class CheckeeSendWorker : BackgroundService
             WriteAudit(attempt, "Started", session, sourceGtin, batch, records, 0, "");
             if (!SendingEnabled || !SameOrder(session, ObserveRunningOrder()))
                 result=new() { IsTransient=true, Message="Đã tắt gửi hoặc thay PO trước HTTP; giữ hàng đợi." };
-            else result=await _client.ActivateAsync(sourceGtin, batch, _opt.SerialType,
+            else result=await _client.ActivateAsync(sourceGtin, batch, policy.SerialType,
                 records.Select(r => r.CodeContent).Distinct(StringComparer.Ordinal).ToArray(), ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)

@@ -242,6 +242,7 @@ public static class TanTienAppServices
                 logger,
                 string.IsNullOrWhiteSpace(basePath) ? AppContext.BaseDirectory : basePath);
         });
+        services.AddSingleton<RuntimeConfigOptions>();
         services.AddSingleton<ConfigEditorViewModel>();
         services.AddSingleton<IDeviceConfigurationApplier, DeviceConfigurationApplier>();
 
@@ -294,7 +295,11 @@ public static class TanTienAppServices
         services.AddSingleton<ProductionOrdersViewModel>();
         services.AddSingleton<PrintViewModel>();
         services.AddSingleton<MultiConnectViewModel>();
-        services.AddSingleton<InternetStatusViewModel>(_ => new InternetStatusViewModel());
+        services.AddSingleton<InternetStatusViewModel>(_ =>
+        {
+            var enabled = ConfigReader.GetBool(configuration, "InternetStatus:Enabled", true);
+            return new InternetStatusViewModel(new InternetConnectionMonitor(enabled: enabled));
+        });
 
         // ---- Bàn phím ảo cho máy cảm ứng ----
         // VM bàn phím là singleton để mọi cửa sổ dùng chung một trạng thái

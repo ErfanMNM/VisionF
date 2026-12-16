@@ -59,7 +59,7 @@ internal sealed class UserActionLogger : IUserActionLogger
 
     public void Log(string action, string? target = null, string? detail = null, string? result = null)
     {
-        if (!_opt.EnableUserActions || string.IsNullOrWhiteSpace(action))
+        if (!_opt.GetRuntimePolicy().EnableUserActions || string.IsNullOrWhiteSpace(action))
         {
             return;
         }

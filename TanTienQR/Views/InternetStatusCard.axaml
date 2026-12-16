@@ -8,6 +8,10 @@
             <Setter Property="Background" Value="{StaticResource IdleSoft}" />
             <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
         </Style>
+        <Style Selector="Border.internetCard.disabled">
+            <Setter Property="Background" Value="{StaticResource IdleSoft}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+        </Style>
         <Style Selector="Rectangle.signalBar">
             <Setter Property="Fill" Value="#CAD5DC" />
             <Setter Property="RadiusX" Value="1" />
@@ -25,6 +29,7 @@
             Classes.ok="{Binding IsGood}"
             Classes.warn="{Binding IsSlow}"
             Classes.unavailable="{Binding !IsReachable}"
+            Classes.disabled="{Binding !IsEnabled}"
             Padding="12,14"
             ToolTip.Tip="{Binding ToolTipText}"
             AutomationProperties.Name="{Binding AccessibleDescription}">

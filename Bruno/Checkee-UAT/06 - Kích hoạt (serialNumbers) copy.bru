@@ -1,0 +1,44 @@
+meta {
+  name: 06 - Kích hoạt (serialNumbers) copy
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/middleware-api/CTEs/active
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  x-api-key: {{apiKey}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "GTIN": "8931234567892",
+    "batchCode": "LO003",
+    "type": "RANDOM",
+    "serialNumbers": [
+      "EWAtUGisWW"
+    ],
+    "fromIndex": 0,
+    "toIndex": 0
+  }
+}
+
+vars:pre-request {
+  gtin: 8931234567892
+  batchCode: LO003
+  serialType: RANDOM
+  serialNumber: EWAtUGisWW
+}
+
+tests {
+  test("Activation response contains a Checkee envelope", function() {
+    expect(res.body).to.have.property("status");
+    expect(res.body).to.have.property("message");
+  });
+}

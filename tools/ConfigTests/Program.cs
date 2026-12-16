@@ -414,27 +414,32 @@ foreach (var name in counterFields.Concat(new[] { "CounterDisplaySource", "FailI
 after = NewSnapshot();
 after.Scanner.TcpHost = "10.0.0.20";
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi host scanner -> co thay doi", diff.Contains("Host TCP"), string.Join(",", diff));
+Check("Doi host scanner -> dirty, hot-apply khong restart", diff.Count == 0
+    && !ConfigDiff.AreEquivalent(before, after), string.Join(",", diff));
 
 after = NewSnapshot();
 after.Scanner.TcpPort = 7000;
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi port scanner -> co thay doi", diff.Contains("Port TCP"), string.Join(",", diff));
+Check("Doi port scanner -> dirty, hot-apply khong restart", diff.Count == 0
+    && !ConfigDiff.AreEquivalent(before, after), string.Join(",", diff));
 
 after = NewSnapshot();
 after.Scanner.ComPort = "COM5";
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi COM scanner -> co thay doi", diff.Contains("Cổng COM"), string.Join(",", diff));
+Check("Doi COM scanner -> dirty, hot-apply khong restart", diff.Count == 0
+    && !ConfigDiff.AreEquivalent(before, after), string.Join(",", diff));
 
 after = NewSnapshot();
 after.Scanner.BaudRate = 19200;
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi baud scanner -> co thay doi", diff.Contains("Baud rate"), string.Join(",", diff));
+Check("Doi baud scanner -> dirty, hot-apply khong restart", diff.Count == 0
+    && !ConfigDiff.AreEquivalent(before, after), string.Join(",", diff));
 
 after = NewSnapshot();
 after.Scanner.Mode = "TcpClient";
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi mode scanner -> co thay doi", diff.Contains("Chế độ"), string.Join(",", diff));
+Check("Doi mode scanner -> dirty, hot-apply khong restart", diff.Count == 0
+    && !ConfigDiff.AreEquivalent(before, after), string.Join(",", diff));
 
 after = NewSnapshot();
 after.Po.BaseUrl = "http://10.0.0.30:5080";
@@ -444,12 +449,12 @@ Check("Doi server PO -> co thay doi", diff.Contains("Địa chỉ server"), stri
 after = NewSnapshot();
 after.Web.Url = "https://khac.checkee.vn";
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi web URL -> co thay doi", diff.Contains("URL trang"), string.Join(",", diff));
+Check("Doi web URL -> hot-apply", diff.Count == 0, string.Join(",", diff));
 
 after = NewSnapshot();
 after.Logging.Sqlite.RetentionDays++;
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi retention log -> co thay doi restart", diff.Contains("Số ngày lưu log"), string.Join(",", diff));
+Check("Doi retention log -> hot-apply", diff.Count == 0, string.Join(",", diff));
 
 after = NewSnapshot();
 after.Auth.SeedAdminPassword = "changed-secret";
@@ -469,8 +474,8 @@ Check("Doi ket noi camera van la thay doi can luu", !ConfigDiff.AreEquivalent(be
 
 after.Scanner.TcpPort++;
 diff = ConfigDiff.DescribeCriticalChanges(before, after);
-Check("Doi Camera cung Scanner chi yeu cau restart Scanner",
-    diff.Count == 1 && diff.Contains("Port TCP"), string.Join(",", diff));
+Check("Doi Camera cung Scanner -> dirty, hot-apply khong restart",
+    diff.Count == 0 && !ConfigDiff.AreEquivalent(before, after), string.Join(",", diff));
 
 Console.WriteLine("\n[4b] Noi dung xac nhan chi gom thong so Camera/PLC");
 after = NewSnapshot();

@@ -24,6 +24,7 @@ public sealed class InternetStatusViewModel : ViewModelBase, IDisposable
     }
 
     public int Level => _level;
+    public bool IsEnabled => _monitor.IsEnabled;
     public bool IsReachable => _level > 0;
     public bool IsGood => _level >= 4;
     public bool IsSlow => _level is >= 1 and <= 3;
@@ -32,14 +33,17 @@ public sealed class InternetStatusViewModel : ViewModelBase, IDisposable
     public bool IsBar3Active => _level >= 3;
     public bool IsBar4Active => _level >= 4;
     public bool IsBar5Active => _level >= 5;
-    public string StatusText => !_hasSample ? "Đang kiểm tra…"
+    public string StatusText => !IsEnabled ? "Đã tắt theo cấu hình"
+        : !_hasSample ? "Đang kiểm tra…"
         : IsReachable ? $"{InternetLatencyQuality.GetLabel(_level)} · {_latency} ms"
         : "Không có phản hồi";
-    public string DetailText => IsReachable ? $"{InternetPingProbe.TargetAddress} · Mức {_level}/5"
+    public string DetailText => !IsEnabled ? "Không gửi yêu cầu mạng"
+        : IsReachable ? $"{InternetPingProbe.TargetAddress} · Mức {_level}/5"
         : InternetPingProbe.TargetAddress;
     public string AccessibleDescription => $"Internet: {StatusText}. {DetailText}";
 
-    public string ToolTipText => "Ping ICMP tới 8.8.8.8, tự cập nhật sau mỗi 5 giây; timeout 1,5 giây.\n"
+    public string ToolTipText => !IsEnabled ? "Đã tắt InternetStatus:Enabled; ứng dụng không gửi yêu cầu mạng để đo độ trễ."
+        : "Ping ICMP tới 8.8.8.8, tự cập nhật sau mỗi 5 giây; timeout 1,5 giây.\n"
         + "5/5 Rất tốt: ≤ 30 ms · 4/5 Tốt: 31–60 ms · 3/5 Trung bình: 61–100 ms\n"
         + "2/5 Yếu: 101–200 ms · 1/5 Rất yếu: > 200 ms.\n"
         + "Không có phản hồi có thể do mất mạng hoặc ICMP bị chặn. Đây là độ trễ, không phải tốc độ tải Mbps.";
@@ -58,7 +62,7 @@ public sealed class InternetStatusViewModel : ViewModelBase, IDisposable
     /// <summary>Áp dụng snapshot trên luồng UI; cũng cho phép preview các mức mà không gửi ping thật.</summary>
     public void ApplySample(InternetPingSample sample)
     {
-        if (_disposed) return;
+        if (_disposed || !IsEnabled) return;
         _hasSample = true;
         _level = sample.Level;
         _latency = IsReachable ? sample.RoundtripTimeMs : null;

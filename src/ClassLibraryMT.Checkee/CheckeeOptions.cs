@@ -13,6 +13,8 @@ namespace ClassLibraryMT.Checkee;
 /// </summary>
 public sealed class CheckeeOptions
 {
+    private readonly object _runtimePolicyGate = new();
+    private CheckeeRuntimePolicy? _runtimePolicy;
     /// <summary>Tên section cấu hình.</summary>
     public const string SectionName = "Checkee";
 
@@ -72,6 +74,28 @@ public sealed class CheckeeOptions
     /// </summary>
     public string SerialType { get; set; } = "DECLARE";
 
+    /// <summary>Captures the policy fields as one coherent value for an outbound attempt.</summary>
+    public CheckeeRuntimePolicy GetRuntimePolicy()
+    {
+        lock (_runtimePolicyGate) return _runtimePolicy ??= new(SendIntervalMs, BatchSize, SerialType);
+    }
+
+    /// <summary>Publishes validated policy fields atomically for future send cycles.</summary>
+    public void ApplyRuntimePolicy(CheckeeRuntimePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (policy.SendIntervalMs is < 100 or > 86_400_000) throw new ArgumentOutOfRangeException(nameof(policy));
+        if (policy.BatchSize is < 1 or > 500) throw new ArgumentOutOfRangeException(nameof(policy));
+        if (policy.SerialType is not ("DECLARE" or "RANDOM" or "INCREASING")) throw new ArgumentOutOfRangeException(nameof(policy));
+        lock (_runtimePolicyGate)
+        {
+            _runtimePolicy = policy;
+            SendIntervalMs = policy.SendIntervalMs;
+            BatchSize = policy.BatchSize;
+            SerialType = policy.SerialType;
+        }
+    }
+
     /// <summary>
     /// True nếu đã cấu hình đủ thông tin để gọi API Checkee.
     /// </summary>
@@ -91,3 +115,6 @@ public sealed class CheckeeOptions
     public TimeSpan ResolveTimeout() =>
         TimeSpan.FromSeconds(Math.Clamp(TimeoutSeconds, 5, 600));
 }
+
+/// <summary>A coherent snapshot of Checkee worker policy settings.</summary>
+public sealed record CheckeeRuntimePolicy(int SendIntervalMs, int BatchSize, string SerialType);

@@ -54,7 +54,7 @@ public static class SqliteLoggingServiceCollectionExtensions
                     cfg, $"{LoggingSectionName}:{SqliteSectionName}:BatchSize", o.BatchSize);
                 o.FlushIntervalMs = LogConfigReader.GetInt(
                     cfg, $"{LoggingSectionName}:{SqliteSectionName}:FlushIntervalMs", o.FlushIntervalMs);
-                o.PruneIntervalMs = LogConfigReader.GetInt(
+                o.PruneIntervalMs = LogConfigReader.GetLong(
                     cfg, $"{LoggingSectionName}:{SqliteSectionName}:PruneIntervalMs", o.PruneIntervalMs);
             })
             .Validate(o => !string.IsNullOrWhiteSpace(o.Path), "Logging:Sqlite:Path khong duoc de trong.")

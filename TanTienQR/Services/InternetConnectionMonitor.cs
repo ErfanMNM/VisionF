@@ -77,16 +77,20 @@ public sealed class InternetConnectionMonitor : IDisposable
     private readonly object _gate = new();
     private readonly IInternetPingProbe _probe;
     private readonly TimeSpan _interval;
+    private readonly bool _enabled;
     private readonly CancellationTokenSource _stop = new();
     private Task? _worker;
     private bool _disposed;
 
-    public InternetConnectionMonitor(IInternetPingProbe? probe = null, TimeSpan? interval = null)
+    public InternetConnectionMonitor(IInternetPingProbe? probe = null, TimeSpan? interval = null, bool enabled = true)
     {
         _probe = probe ?? new InternetPingProbe();
         _interval = interval ?? TimeSpan.FromSeconds(5);
+        _enabled = enabled;
         if (_interval <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(interval));
     }
+
+    public bool IsEnabled => _enabled;
 
     public event Action<InternetPingSample>? SampleReceived;
 
@@ -100,7 +104,7 @@ public sealed class InternetConnectionMonitor : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed || _worker is not null) return;
+            if (!_enabled || _disposed || _worker is not null) return;
             var token = _stop.Token;
             _worker = Task.Run(() => RunAsync(token));
         }

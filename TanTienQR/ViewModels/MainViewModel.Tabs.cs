@@ -220,7 +220,7 @@ internal partial class MainViewModel
     public bool CanEditConfig => _session.Can(Permission.EditConfig);
 
     /// <summary>True khi người dùng có quyền mở tab Lịch sử.</summary>
-    public bool CanViewHistory => _session.Can(Permission.ViewHistory);
+    public bool CanViewHistory => _session.Can(Permission.ViewHistory) && _historyView.IsHistoryEnabled;
 
     /// <summary>True khi người dùng có quyền mở tab Chỉnh PLC.</summary>
     public bool CanEditPlc => _session.Can(Permission.EditConfig);

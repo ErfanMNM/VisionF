@@ -6,3 +6,5 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("ManualActivationUiTests")]
 
 [assembly: InternalsVisibleTo("CameraHotApplyTests")]
+[assembly: InternalsVisibleTo("RuntimePolicyTests")]
+[assembly: InternalsVisibleTo("ConfigUiTests")]

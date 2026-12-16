@@ -16,6 +16,7 @@ namespace ClassLibraryMT.Logging;
 public sealed class SqliteLoggerProvider : ILoggerProvider
 {
     private readonly SqliteLogWriter _writer;
+    private readonly SqliteLoggingOptions _options;
     private volatile LogLevel _minLevel;
 
     /// <summary>
@@ -26,7 +27,9 @@ public sealed class SqliteLoggerProvider : ILoggerProvider
     public SqliteLoggerProvider(SqliteLogWriter writer, IOptions<SqliteLoggingOptions> options)
     {
         _writer = writer;
-        _minLevel = options.Value.MinLevel;
+        _options = options.Value;
+        _minLevel = _options.GetRuntimePolicy().MinLevel;
+        _options.RuntimePolicyChanged += OnRuntimePolicyChanged;
     }
 
     /// <summary>
@@ -38,9 +41,12 @@ public sealed class SqliteLoggerProvider : ILoggerProvider
     /// <summary>Applies the minimum log level to loggers created before this update.</summary>
     public void ApplyMinLevel(LogLevel minLevel) => _minLevel = minLevel;
 
+    private void OnRuntimePolicyChanged() => ApplyMinLevel(_options.GetRuntimePolicy().MinLevel);
+
     /// <summary>Giải phóng tài nguyên (không cần làm gì thêm).</summary>
     public void Dispose()
     {
+        _options.RuntimePolicyChanged -= OnRuntimePolicyChanged;
         // Worker được dispose bởi DI container (đăng ký singleton).
     }
 

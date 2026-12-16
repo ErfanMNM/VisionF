@@ -20,12 +20,16 @@ public interface IHandheldScannerTransport : IDisposable
 /// </summary>
 public sealed class HandheldScannerService : IDisposable
 {
-    private readonly HandheldOptions _options;
+    private HandheldOptionsSnapshot _options;
     private readonly ILogger<HandheldScannerService> _logger;
     private readonly ScanIntakeGate _intake;
     private readonly Func<HandheldOptions, IHandheldScannerTransport> _transportFactory;
     private readonly object _gate = new();
+    private readonly SemaphoreSlim _reconfigureGate = new(1, 1);
     private Session? _session;
+    private Task _sessionTask = Task.CompletedTask;
+    private bool _activationRequested;
+    private bool _reconfiguring;
     private bool _disposed;
     private string _statusText = "Chưa bật";
 
@@ -44,7 +48,7 @@ public sealed class HandheldScannerService : IDisposable
         ILogger<HandheldScannerService> logger, ScanIntakeGate intake,
         Func<HandheldOptions, IHandheldScannerTransport> transportFactory)
     {
-        _options = options.Value;
+        _options = HandheldOptionsSnapshot.From(options.Value);
         _logger = logger;
         _intake = intake;
         _transportFactory = transportFactory;
@@ -52,15 +56,14 @@ public sealed class HandheldScannerService : IDisposable
 
     public void Activate()
     {
-        Session session;
         lock (_gate)
         {
-            if (_disposed || _session is not null) return;
-            session = new Session();
-            _session = session;
+            if (_disposed) return;
+            _activationRequested = true;
+            if (_reconfiguring || _session is not null) return;
+            StartSessionLocked();
         }
-        UpdateStatus(session, _options.Enabled ? "Đang kết nối tay quét..." : "Không có tay quét");
-        _ = Task.Run(() => RunSessionAsync(session));
+        PublishStatus();
     }
 
     public void Deactivate()
@@ -68,6 +71,7 @@ public sealed class HandheldScannerService : IDisposable
         Session? session;
         lock (_gate)
         {
+            _activationRequested = false;
             session = _session;
             _session = null;
             Volatile.Write(ref _statusText, "Chưa bật");
@@ -76,23 +80,179 @@ public sealed class HandheldScannerService : IDisposable
         PublishStatus();
     }
 
+    /// <summary>
+    /// Replaces scanner settings as one serialized lifecycle transition. An active
+    /// transport is cancelled and fully unwound before the next session can start.
+    /// The config page normally reaches this method while inactive; supporting the
+    /// active case also keeps direct consumers and rapid navigation race-safe.
+    /// </summary>
+    public async Task ApplyConfigurationAsync(HandheldOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var replacement = HandheldOptionsSnapshot.From(options);
+        await _reconfigureGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var transitionStarted = false;
+        var previousOptions = default(HandheldOptionsSnapshot);
+        Session? replacementSession = null;
+        Task replacementTask = Task.CompletedTask;
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Session? previousSession;
+            Task previousTask;
+            lock (_gate)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                if (_options == replacement) return;
+                previousOptions = _options;
+                transitionStarted = true;
+                _reconfiguring = true;
+                previousSession = _session;
+                _session = null;
+                Volatile.Write(ref _statusText, "Chưa bật");
+                previousTask = _sessionTask;
+            }
+
+            previousSession?.Close();
+            PublishStatus();
+
+            // Once the old session has been cancelled, cleanup must finish before
+            // replacing its snapshot or creating another transport. Do not let a
+            // caller cancellation leave the service stuck between configurations.
+            await previousTask.ConfigureAwait(false);
+
+            lock (_gate)
+            {
+                if (_disposed) return;
+                _options = replacement;
+                _reconfiguring = false;
+                if (_activationRequested && _session is null) StartSessionLocked();
+                replacementSession = _session;
+                replacementTask = _sessionTask;
+            }
+            PublishStatus();
+
+            // A reconnect is part of applying the snapshot. Surface open/factory
+            // failures to the config transaction so it can retain pending state.
+            // Deactivation during the transition cancels startup by intent and is
+            // still a successful configuration update.
+            if (replacementSession is not null)
+            {
+                try { await replacementSession.Started.Task.WaitAsync(cancellationToken).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (replacementSession.Started.Task.IsCanceled) { }
+            }
+        }
+        catch (Exception applyError) when (transitionStarted)
+        {
+            Session? failedSession;
+            lock (_gate)
+            {
+                failedSession = ReferenceEquals(_session, replacementSession) ? _session : null;
+                if (failedSession is not null)
+                {
+                    _session = null;
+                    Volatile.Write(ref _statusText, "Chưa bật");
+                }
+                _reconfiguring = true;
+            }
+
+            failedSession?.Close();
+            if (failedSession is not null)
+                await replacementTask.ConfigureAwait(false);
+
+            Session? rollbackSession;
+            lock (_gate)
+            {
+                _options = previousOptions;
+                _reconfiguring = false;
+                if (!_disposed && _activationRequested && _session is null) StartSessionLocked();
+                rollbackSession = _session;
+            }
+            PublishStatus();
+
+            Exception? rollbackError = null;
+            if (rollbackSession is not null)
+            {
+                try
+                {
+                    await rollbackSession.Started.Task.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (rollbackSession.Started.Task.IsCanceled) { }
+                catch (Exception ex) { rollbackError = ex; }
+            }
+
+            if (rollbackError is not null)
+                throw new AggregateException("Scanner configuration failed and the prior scanner session could not be restored.",
+                    applyError, rollbackError);
+            throw;
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                if (_reconfiguring)
+                {
+                    _reconfiguring = false;
+                    if (!_disposed && _activationRequested && _session is null) StartSessionLocked();
+                }
+            }
+            _reconfigureGate.Release();
+        }
+    }
+
     /// <summary>Compatibility alias; application startup must not call this.</summary>
     public void Start() => Activate();
     public void Stop() => Deactivate();
+
+    private void StartSessionLocked()
+    {
+        var session = new Session(_options);
+        var previousTask = _sessionTask;
+        _session = session;
+        Volatile.Write(ref _statusText, session.Options.Enabled ? "Đang kết nối tay quét..." : "Không có tay quét");
+        _sessionTask = Task.Run(async () =>
+        {
+            try
+            {
+                // Deactivate is intentionally synchronous for tab navigation.
+                // Chaining here ensures its async read loop has unwound before a
+                // quick leave/return can open another COM/TCP transport.
+                await previousTask.ConfigureAwait(false);
+                lock (_gate)
+                {
+                    if (_disposed || !ReferenceEquals(_session, session))
+                    {
+                        session.Started.TrySetCanceled();
+                        return;
+                    }
+                }
+                await RunSessionAsync(session).ConfigureAwait(false);
+            }
+            finally
+            {
+                if (!session.IsCompleted) session.Complete();
+            }
+        });
+    }
 
     private async Task RunSessionAsync(Session session)
     {
         var ct = session.Cancellation.Token;
         try
         {
-            if (!_options.Enabled) return;
+            if (!session.Options.Enabled)
+            {
+                session.Started.TrySetResult(true);
+                return;
+            }
             ct.ThrowIfCancellationRequested();
-            var transport = _transportFactory(_options);
+            var transport = _transportFactory(session.Options.ToOptions());
             if (!session.SetTransport(transport)) return;
             await transport.OpenAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            UpdateStatus(session, _options.Mode == HandheldMode.Serial
-                ? $"Đã kết nối {_options.ComPort}" : $"Đã kết nối {_options.TcpHost}:{_options.TcpPort}");
+            session.Started.TrySetResult(true);
+            UpdateStatus(session, session.Options.Mode == HandheldMode.Serial
+                ? $"Đã kết nối {session.Options.ComPort}" : $"Đã kết nối {session.Options.TcpHost}:{session.Options.TcpPort}");
 
             var frames = new HandheldFrameDecoder();
             var buffer = new byte[1024];
@@ -115,9 +275,13 @@ public sealed class HandheldScannerService : IDisposable
             }
             UpdateStatus(session, "Không có tay quét");
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            session.Started.TrySetCanceled(ct);
+        }
         catch (Exception ex)
         {
+            session.Started.TrySetException(ex);
             if (!ct.IsCancellationRequested)
             {
                 UpdateStatus(session, "Không có tay quét");
@@ -163,7 +327,11 @@ public sealed class HandheldScannerService : IDisposable
         private readonly object _gate = new();
         private IHandheldScannerTransport? _transport;
         private bool _closed;
+        public Session(HandheldOptionsSnapshot options) => Options = options;
+        public HandheldOptionsSnapshot Options { get; }
         public CancellationTokenSource Cancellation { get; } = new();
+        public TaskCompletionSource<bool> Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public bool IsCompleted { get; private set; }
         public bool SetTransport(IHandheldScannerTransport transport)
         {
             lock (_gate)
@@ -190,8 +358,24 @@ public sealed class HandheldScannerService : IDisposable
         public void Complete()
         {
             Close();
+            Started.TrySetCanceled();
+            IsCompleted = true;
             lock (_gate) Cancellation.Dispose();
         }
+    }
+
+    private readonly record struct HandheldOptionsSnapshot(
+        bool Enabled, HandheldMode Mode, string TcpHost, int TcpPort, string ComPort, int BaudRate)
+    {
+        public static HandheldOptionsSnapshot From(HandheldOptions options) => new(
+            options.Enabled, options.Mode, options.TcpHost?.Trim() ?? string.Empty,
+            options.TcpPort, options.ComPort?.Trim() ?? string.Empty, options.BaudRate);
+
+        public HandheldOptions ToOptions() => new()
+        {
+            Enabled = Enabled, Mode = Mode, TcpHost = TcpHost, TcpPort = TcpPort,
+            ComPort = ComPort, BaudRate = BaudRate,
+        };
     }
 
     private sealed class ScannerTransport : IHandheldScannerTransport

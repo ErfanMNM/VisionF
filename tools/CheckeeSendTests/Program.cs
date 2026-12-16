@@ -266,6 +266,65 @@ await using (var f=await SendTestSession.CreateAsync(enabled:false,codes:[Code("
         "LastFinished khác identity vô hiệu sticky A; không tự chọn historical B và không drain nhầm A");
 }
 
+await using (var f=await SendTestSession.CreateAsync(codes:[Code("policy-a"),Code("policy-b"),Code("policy-c")]))
+{
+    var updated = new CheckeeRuntimePolicy(250, 2, "RANDOM");
+    await f.Worker.ApplyRuntimePolicyAsync(updated);
+    await f.AddAsync(Code("policy-a")); await f.AddAsync(Code("policy-b")); await f.AddAsync(Code("policy-c"));
+    Check(await f.Worker.SendPendingAsync() == 2, "Policy Checkee cập nhật trên worker đang chạy giới hạn batch kế tiếp");
+    var payload = f.Http.Payloads.Single();
+    Check(payload.GetProperty("type").GetString() == "RANDOM"
+        && payload.GetProperty("serialNumbers").GetArrayLength() == 2,
+        "Lượt gửi sau apply dùng serialType và batch size mới trong cùng process");
+    Check(f.Options.GetRuntimePolicy() == updated, "Snapshot policy Checkee được publish coherent cho chu kỳ tiếp theo");
+}
+
+await using (var f=await SendTestSession.CreateAsync(codes:[Code("interval-first"),Code("interval-second"),Code("interval-third")]))
+{
+    await f.AddAsync(Code("interval-first"));
+    f.Http.ActivationStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    await f.Worker.StartAsync(CancellationToken.None);
+    await f.Http.ActivationStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    var deadline = DateTime.UtcNow.AddSeconds(5);
+    while ((await f.RowsAsync()).Count(row => row.SendStatus == ScanSendStatuses.Sent) != 1)
+    {
+        if (DateTime.UtcNow > deadline) throw new TimeoutException("Initial worker send did not finish.");
+        await Task.Delay(10);
+    }
+    // Worker đang đợi chu kỳ 24 giờ từ options đã bind, không gửi do AddAsync.
+    await f.AddAsync(Code("interval-second"));
+    f.Http.ActivationStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    await f.Worker.ApplyRuntimePolicyAsync(new(100, 1, "RANDOM"));
+    await f.Http.ActivationStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    Check(true, "SendIntervalMs mới đánh thức worker đang chờ chu kỳ cũ 24 giờ");
+    await f.Worker.StopAsync(CancellationToken.None);
+}
+
+await using (var f=await SendTestSession.CreateAsync(codes:[Code("flight-a"),Code("flight-b"),Code("flight-c")]))
+{
+    await f.Worker.ApplyRuntimePolicyAsync(new(60000, 2, "DECLARE"));
+    await f.AddAsync(Code("flight-a")); await f.AddAsync(Code("flight-b")); await f.AddAsync(Code("flight-c"));
+    f.Http.ActivationStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    f.Http.AllowActivation = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    var inFlight = f.Worker.SendPendingAsync();
+    await f.Http.ActivationStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    var nextPolicy = new CheckeeRuntimePolicy(100, 1, "RANDOM");
+    var applying = f.Worker.ApplyRuntimePolicyAsync(nextPolicy, true);
+    await Task.Delay(50);
+    Check(!applying.IsCompleted && f.Options.GetRuntimePolicy().SerialType == "DECLARE",
+        "Apply policy Checkee chờ transaction HTTP/audit đang chạy hoàn tất");
+    f.Http.AllowActivation.SetResult();
+    Check(await inFlight == 2, "Lượt đang chạy vẫn hoàn tất batch 2 theo policy cũ");
+    await applying.WaitAsync(TimeSpan.FromSeconds(5));
+    Check(f.Http.Payloads[0].GetProperty("type").GetString() == "DECLARE",
+        "HTTP đang chạy không bị đổi SerialType giữa lượt");
+    Check(await f.Worker.SendPendingAsync() == 1
+        && f.Http.Payloads[1].GetProperty("type").GetString() == "RANDOM",
+        "Lượt kế tiếp dùng policy mới sau khi hoàn tất apply");
+    await f.Worker.ApplyRuntimePolicyAsync(new(60000, 2, "DECLARE"), false);
+    Check(!f.Worker.SendingEnabled && !f.Options.Enabled, "Apply đồng bộ Enabled với policy trên cùng worker/options");
+}
+
 Console.WriteLine($"Đạt {checks} assertions Checkee PO identity, runtime, audit, outbox, lịch sử và HTTP giả; chỉ DB sandbox.");
 
 sealed class SendTestSession : IAsyncDisposable

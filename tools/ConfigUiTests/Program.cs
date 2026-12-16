@@ -5,6 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using ClassLibraryMT.Checkee;
+using ClassLibraryMT.Auth;
+using ClassLibraryMT.Logging;
+using ClassLibraryMT.Scans;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -16,8 +20,11 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TanTienQR;
 using TanTienQR.Services;
 using TanTienQR.ViewModels;
@@ -88,6 +95,7 @@ if (args.Contains("--confirmation-only"))
 // Sandbox rieng cho test: config goc + thu muc ghi rieng
 // ---------------------------------------------------------------
 var root = Path.Combine(AppContext.BaseDirectory, "config-ui-test");
+var configPath = Path.Combine(root, "appsettings.json");
 if (Directory.Exists(root))
 {
     Directory.Delete(root, true);
@@ -130,6 +138,15 @@ builder.Services.AddTanTienServices(builder.Configuration);
 // Thay coordinator thật để test không đổi kết nối camera/PLC trên máy.
 var deviceApplier = new FakeDeviceConfigurationApplier();
 builder.Services.AddSingleton<IDeviceConfigurationApplier>(deviceApplier);
+var scannerTransports = new System.Collections.Concurrent.ConcurrentQueue<(HandheldOptions Options, ConfigScannerTransport Transport)>();
+builder.Services.Replace(ServiceDescriptor.Singleton<HandheldScannerService>(sp => new(
+    sp.GetRequiredService<IOptions<HandheldOptions>>(), NullLogger<HandheldScannerService>.Instance,
+    sp.GetRequiredService<ScanIntakeGate>(), options =>
+    {
+        var transport = new ConfigScannerTransport { FailOpen = options.ComPort == "FAIL" };
+        scannerTransports.Enqueue((options, transport));
+        return transport;
+    })));
 using var host = builder.Build();
 
 var services = host.Services;
@@ -157,6 +174,17 @@ void CompleteUiTask(Task task)
     if (!task.IsCompleted) throw new TimeoutException("Lenh UI khong hoan tat trong 20 giay.");
     task.GetAwaiter().GetResult();
     Dispatcher.UIThread.RunJobs();
+}
+
+void WaitUntil(Func<bool> condition, string operation)
+{
+    var deadline = Environment.TickCount64 + 10000;
+    while (!condition() && Environment.TickCount64 < deadline)
+    {
+        Dispatcher.UIThread.RunJobs();
+        Thread.Sleep(5);
+    }
+    if (!condition()) throw new TimeoutException($"Timed out while waiting for {operation}.");
 }
 
 void ExecOn(object target, string commandProp)
@@ -213,6 +241,12 @@ object FieldOf(object target, string jsonPath)
 object? FieldValue(object target, string jsonPath) =>
     FieldOf(target, jsonPath).GetType().GetProperty("Value")!.GetValue(FieldOf(target, jsonPath));
 
+string SavedScannerMode()
+{
+    using var document = JsonDocument.Parse(File.ReadAllText(configPath));
+    return document.RootElement.GetProperty("Scanner").GetProperty("Mode").GetString()!;
+}
+
 void SetField(object target, string jsonPath, object? value)
 {
     var field = FieldOf(target, jsonPath);
@@ -237,6 +271,14 @@ IHost RestartHost(string basePath)
     b.Logging.SetMinimumLevel(LogLevel.Error);
     b.Services.AddTanTienServices(b.Configuration);
     b.Services.AddSingleton<IDeviceConfigurationApplier>(new FakeDeviceConfigurationApplier());
+    b.Services.Replace(ServiceDescriptor.Singleton<HandheldScannerService>(sp => new(
+        sp.GetRequiredService<IOptions<HandheldOptions>>(), NullLogger<HandheldScannerService>.Instance,
+        sp.GetRequiredService<ScanIntakeGate>(), options =>
+        {
+            var transport = new ConfigScannerTransport { FailOpen = options.ComPort == "FAIL" };
+            scannerTransports.Enqueue((options, transport));
+            return transport;
+        })));
     return b.Build();
 }
 
@@ -273,8 +315,34 @@ Check("Nut Luu bi khoa khi khong co thay doi", (bool?)Get("CanSave") == false);
 var sectionCount = ((IEnumerable)vmType.GetProperty("Sections",
     BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(vm)!).Cast<object>().Count();
 Check("Form co nhieu section (sinh dong)", sectionCount >= 9, "sections=" + sectionCount);
-Check("Form co day du field (sinh dong)", AllFieldsOf(vm).Cast<object>().Count() >= 40,
+Check("Schema co dung 90 field (sinh dong)", AllFieldsOf(vm).Cast<object>().Count() == 90,
     "fields=" + AllFieldsOf(vm).Cast<object>().Count());
+var tabs = ((IEnumerable)vmType.GetProperty("Tabs",
+    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(vm)!).Cast<object>().ToArray();
+var tabTitles = tabs.Select(tab => (string)tab.GetType().GetProperty("Title")!.GetValue(tab)!).ToArray();
+Check("Co du 5 tab dung thu tu", tabTitles.SequenceEqual(new[]
+    { "Thiết bị", "Dịch vụ & tích hợp", "Máy in", "Lưu trữ & lịch sử", "Bảo mật & license" }));
+var tabFieldPaths = tabs.SelectMany(tab => ((IEnumerable)tab.GetType().GetProperty("Sections")!.GetValue(tab)!)
+    .Cast<object>().SelectMany(section => ((IEnumerable)section.GetType().GetProperty("Fields")!.GetValue(section)!)
+        .Cast<object>().Select(field => (string)field.GetType().GetProperty("JsonPath")!.GetValue(field)!))).ToArray();
+var allFieldPaths = AllFieldsOf(vm).Cast<object>()
+    .Select(field => (string)field.GetType().GetProperty("JsonPath")!.GetValue(field)!).ToArray();
+Check("Cac tab chua moi field dung mot lan", tabFieldPaths.Length == allFieldPaths.Length
+    && tabFieldPaths.OrderBy(path => path).SequenceEqual(allFieldPaths.OrderBy(path => path)));
+var scannerFields = AllFieldsOf(vm).Where(field =>
+    ((string)field.GetType().GetProperty("JsonPath")!.GetValue(field)!).StartsWith("Scanner:", StringComparison.Ordinal)).ToArray();
+Check("Ca 6 truong Scanner deu hot, khong can restart", scannerFields.Length == 6
+    && scannerFields.All(field => !(bool)field.GetType().GetProperty("RequiresRestart")!.GetValue(field)!));
+var printerTab = tabs.Single(tab => (string)tab.GetType().GetProperty("Title")!.GetValue(tab)! == "Máy in");
+var printerPaths = ((IEnumerable)printerTab.GetType().GetProperty("Sections")!.GetValue(printerTab)!).Cast<object>()
+    .SelectMany(section => ((IEnumerable)section.GetType().GetProperty("Fields")!.GetValue(section)!).Cast<object>())
+    .Select(field => (string)field.GetType().GetProperty("JsonPath")!.GetValue(field)!).ToArray();
+Check("Tab May in gom ca Print va Print Remote", printerPaths.Length == 17
+    && printerPaths.Count(path => path.StartsWith("Print:Remote:", StringComparison.Ordinal)) == 7
+    && printerPaths.All(path => path.StartsWith("Print:", StringComparison.Ordinal)));
+Check("Khong hien section cha Logging rong", ((IEnumerable)vmType.GetProperty("Sections")!
+    .GetValue(vm)!).Cast<object>().All(section => (string)section.GetType().GetProperty("Key")!.GetValue(section)! != "Logging"));
+Check("Mac dinh chon tab Thiet bi", (string?)Get("SelectedTab")?.GetType().GetProperty("Title")!.GetValue(Get("SelectedTab")) == "Thiết bị");
 
 // ---------------------------------------------------------------
 // [2] Sua 1 o -> dirty
@@ -303,7 +371,6 @@ Check("Sau Hoan tac: Timeout ve lai gia tri cu", (int?)FieldValue(vm, "Plc:Timeo
 // ---------------------------------------------------------------
 Console.WriteLine("\n[4] Camera/PLC: khong doi, huy va xac nhan ap dung nong");
 
-var configPath = Path.Combine(root, "appsettings.json");
 var initialFile = File.ReadAllText(configPath);
 Exec("SaveCommand");
 Check("Khong doi gi -> khong hoi xac nhan", confirmationCount == 0);
@@ -370,36 +437,119 @@ Check("Hoan tac khong tu tao banner restart Camera/PLC", (bool?)Get("RestartRequ
 Check("Luu xong roi Hoan tac: khong co thay doi chua luu", (bool?)Get("HasUnsavedChanges") == false);
 
 // ---------------------------------------------------------------
-// [5] Scanner va cac muc khac van can restart, khong mat qua lan luu sau
+// [5] Scanner reconnect hot; pending restart cua queue duoc giu qua lan luu sau
 // ---------------------------------------------------------------
-Console.WriteLine("\n[5] Giu banner pending restart qua nhieu lan luu");
+Console.WriteLine("\n[5] Scanner hot va giu banner pending restart qua nhieu lan luu");
 
 var beforeOtherConfirmation = confirmationCount;
 SetField(vm, "Scanner:TcpPort", 7001);
 Exec("SaveCommand");
 Check("Doi rieng Scanner khong hoi doi ket noi Camera/PLC", confirmationCount == beforeOtherConfirmation);
-Check("Scanner van yeu cau restart", (bool?)Get("RestartRequired") == true && (bool?)Get("CanRestartNow") == true);
-Check("Banner chi ro Scanner da doi", ((string?)Get("RestartBannerText"))?.Contains("Port TCP") == true);
+Check("Scanner TCP port duoc ap dung nong, khong yeu cau restart", (bool?)Get("RestartRequired") == false);
+Check("Snapshot da luu Scanner TCP port moi", File.ReadAllText(configPath).Contains("\"TcpPort\": 7001"));
+
+var handheldScanner = services.GetRequiredService<HandheldScannerService>();
+var scannerModes = new[]
+{
+    (Name: "Serial", Expected: HandheldMode.Serial),
+    (Name: "TcpServer", Expected: HandheldMode.TcpServer),
+    (Name: "TcpClient", Expected: HandheldMode.TcpClient),
+};
+foreach (var mode in scannerModes)
+{
+    SetField(vm, "Scanner:Mode", mode.Name);
+    Exec("SaveCommand");
+    Check($"Scanner mode {mode.Name} duoc ghi dung vao JSON", SavedScannerMode() == mode.Name);
+    Invoke("Load");
+    Check($"Reload nap lai Scanner mode {mode.Name}", (string?)FieldValue(vm, "Scanner:Mode") == mode.Name);
+
+    var countBeforeActivation = scannerTransports.Count;
+    handheldScanner.Activate();
+    WaitUntil(() => scannerTransports.Count > countBeforeActivation && scannerTransports.Last().Transport.Opened,
+        $"scanner transport for {mode.Name}");
+    var openedTransport = scannerTransports.Last();
+    Check($"RuntimeConfigOptions gui dung mode {mode.Name} toi transport fake",
+        openedTransport.Options.Mode == mode.Expected);
+    handheldScanner.Deactivate();
+    WaitUntil(() => openedTransport.Transport.Disposed, $"scanner {mode.Name} transport disposal");
+
+    // Tạo host mới để xác minh cold-start IConfiguration binder -> IOptions -> transport.
+    var beforeColdStart = scannerTransports.Count;
+    using var coldHost = RestartHost(root);
+    var coldScanner = coldHost.Services.GetRequiredService<HandheldScannerService>();
+    coldScanner.Activate();
+    WaitUntil(() => scannerTransports.Count > beforeColdStart && scannerTransports.Last().Transport.Opened,
+        $"cold-start scanner transport for {mode.Name}");
+    var coldTransport = scannerTransports.Last();
+    Check($"Cold-start binder gui dung mode {mode.Name} toi transport fake",
+        coldTransport.Options.Mode == mode.Expected);
+    coldScanner.Deactivate();
+    WaitUntil(() => coldTransport.Transport.Disposed, $"cold-start scanner {mode.Name} transport disposal");
+}
+
+// Một mode lạ cùng Enabled=false vẫn phải bị chặn trước persist/runtime dispatch.
+var lastValidMode = SavedScannerMode();
+var stableFileBeforeInvalidMode = File.ReadAllText(configPath);
+var countBeforeInvalidModeSession = scannerTransports.Count;
+handheldScanner.Activate();
+WaitUntil(() => scannerTransports.Count > countBeforeInvalidModeSession && scannerTransports.Last().Transport.Opened,
+    "active scanner before invalid mode save");
+var transportBeforeInvalidMode = scannerTransports.Last();
+var stableTransportCount = scannerTransports.Count;
+SetField(vm, "Scanner:Mode", "TcpRelay");
+SetField(vm, "Scanner:Enabled", false);
+Exec("SaveCommand");
+Check("Mode la khi Scanner tat khong duoc ghi JSON", File.ReadAllText(configPath) == stableFileBeforeInvalidMode);
+Check("Mode la khi Scanner tat gan loi dung field va chon tab Thiet bi",
+    (string?)FieldValue(vm, "Scanner:Mode") == "TcpRelay"
+    && (bool)FieldOf(vm, "Scanner:Mode").GetType().GetProperty("HasError")!.GetValue(FieldOf(vm, "Scanner:Mode"))!
+    && ((string?)FieldOf(vm, "Scanner:Mode").GetType().GetProperty("Error")!.GetValue(FieldOf(vm, "Scanner:Mode")))?.Contains("Serial, TcpServer hoặc TcpClient", StringComparison.Ordinal) == true
+    && (string?)Get("SelectedTab")?.GetType().GetProperty("Title")!.GetValue(Get("SelectedTab")) == "Thiết bị");
+Check("Mode la khi Scanner tat khong dispatch runtime hay dong transport dang chay",
+    scannerTransports.Count == stableTransportCount && handheldScanner.IsActive
+    && !transportBeforeInvalidMode.Transport.Disposed);
+
+var invalidRuntimeSnapshot = new AppConfigSnapshot();
+invalidRuntimeSnapshot.Scanner.Enabled = false;
+invalidRuntimeSnapshot.Scanner.Mode = "TcpRelay";
+var runtimeConfigType = typeof(TanTienQR.App).Assembly.GetType("TanTienQR.Services.RuntimeConfigOptions")!;
+var runtimeConfig = services.GetRequiredService(runtimeConfigType);
+var applyLive = (Task)runtimeConfigType.GetMethod("ApplyLiveAsync")!.Invoke(runtimeConfig,
+    new object?[] { invalidRuntimeSnapshot, CancellationToken.None })!;
+var runtimeRejectedInvalidMode = false;
+try { CompleteUiTask(applyLive); }
+catch (InvalidOperationException ex) { runtimeRejectedInvalidMode = ex.Message.Contains("Scanner:Mode", StringComparison.Ordinal); }
+Check("RuntimeConfigOptions fail ro rang khi nhan mode khong ho tro", runtimeRejectedInvalidMode
+    && handheldScanner.IsActive && !transportBeforeInvalidMode.Transport.Disposed);
+Invoke("Load");
+Check("Reload khoi phuc mode hop le sau validation loi", (string?)FieldValue(vm, "Scanner:Mode") == lastValidMode);
+handheldScanner.Deactivate();
+WaitUntil(() => transportBeforeInvalidMode.Transport.Disposed, "invalid-mode test scanner cleanup");
+
+SetField(vm, "Scans:QueueCapacity", 20001);
+Exec("SaveCommand");
+Check("Queue capacity yeu cau restart", (bool?)Get("RestartRequired") == true && (bool?)Get("CanRestartNow") == true);
+Check("Banner chi ro queue capacity", ((string?)Get("RestartBannerText"))?.Contains("Dung lượng hàng đợi") == true);
 
 SetField(vm, "Logging:Sqlite:RetentionDays", 31);
 Exec("SaveCommand");
-Check("Luu muc khac khong xoa banner Scanner chua ap dung",
+Check("Luu policy khac khong xoa banner queue dang cho restart",
     (bool?)Get("RestartRequired") == true
-    && ((string?)Get("RestartBannerText"))?.Contains("Port TCP") == true
-    && ((string?)Get("RestartBannerText"))?.Contains("Số ngày lưu log") == true);
+    && ((string?)Get("RestartBannerText"))?.Contains("Dung lượng hàng đợi") == true
+    && ((string?)Get("RestartBannerText"))?.Contains("Số ngày lưu log") != true);
 
 SetField(vm, "Plc:Ip", "192.168.9.10");
 var beforeMixedConfirmation = confirmationCount;
 Exec("SaveCommand");
-Check("Luu PLC trong khi Scanner pending van xac nhan dung mot lan",
+Check("Luu PLC trong khi queue pending van xac nhan dung mot lan",
     confirmationCount == beforeMixedConfirmation + 1);
 Check("Lan ap dung sau dung runtime PLC da ap dung lan truoc",
     deviceApplier.LastRunning?.Plc.Ip == "192.168.9.9");
-Check("Coordinator khong danh dau Scanner da chay theo ban da luu",
-    deviceApplier.LastRunning?.Scanner.TcpPort == 6999);
-Check("Hot-apply PLC khong xoa banner muc khac",
+Check("Coordinator nhan snapshot Scanner da ap dung nong",
+    deviceApplier.LastRunning?.Scanner.TcpPort == 7001);
+Check("Hot-apply PLC khong xoa banner queue pending",
     (bool?)Get("RestartRequired") == true
-    && ((string?)Get("RestartBannerText"))?.Contains("Port TCP") == true
+    && ((string?)Get("RestartBannerText"))?.Contains("Dung lượng hàng đợi") == true
     && ((string?)Get("RestartBannerText"))?.Contains("IP PLC") != true);
 SetField(vm, "Plc:TimeoutMs", 3333);
 Exec("ResetCommand");
@@ -448,17 +598,102 @@ restarted.Dispose();
 Console.WriteLine("\n[6b] Ap dung ket noi that bai khong commit file/baseline");
 var beforeFailureFile = File.ReadAllText(configPath);
 var beforeFailurePersist = deviceApplier.PersistCount;
+var checkeeOptions = services.GetRequiredService<IOptions<CheckeeOptions>>().Value;
+var beforeFailureCheckeePolicy = checkeeOptions.GetRuntimePolicy();
 deviceApplier.Failure = new IOException("Mo phong ket noi moi that bai.");
 SetField(vm, "Plc:Ip", "192.168.9.11");
+SetField(vm, "Checkee:SendIntervalMs", beforeFailureCheckeePolicy.SendIntervalMs + 500);
 Exec("SaveCommand");
 Check("Ap dung loi -> file cu duoc giu nguyen", File.ReadAllText(configPath) == beforeFailureFile);
 Check("Ap dung loi -> chua goi persist", deviceApplier.PersistCount == beforeFailurePersist);
+Check("Ap dung loi -> rollback policy Checkee trong process",
+    checkeeOptions.GetRuntimePolicy() == beforeFailureCheckeePolicy);
 Check("Ap dung loi -> form van dirty va co thong bao loi",
     (bool?)Get("IsDirty") == true && (bool?)Get("HasErrorMessage") == true);
 deviceApplier.Failure = null;
 Exec("ResetCommand");
 Check("Hoan tac sau apply loi khong nhan target loi lam baseline",
     (string?)FieldValue(vm, "Plc:Ip") == "192.168.9.10");
+
+Console.WriteLine("\n[6c] Save dispatch policy va Web trong cung process");
+var authOptions = services.GetRequiredService<IOptions<AuthOptions>>().Value;
+var logOptions = services.GetRequiredService<IOptions<SqliteLoggingOptions>>().Value;
+var historyOptions = services.GetRequiredService<IOptions<LoggingHistoryOptions>>().Value;
+var scanOptions = services.GetRequiredService<IOptions<ScanStoreOptions>>().Value;
+var liveMainType = typeof(App).Assembly.GetType("TanTienQR.ViewModels.MainViewModel")!;
+var liveMain = services.GetRequiredService(liveMainType);
+object? MainGet(string name) => liveMainType.GetProperty(name)!.GetValue(liveMain);
+liveMainType.GetProperty("CurrentSection")!.SetValue(liveMain, TanTienQR.Models.AppSection.Production);
+SetField(vm, "Checkee:Enabled", false);
+SetField(vm, "Checkee:SendIntervalMs", 333);
+SetField(vm, "Checkee:BatchSize", 2);
+SetField(vm, "Checkee:SerialType", "RANDOM");
+SetField(vm, "Auth:MaxFailedAttempts", 3);
+SetField(vm, "Auth:LockoutMinutes", 7);
+SetField(vm, "Auth:Pbkdf2Iterations", 12000);
+SetField(vm, "Logging:Sqlite:MinLevel", "Error");
+SetField(vm, "Logging:Sqlite:BatchSize", 2);
+SetField(vm, "Logging:Sqlite:FlushIntervalMs", 77);
+SetField(vm, "Logging:Sqlite:PruneIntervalMs", 31_536_000_000L);
+SetField(vm, "Logging:History:Enabled", false);
+SetField(vm, "Logging:History:PageSize", 3);
+SetField(vm, "Scans:BatchSize", 3);
+SetField(vm, "Scans:FlushIntervalMs", 88);
+SetField(vm, "Scans:RetentionDays", 7);
+SetField(vm, "Scans:PruneIntervalMs", 31_536_000_000L);
+SetField(vm, "Web:Url", "https://runtime.checkee.vn");
+Exec("SaveCommand");
+Check("Save dispatch Checkee policy va enable vao options chung",
+    checkeeOptions.GetRuntimePolicy() == new CheckeeRuntimePolicy(333, 2, "RANDOM") && !checkeeOptions.Enabled);
+Check("Save dispatch Auth policy vao options chung", authOptions.GetRuntimePolicy() == new AuthRuntimePolicy(3, 7, 12000));
+Check("Save dispatch Logging policy bao gom long interval", logOptions.GetRuntimePolicy() == new SqliteLoggingRuntimePolicy(LogLevel.Error, 31, true, 2, 77, 31_536_000_000L));
+Check("Save dispatch History policy", historyOptions.GetRuntimePolicy() == new LoggingHistoryRuntimePolicy(false, 3));
+Check("Save dispatch Scans policy", scanOptions.GetRuntimePolicy() == new ScanStoreRuntimePolicy(3, 88, 7, 31_536_000_000L));
+Check("Save URL doi MainViewModel/WebSource da ton tai", (string?)MainGet("WebUrl") == "https://runtime.checkee.vn"
+    && ((Uri?)MainGet("WebSource"))?.Host == "runtime.checkee.vn");
+Check("Hot policy khong xoa queue pending restart", (bool?)Get("RestartRequired") == true
+    && ((string?)Get("RestartBannerText"))?.Contains("Dung lượng hàng đợi") == true
+    && ((string?)Get("RestartBannerText"))?.Contains("Số ngày lưu") != true);
+SetField(vm, "Web:Enabled", false);
+Exec("SaveCommand");
+Check("Save disable Web cap nhat VM va dieu huong about blank", (bool?)MainGet("IsWebEnabled") == false
+    && ((Uri?)MainGet("WebSource"))?.AbsoluteUri == "about:blank");
+SetField(vm, "Web:Enabled", true);
+SetField(vm, "Web:Url", "https://runtime2.checkee.vn");
+Exec("SaveCommand");
+Check("Save bat lai Web dang mo nap URL moi", (bool?)MainGet("IsWebEnabled") == true
+    && ((Uri?)MainGet("WebSource"))?.Host == "runtime2.checkee.vn");
+
+var beforePersistFailure = File.ReadAllText(configPath);
+var beforePersistLogPolicy = logOptions.GetRuntimePolicy();
+var logPolicyEvents = 0;
+Action countLogPolicy = () => logPolicyEvents++;
+logOptions.RuntimePolicyChanged += countLogPolicy;
+Directory.CreateDirectory(configPath + ".tmp");
+SetField(vm, "Logging:Sqlite:RetentionDays", 2);
+Exec("SaveCommand");
+Directory.Delete(configPath + ".tmp");
+logOptions.RuntimePolicyChanged -= countLogPolicy;
+Check("Persist loi khong publish retention/prune truoc commit", logPolicyEvents == 0
+    && logOptions.GetRuntimePolicy() == beforePersistLogPolicy && File.ReadAllText(configPath) == beforePersistFailure);
+Exec("ResetCommand");
+
+var oldAuthPolicy = authOptions.GetRuntimePolicy();
+var failNextPolicy = true;
+Action failPolicy = () => { if (failNextPolicy) { failNextPolicy = false; throw new IOException("Mo phong dispatch policy that bai."); } };
+historyOptions.RuntimePolicyChanged += failPolicy;
+SetField(vm, "Auth:MaxFailedAttempts", 4);
+Exec("SaveCommand");
+historyOptions.RuntimePolicyChanged -= failPolicy;
+Check("Dispatch loi sau persist giu file da luu va rollback policy cu", File.ReadAllText(configPath).Contains("\"MaxFailedAttempts\": 4")
+    && authOptions.GetRuntimePolicy() == oldAuthPolicy);
+Check("Dispatch loi bao da luu/chua ap dung va cho phep retry", (bool?)Get("HasUnsavedChanges") == false
+    && (bool?)Get("CanSave") == true && (bool?)Get("RestartRequired") == true && (bool?)Get("HasErrorMessage") == true);
+Exec("ResetCommand");
+Check("Reset khong xoa pending apply failure", (bool?)Get("CanSave") == true && (bool?)Get("RestartRequired") == true);
+Exec("SaveCommand");
+Check("Retry Save ap dung policy da luu va xoa loi runtime", authOptions.GetRuntimePolicy().MaxFailedAttempts == 4
+    && (bool?)Get("CanSave") == false && (bool?)Get("HasErrorMessage") == false);
 
 // ---------------------------------------------------------------
 // [7] Validation: IP sai -> khong luu
@@ -470,6 +705,9 @@ var fileBefore = File.ReadAllText(Path.Combine(root, "appsettings.json"));
 var beforeInvalidConfirmation = confirmationCount;
 var beforeInvalidApply = deviceApplier.ApplyCount;
 
+var servicesTab = ((IEnumerable)vmType.GetProperty("Tabs")!.GetValue(vm)!).Cast<object>()
+    .Single(tab => (string)tab.GetType().GetProperty("Title")!.GetValue(tab)! == "Dịch vụ & tích hợp");
+vmType.GetProperty("SelectedTab")!.SetValue(vm, servicesTab);
 SetField(vm, "Plc:Ip", "192.168.1.999");
 Exec("SaveCommand");
 
@@ -479,6 +717,9 @@ Check(
     "IP sai -> thong bao nhac IP",
     ((string?)Get("ConfigMessageText"))?.Contains("IP PLC") == true,
     (string?)Get("ConfigMessageText") ?? "");
+Check("Validation nhay ve tab loi va gan loi vao field",
+    (string?)Get("SelectedTab")?.GetType().GetProperty("Title")!.GetValue(Get("SelectedTab")) == "Thiết bị"
+    && FieldOf(vm, "Plc:Ip").GetType().GetProperty("Error")!.GetValue(FieldOf(vm, "Plc:Ip")) is not null);
 
 Invoke("Load");
 SetField(vm, "Camera:Port", 0);
@@ -490,6 +731,13 @@ Invoke("Load");
 SetField(vm, "Po:BaseUrl", "khong phai url");
 Exec("SaveCommand");
 Check("PO URL sai -> khong ghi file", File.ReadAllText(Path.Combine(root, "appsettings.json")) == fileBefore);
+
+Invoke("Load");
+SetField(vm, "Po:BaseUrl", "ftp://localhost:5080");
+Exec("SaveCommand");
+Check("PO URL sai scheme -> nhay toi tab va field loi",
+    (string?)Get("SelectedTab")?.GetType().GetProperty("Title")!.GetValue(Get("SelectedTab")) == "Dịch vụ & tích hợp"
+    && FieldOf(vm, "Po:BaseUrl").GetType().GetProperty("Error")!.GetValue(FieldOf(vm, "Po:BaseUrl")) is not null);
 
 Invoke("Load");
 SetField(vm, "Scanner:TcpPort", 99999);
@@ -532,13 +780,17 @@ try
     Check("Co TextBox trong form", allTextBoxes.Count > 0, "textboxes=" + allTextBoxes.Count);
 
     var secretBox = allTextBoxes.FirstOrDefault(x => x.PasswordChar != '\0');
-    Check("Truong seed password duoc che", secretBox is not null);
 
     // Cac loai control deu duoc render tu schema.
     Check("Form render ComboBox", view.GetVisualDescendants().OfType<ComboBox>().Any());
     var switches = view.GetVisualDescendants().OfType<ToggleSwitch>().ToList();
-    Check("Form render cong tac cho tat ca truong bool", switches.Count > 0
-        && switches.Count == AllFieldsOf(vm).OfType<BoolField>().Count(),
+    var currentTab = Get("SelectedTab")!;
+    var currentTabSections = ((IEnumerable)currentTab.GetType().GetProperty("Sections")!.GetValue(currentTab)!).Cast<object>();
+    var expectedVisibleBoolCount = currentTabSections.SelectMany(section =>
+        ((IEnumerable)section.GetType().GetProperty("Fields")!.GetValue(section)!).Cast<object>())
+        .Count(field => field is BoolField);
+    Check("Form render cong tac cho cac truong bool cua tab dang mo", switches.Count > 0
+        && switches.Count == expectedVisibleBoolCount,
         "switches=" + switches.Count);
     Check("Form khong con CheckBox", !view.GetVisualDescendants().OfType<CheckBox>().Any());
     Check("Cong tac co vung cham cao it nhat 44px", switches.All(toggle => toggle.Bounds.Height >= 44));
@@ -571,6 +823,66 @@ try
     numericField.IncreaseCommand.Execute(null);
     Check("Nút tăng cấu hình dùng bước của schema", Convert.ToDouble(numericField.Value) == numericField.Minimum + numericField.Increment);
     numericField.Value = numericOriginal;
+    Dispatcher.UIThread.RunJobs();
+
+    // Đổi tab bằng selection state không làm mất draft ở tab trước; tab Bảo mật
+    // tiếp tục render field Password từ cùng bộ field chung.
+    var securityTab = tabs.Single(tab => (string)tab.GetType().GetProperty("Title")!.GetValue(tab)! == "Bảo mật & license");
+    var plcTimeoutField = (NumberField)FieldOf(vm, "Plc:TimeoutMs");
+    var timeoutDraft = plcTimeoutField.Value;
+    plcTimeoutField.Value = Convert.ToDecimal(timeoutDraft) + 100;
+    vmType.GetProperty("SelectedTab")!.SetValue(vm, securityTab);
+    Dispatcher.UIThread.RunJobs();
+    Check("Doi tab giu draft va dirty state", Equals(plcTimeoutField.Value, Convert.ToDecimal(timeoutDraft) + 100)
+        && (bool?)Get("IsDirty") == true);
+    var selectedTabControl = view.GetVisualDescendants().OfType<TabControl>().Single();
+    Check("TabControl dong bo selection sang tab Bao mat", Equals(selectedTabControl.SelectedItem, securityTab));
+    Check("Field password duoc che khi mo tab Bao mat", view.GetVisualDescendants().OfType<TextBox>()
+        .Any(textBox => (char)textBox.PasswordChar != (char)0));
+    selectedTabControl.SetCurrentValue(TabControl.SelectedItemProperty, tabs[0]);
+    Dispatcher.UIThread.RunJobs();
+    Check("Chon tab trong view cap nhat selection cua ViewModel", Equals(Get("SelectedTab"), tabs[0]));
+    vmType.GetProperty("SelectedTab")!.SetValue(vm, tabs[0]);
+    plcTimeoutField.Value = timeoutDraft;
+    Dispatcher.UIThread.RunJobs();
+
+    // Save lỗi trong tab đang ẩn phải chọn tab Thiết bị, cuộn field sâu vào viewport
+    // và chuyển focus tới NumericUpDown thật trong ConfigView.
+    window.Height = 520;
+    vmType.GetProperty("SelectedTab")!.SetValue(vm, securityTab);
+    Invoke("Load");
+    SetField(vm, "Scanner:TcpPort", 99999);
+    Exec("SaveCommand");
+    for (var frame = 0; frame < 8; frame++)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+    }
+    var scannerPortField = FieldOf(vm, "Scanner:TcpPort");
+    var scannerPortRow = view.GetVisualDescendants().OfType<Grid>()
+        .FirstOrDefault(control => ReferenceEquals(control.DataContext, scannerPortField));
+    var scannerPortEditor = scannerPortRow?.GetVisualDescendants().OfType<NumericUpDown>().FirstOrDefault();
+    var scannerPortScroll = scannerPortRow?.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault();
+    var scannerPortPosition = scannerPortRow is null || scannerPortScroll is null
+        ? (Point?)null
+        : scannerPortRow.TranslatePoint(new Point(), scannerPortScroll);
+    var focusedControl = window.FocusManager?.GetFocusedElement() as Control;
+    var scannerPortHasFocus = scannerPortEditor is not null && focusedControl is not null
+        && (ReferenceEquals(focusedControl, scannerPortEditor)
+            || focusedControl.GetVisualAncestors().Any(ancestor => ReferenceEquals(ancestor, scannerPortEditor)));
+    Check("View validation chon tab Thiet bi cho scanner port loi", Equals(selectedTabControl.SelectedItem, tabs[0])
+        && Equals(Get("SelectedTab"), tabs[0])
+        && (bool)scannerPortField.GetType().GetProperty("HasError")!.GetValue(scannerPortField)!);
+    Check("View validation focus vao NumericUpDown loi", scannerPortEditor is not null
+        && scannerPortHasFocus);
+    Check("View validation cuon field scanner loi vao viewport", scannerPortRow is not null
+        && scannerPortScroll is not null && scannerPortPosition is { } portPosition
+        && portPosition.Y >= 0
+        && portPosition.Y + scannerPortRow.Bounds.Height <= scannerPortScroll.Viewport.Height + 1);
+    Invoke("Load");
+    window.Height = 820;
+    vmType.GetProperty("SelectedTab")!.SetValue(vm, tabs[0]);
     Dispatcher.UIThread.RunJobs();
 
     CaptureWindow(window, "config-switches.png");
@@ -806,4 +1118,36 @@ internal sealed class FakeDeviceConfigurationApplier : IDeviceConfigurationAppli
         JsonSerializer.Deserialize(
             JsonSerializer.Serialize(value, AppConfigJsonContext.Default.AppConfigSnapshot),
             AppConfigJsonContext.Default.AppConfigSnapshot)!;
+}
+
+// Transport giả: không mở thiết bị hay socket; ReadAsync chờ đến khi service đóng phiên.
+internal sealed class ConfigScannerTransport : IHandheldScannerTransport
+{
+    private readonly CancellationTokenSource _closed = new();
+    public bool FailOpen { get; init; }
+    public volatile bool Opened;
+    public volatile bool Disposed;
+
+    public Task OpenAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (FailOpen) return Task.FromException(new IOException("Fake scanner transport failed to open."));
+        Opened = true;
+        return Task.CompletedTask;
+    }
+
+    public async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _closed.Token);
+        await Task.Delay(Timeout.InfiniteTimeSpan, linked.Token);
+        return 0;
+    }
+
+    public void Dispose()
+    {
+        if (Disposed) return;
+        Disposed = true;
+        _closed.Cancel();
+        _closed.Dispose();
+    }
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using PropertyChangedEventArgs = System.ComponentModel.PropertyChangedEventArgs;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -14,6 +15,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using TanTienQR.Services;
+using TanTienQR.Models;
 using TanTienQR.Views;
 
 namespace TanTienQR.ViewModels;
@@ -34,6 +36,7 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
     private readonly PlcWriter _plcWriter;
     private readonly LicenseManager _license;
     private readonly ConfigEditorViewModel _configEditor;
+    private readonly IOptions<WebOptions> _webOptions;
     private readonly HistoryViewModel _historyView;
     private readonly AccountsViewModel _accountsView;
     private readonly PlcSettingsViewModel _plcSettingsView;
@@ -99,8 +102,11 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
         _licensePortal = licensePortal;
         LicensePortalUrl = licensePortalOptions.Value.BaseUrl;
         _configEditor = configEditor;
+        _webOptions = webOptions;
         _configEditor.DeviceConfigurationApplied += OnDeviceConfigurationApplied;
+        _configEditor.RuntimeConfigurationApplied += OnRuntimeConfigurationApplied;
         _historyView = historyView;
+        _historyView.PropertyChanged += OnHistoryViewPropertyChanged;
         _accountsView = accountsView;
         _plcSettingsView = plcSettingsView;
         _devView = devView;
@@ -750,6 +756,55 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
         RefreshAppState();
     }
 
+    private void OnRuntimeConfigurationApplied(object? sender, EventArgs e) => ApplyRuntimeWebConfiguration();
+
+    private void OnHistoryViewPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null or nameof(HistoryViewModel.IsHistoryEnabled))
+        {
+            OnPropertyChanged(nameof(CanViewHistory));
+            OnPropertyChanged(nameof(IsHistoryVisible));
+        }
+    }
+
+    private void ApplyRuntimeWebConfiguration()
+    {
+        var options = _webOptions.Value;
+        var url = string.IsNullOrWhiteSpace(options.Url) || !Uri.TryCreate(options.Url, UriKind.Absolute, out _)
+            ? DefaultWebUrl
+            : options.Url.Trim();
+        var urlChanged = !string.Equals(WebUrl, url, StringComparison.Ordinal);
+        var enabledChanged = IsWebEnabled != options.Enabled;
+        WebUrl = url;
+        IsWebEnabled = options.Enabled;
+        if (urlChanged) OnPropertyChanged(nameof(WebUrl));
+        if (enabledChanged)
+        {
+            OnPropertyChanged(nameof(IsWebEnabled));
+            OnPropertyChanged(nameof(IsWebDisabled));
+        }
+
+        if (!IsWebEnabled)
+        {
+            _webRequested = false;
+            WebSource = new Uri("about:blank");
+            IsWebLoading = false;
+            HasWebError = false;
+            WebStatusText = "Tính năng web đang bị tắt trong tab Cấu hình.";
+            return;
+        }
+
+        if ((_webRequested && urlChanged)
+            || (!_webRequested && CurrentSection == AppSection.Production))
+        {
+            _webRequested = true;
+            IsWebLoading = true;
+            HasWebError = false;
+            WebStatusText = "Đang tải...";
+            WebSource = new Uri(WebUrl);
+        }
+    }
+
     /// <summary>
     /// Đọc trạng thái hiện tại từ <see cref="AppStateManager"/> và cập nhật UI.
     /// </summary>
@@ -853,9 +908,12 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
         RefreshPrinterRemotePresentation();
         Print.Dispose();
         ManualActivation.Dispose();
+        _historyView.Dispose();
         _codeLookupView.Dispose();
         Internet.Dispose();
         _configEditor.DeviceConfigurationApplied -= OnDeviceConfigurationApplied;
+        _configEditor.RuntimeConfigurationApplied -= OnRuntimeConfigurationApplied;
+        _historyView.PropertyChanged -= OnHistoryViewPropertyChanged;
         _configEditor.ConfirmConnectionChangesAsync = null;
         _configEditor.SaveCommand.Cancel();
 

@@ -7,6 +7,31 @@ namespace ClassLibraryMT.Logging;
 /// </summary>
 public sealed class SqliteLoggingOptions
 {
+    private readonly object _runtimePolicyGate = new();
+    private SqliteLoggingRuntimePolicy? _runtimePolicy;
+    public event Action? RuntimePolicyChanged;
+
+    /// <summary>Returns one coherent snapshot of mutable log policy.</summary>
+    public SqliteLoggingRuntimePolicy GetRuntimePolicy()
+    {
+        lock (_runtimePolicyGate)
+            return _runtimePolicy ??= new(MinLevel, RetentionDays, EnableUserActions, BatchSize, FlushIntervalMs, PruneIntervalMs);
+    }
+
+    /// <summary>Atomically publishes validated policy and wakes policy listeners.</summary>
+    public void ApplyRuntimePolicy(SqliteLoggingRuntimePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (policy.RetentionDays < 0 || policy.BatchSize < 1 || policy.FlushIntervalMs < 1 || policy.PruneIntervalMs < 1)
+            throw new ArgumentOutOfRangeException(nameof(policy));
+        lock (_runtimePolicyGate)
+        {
+            _runtimePolicy = policy;
+            MinLevel = policy.MinLevel; RetentionDays = policy.RetentionDays; EnableUserActions = policy.EnableUserActions;
+            BatchSize = policy.BatchSize; FlushIntervalMs = policy.FlushIntervalMs; PruneIntervalMs = policy.PruneIntervalMs;
+        }
+        RuntimePolicyChanged?.Invoke();
+    }
     /// <summary>
     /// Đường dẫn file database.
     ///
@@ -50,7 +75,7 @@ public sealed class SqliteLoggingOptions
     /// Chu kỳ (ms) chạy prune theo retention.
     /// Mặc định <c>3600000</c> (1 giờ).
     /// </summary>
-    public int PruneIntervalMs { get; set; } = 3_600_000;
+    public long PruneIntervalMs { get; set; } = 3_600_000;
 
     /// <summary>
     /// Đường dẫn file database đã phân giải thành đường dẫn tuyệt đối.
@@ -65,3 +90,6 @@ public sealed class SqliteLoggingOptions
             : System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, Path));
     }
 }
+
+/// <summary>Immutable snapshot used by the live SQLite logging consumers.</summary>
+public sealed record SqliteLoggingRuntimePolicy(Microsoft.Extensions.Logging.LogLevel MinLevel, int RetentionDays, bool EnableUserActions, int BatchSize, int FlushIntervalMs, long PruneIntervalMs);

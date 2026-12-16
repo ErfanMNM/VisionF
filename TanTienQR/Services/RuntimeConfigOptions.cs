@@ -4,6 +4,8 @@ using ClassLibraryMT.Logging;
 using ClassLibraryMT.Scans;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace TanTienQR.Services;
 
@@ -14,51 +16,64 @@ namespace TanTienQR.Services;
 /// </summary>
 internal sealed class RuntimeConfigOptions(
     IOptions<WebOptions> web,
-    IOptions<CheckeeOptions> checkee,
     IOptions<SqliteLoggingOptions> logging,
     IOptions<LoggingHistoryOptions> history,
     IOptions<AuthOptions> auth,
     IOptions<ScanStoreOptions> scans,
-    IOptions<LicensePortalOptions> licensePortal,
-    SqliteLoggerProvider sqliteLogger)
+    CheckeeSendWorker checkeeWorker,
+    HandheldScannerService handheldScanner)
 {
-    /// <summary>Updates only settings whose live consumers read these shared objects on each operation.</summary>
-    public void ApplyLive(AppConfigSnapshot snapshot)
+    /// <summary>Dispatches the policies with live consumers inside this process.</summary>
+    public async Task ApplyLiveAsync(AppConfigSnapshot snapshot, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
-        // Web and license URL are copied into MainViewModel and refreshed by its
-        // DeviceConfigurationApplied handler after persistence succeeds.
+        var minLevel = Enum.Parse<LogLevel>(snapshot.Logging.Sqlite.MinLevel, ignoreCase: true);
+        var scannerMode = snapshot.Scanner.Mode switch
+        {
+            "Serial" => HandheldMode.Serial,
+            "TcpServer" => HandheldMode.TcpServer,
+            "TcpClient" => HandheldMode.TcpClient,
+            _ => throw new InvalidOperationException(
+                $"Scanner:Mode '{snapshot.Scanner.Mode}' is unsupported. Expected Serial, TcpServer, or TcpClient."),
+        };
+
+        await checkeeWorker.ApplyRuntimePolicyAsync(new CheckeeRuntimePolicy(
+            snapshot.Checkee.SendIntervalMs, snapshot.Checkee.BatchSize, snapshot.Checkee.SerialType),
+            snapshot.Checkee.Enabled, cancellationToken).ConfigureAwait(false);
+
+        // MainViewModel reads these options after the save transaction commits.
         web.Value.Url = snapshot.Web.Url;
         web.Value.Enabled = snapshot.Web.Enabled;
-        licensePortal.Value.BaseUrl = snapshot.LicensePortal.BaseUrl;
 
-        // These policies are read from the shared options instance by future
-        // login/password operations. Database and seed fields remain restart-bound.
-        auth.Value.MaxFailedAttempts = snapshot.Auth.MaxFailedAttempts;
-        auth.Value.LockoutMinutes = snapshot.Auth.LockoutMinutes;
-        auth.Value.Pbkdf2Iterations = snapshot.Auth.Pbkdf2Iterations;
+        // AuthStore captures DbPath at construction; only policy changes live.
+        auth.Value.ApplyRuntimePolicy(new AuthRuntimePolicy(snapshot.Auth.MaxFailedAttempts,
+            snapshot.Auth.LockoutMinutes, snapshot.Auth.Pbkdf2Iterations));
 
-        // Checkee transport base address, credentials and timeout are captured
-        // by the client; only the worker's cycle settings are live here.
-        checkee.Value.SendIntervalMs = snapshot.Checkee.SendIntervalMs;
-        checkee.Value.BatchSize = snapshot.Checkee.BatchSize;
-        checkee.Value.SerialType = snapshot.Checkee.SerialType;
+        history.Value.ApplyRuntimePolicy(new LoggingHistoryRuntimePolicy(
+            snapshot.Logging.History.Enabled, snapshot.Logging.History.PageSize));
 
-        logging.Value.MinLevel = Enum.Parse<LogLevel>(snapshot.Logging.Sqlite.MinLevel, ignoreCase: true);
-        logging.Value.RetentionDays = snapshot.Logging.Sqlite.RetentionDays;
-        logging.Value.EnableUserActions = snapshot.Logging.Sqlite.EnableUserActions;
-        logging.Value.BatchSize = snapshot.Logging.Sqlite.BatchSize;
-        logging.Value.FlushIntervalMs = snapshot.Logging.Sqlite.FlushIntervalMs;
-        logging.Value.PruneIntervalMs = (int)Math.Clamp(snapshot.Logging.Sqlite.PruneIntervalMs, 1L, int.MaxValue);
-        sqliteLogger.ApplyMinLevel(logging.Value.MinLevel);
+        // Publish housekeeping after other policies and after persistence.
+        logging.Value.ApplyRuntimePolicy(new SqliteLoggingRuntimePolicy(minLevel,
+            snapshot.Logging.Sqlite.RetentionDays, snapshot.Logging.Sqlite.EnableUserActions,
+            snapshot.Logging.Sqlite.BatchSize, snapshot.Logging.Sqlite.FlushIntervalMs,
+            snapshot.Logging.Sqlite.PruneIntervalMs));
 
-        history.Value.Enabled = snapshot.Logging.History.Enabled;
-        history.Value.PageSize = snapshot.Logging.History.PageSize;
+        scans.Value.ApplyRuntimePolicy(new ScanStoreRuntimePolicy(snapshot.Scans.BatchSize,
+            snapshot.Scans.FlushIntervalMs, snapshot.Scans.RetentionDays,
+            snapshot.Scans.PruneIntervalMs));
 
-        scans.Value.BatchSize = snapshot.Scans.BatchSize;
-        scans.Value.FlushIntervalMs = snapshot.Scans.FlushIntervalMs;
-        scans.Value.RetentionDays = snapshot.Scans.RetentionDays;
-        scans.Value.PruneIntervalMs = (int)Math.Clamp(snapshot.Scans.PruneIntervalMs, 1L, int.MaxValue);
+        // Scanner settings become the snapshot used by the next active tab visit.
+        // This is last because it is the only policy that may close/reopen a live
+        // transport; a later failure must not strand a partially applied session.
+        await handheldScanner.ApplyConfigurationAsync(new HandheldOptions
+        {
+            Enabled = snapshot.Scanner.Enabled,
+            Mode = scannerMode,
+            TcpHost = snapshot.Scanner.TcpHost,
+            TcpPort = snapshot.Scanner.TcpPort,
+            ComPort = snapshot.Scanner.ComPort,
+            BaudRate = snapshot.Scanner.BaudRate,
+        }, cancellationToken).ConfigureAwait(false);
     }
 }

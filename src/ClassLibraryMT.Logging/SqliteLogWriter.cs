@@ -28,7 +28,9 @@ namespace ClassLibraryMT.Logging;
 public sealed class SqliteLogWriter : IDisposable
 {
     private readonly SqliteLoggingOptions _opt;
+    private SqliteLoggingRuntimePolicy _runtimePolicy;
     private readonly Channel<object> _queue;
+    private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _worker;
     private readonly string _dbPath;
@@ -50,6 +52,8 @@ public sealed class SqliteLogWriter : IDisposable
     public SqliteLogWriter(IOptions<SqliteLoggingOptions> options)
     {
         _opt = options.Value;
+        _runtimePolicy = _opt.GetRuntimePolicy();
+        _opt.RuntimePolicyChanged += OnRuntimePolicyChanged;
         _dbPath = _opt.ResolveFullPath();
 
         // Bounded channel: nếu ứng dụng log quá nhanh, hàng đợi tới giới hạn
@@ -69,6 +73,14 @@ public sealed class SqliteLogWriter : IDisposable
 
     /// <summary>Số bản ghi đã ghi thành công.</summary>
     public long WrittenCount => Interlocked.Read(ref _writtenCount);
+
+    private void OnRuntimePolicyChanged()
+    {
+        Volatile.Write(ref _runtimePolicy, _opt.GetRuntimePolicy());
+        if (_disposed) return;
+        if (_wake.CurrentCount == 0)
+            try { _wake.Release(); } catch (SemaphoreFullException) { }
+    }
 
     /// <summary>Enqueue một bản ghi log kỹ thuật.</summary>
     public void Enqueue(AppLogEntry entry)
@@ -147,7 +159,7 @@ public sealed class SqliteLogWriter : IDisposable
 
     private async Task RunAsync(CancellationToken ct)
     {
-        var pending = new List<object>(capacity: _opt.BatchSize);
+        var pending = new List<object>(capacity: Math.Max(1, Volatile.Read(ref _runtimePolicy).BatchSize));
         var lastFlush = Environment.TickCount64;
         var lastPrune = Environment.TickCount64;
 
@@ -157,26 +169,15 @@ public sealed class SqliteLogWriter : IDisposable
             {
                 // Chờ có phần tử mới, nhưng không lâu hơn 1/4 chu kỳ flush
                 // để batch luôn được đẩy xuống đúng nhịp.
-                var waitMs = Math.Max(50, _opt.FlushIntervalMs / 4);
-                using var waitCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                waitCts.CancelAfter(waitMs);
-
-                bool hasItem;
-                try
-                {
-                    hasItem = await _queue.Reader.WaitToReadAsync(waitCts.Token).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                {
-                    // Hết thời gian chờ -> vòng lặp tiếp theo kiểm tra nhịp flush.
-                    // (Không phải lỗi: token bị hủy do CancelAfter, không phải do ct.)
-                    hasItem = false;
-                }
+                var policy = Volatile.Read(ref _runtimePolicy);
+                var waitMs = Math.Clamp(policy.FlushIntervalMs / 4, 1, 50);
+                var hasItem = await WaitForWorkOrPolicyAsync(waitMs, ct).ConfigureAwait(false);
+                if (!hasItem && _queue.Reader.Completion.IsCompleted) break;
 
                 if (hasItem)
                 {
                     // Gom tối đa BatchSize phần tử đang có sẵn (không chặn).
-                    while (pending.Count < _opt.BatchSize && _queue.Reader.TryRead(out var item))
+                    while (pending.Count < Volatile.Read(ref _runtimePolicy).BatchSize && _queue.Reader.TryRead(out var item))
                     {
                         if (item is FlushRequest request)
                         {
@@ -185,7 +186,6 @@ public sealed class SqliteLogWriter : IDisposable
                             request.Complete();
                             continue;
                         }
-
                         pending.Add(item);
                     }
                 }
@@ -193,22 +193,23 @@ public sealed class SqliteLogWriter : IDisposable
                 var now = Environment.TickCount64;
 
                 // Đủ batch -> flush ngay.
-                if (pending.Count >= _opt.BatchSize)
+                policy = Volatile.Read(ref _runtimePolicy);
+                if (pending.Count >= policy.BatchSize)
                 {
                     await FlushBatchAsync(pending, ct).ConfigureAwait(false);
                     lastFlush = now;
                 }
                 // Hoặc đã quá chu kỳ flush -> flush phần đang dở.
-                else if (pending.Count > 0 && now - lastFlush >= _opt.FlushIntervalMs)
+                else if (pending.Count > 0 && now - lastFlush >= policy.FlushIntervalMs)
                 {
                     await FlushBatchAsync(pending, ct).ConfigureAwait(false);
                     lastFlush = now;
                 }
 
                 // Chu kỳ prune: xoá bản ghi cũ hơn retention.
-                if (_opt.RetentionDays > 0 && now - lastPrune >= _opt.PruneIntervalMs)
+                if (policy.RetentionDays > 0 && now - lastPrune >= policy.PruneIntervalMs)
                 {
-                    await PruneAsync(ct).ConfigureAwait(false);
+                    await PruneAsync(policy, ct).ConfigureAwait(false);
                     lastPrune = now;
                 }
             }
@@ -256,6 +257,39 @@ public sealed class SqliteLogWriter : IDisposable
             RecordFailure(ex);
             SqliteDiagnostics.Error("Khong flush duoc log con lai khi dong worker.", ex);
         }
+    }
+
+    private async Task<bool> WaitForWorkOrPolicyAsync(int waitMs, CancellationToken ct)
+    {
+        using var waitCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var readTask = _queue.Reader.WaitToReadAsync(waitCts.Token).AsTask();
+        var policyWakeTask = _wake.WaitAsync(waitCts.Token);
+        var timeoutTask = Task.Delay(waitMs, waitCts.Token);
+        try
+        {
+            var completed = await Task.WhenAny(readTask, policyWakeTask, timeoutTask).ConfigureAwait(false);
+            if (completed == readTask) return await readTask.ConfigureAwait(false);
+            if (completed == policyWakeTask)
+            {
+                await policyWakeTask.ConfigureAwait(false);
+                return false;
+            }
+            await timeoutTask.ConfigureAwait(false);
+            return false;
+        }
+        finally
+        {
+            waitCts.Cancel();
+            await ObserveCancellationAsync(readTask).ConfigureAwait(false);
+            await ObserveCancellationAsync(policyWakeTask).ConfigureAwait(false);
+            await ObserveCancellationAsync(timeoutTask).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task ObserveCancellationAsync(Task task)
+    {
+        try { await task.ConfigureAwait(false); }
+        catch (OperationCanceledException) { }
     }
 
     private async Task FlushBatchAsync(List<object> pending, CancellationToken ct)
@@ -514,11 +548,11 @@ public sealed class SqliteLogWriter : IDisposable
     /// <summary>
     /// Xoá các bản ghi cũ hơn thời hạn retention.
     /// </summary>
-    private async Task PruneAsync(CancellationToken ct)
+    private async Task PruneAsync(SqliteLoggingRuntimePolicy policy, CancellationToken ct)
     {
         try
         {
-            var cutoff = DateTime.UtcNow.AddDays(-_opt.RetentionDays);
+            var cutoff = DateTime.UtcNow.AddDays(-policy.RetentionDays);
 
             await using var connection = await OpenConnectionAsync(ct).ConfigureAwait(false);
 
@@ -539,7 +573,7 @@ public sealed class SqliteLogWriter : IDisposable
             if (removed > 0)
             {
                 Console.WriteLine(
-                    $"[ClassLibraryMT.Logging] Da don {removed} ban ghi log cu hon {_opt.RetentionDays} ngay.");
+                    $"[ClassLibraryMT.Logging] Da don {removed} ban ghi log cu hon {policy.RetentionDays} ngay.");
             }
         }
         catch (Exception ex)
@@ -555,6 +589,7 @@ public sealed class SqliteLogWriter : IDisposable
     /// </summary>
     public void Dispose()
     {
+        _opt.RuntimePolicyChanged -= OnRuntimePolicyChanged;
         if (_disposed) return;
         _disposed = true;
 
@@ -601,4 +636,5 @@ public sealed class SqliteLogWriter : IDisposable
         /// <summary>Báo cho bên chờ biết đã ghi xong.</summary>
         public void Complete() => _tcs.TrySetResult();
     }
+
 }

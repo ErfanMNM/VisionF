@@ -44,7 +44,7 @@ public static class ScanServiceCollectionExtensions
                     cfg, $"{ScansSectionName}:QueueCapacity", o.QueueCapacity);
                 o.RetentionDays = ScanConfigReader.GetInt(
                     cfg, $"{ScansSectionName}:RetentionDays", o.RetentionDays);
-                o.PruneIntervalMs = ScanConfigReader.GetInt(
+                o.PruneIntervalMs = ScanConfigReader.GetLong(
                     cfg, $"{ScansSectionName}:PruneIntervalMs", o.PruneIntervalMs);
             })
             .Validate(o => !string.IsNullOrWhiteSpace(o.Path), "Scans:DbPath khong duoc de trong.")
@@ -94,5 +94,11 @@ internal static class ScanConfigReader
     {
         var value = config[key];
         return int.TryParse(value, out var parsed) ? parsed : fallback;
+    }
+
+    public static long GetLong(IConfiguration config, string key, long fallback)
+    {
+        var value = config[key];
+        return long.TryParse(value, out var parsed) ? parsed : fallback;
     }
 }

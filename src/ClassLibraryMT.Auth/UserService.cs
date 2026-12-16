@@ -25,6 +25,7 @@ internal sealed class UserService : IUserService
     public UserService(IOptions<AuthOptions> options, ILogger<UserService> logger)
     {
         _opt = options.Value;
+        _opt.ApplyRuntimePolicy(new(_opt.MaxFailedAttempts, _opt.LockoutMinutes, _opt.Pbkdf2Iterations));
         _logger = logger;
         _store = new AuthStore(_opt.ResolveFullPath());
     }
@@ -41,6 +42,7 @@ internal sealed class UserService : IUserService
         }
 
         var name = username.Trim();
+        var policy = _opt.GetRuntimePolicy();
 
         await using var connection = await _store.OpenAsync(ct).ConfigureAwait(false);
 
@@ -80,11 +82,11 @@ internal sealed class UserService : IUserService
 
         if (!PasswordHasher.Verify(password, hash))
         {
-            await RegisterFailureAsync(connection, user, ct).ConfigureAwait(false);
+            await RegisterFailureAsync(connection, user, policy, ct).ConfigureAwait(false);
 
             // Cập nhật bộ đếm trong object để tính thông báo chính xác.
-            user.FailedAttempts = Math.Min(user.FailedAttempts + 1, _opt.MaxFailedAttempts);
-            user.IsLocked = user.FailedAttempts >= _opt.MaxFailedAttempts;
+            user.FailedAttempts = Math.Min(user.FailedAttempts + 1, policy.MaxFailedAttempts);
+            user.IsLocked = user.FailedAttempts >= policy.MaxFailedAttempts;
 
             _logger.LogWarning(
                 "Dang nhap sai mat khau cho tai khoan {Username} (lan {Attempts}).",
@@ -94,10 +96,10 @@ internal sealed class UserService : IUserService
             if (user.IsLocked)
             {
                 return AuthResult.Fail(
-                    $"Sai mật khẩu quá {_opt.MaxFailedAttempts} lần. Tài khoản bị khoá {_opt.LockoutMinutes} phút.");
+                    $"Sai mật khẩu quá {policy.MaxFailedAttempts} lần. Tài khoản bị khoá {policy.LockoutMinutes} phút.");
             }
 
-            var remaining = _opt.MaxFailedAttempts - user.FailedAttempts;
+            var remaining = policy.MaxFailedAttempts - user.FailedAttempts;
             return AuthResult.Fail($"Mật khẩu không đúng. Còn {remaining} lần thử trước khi bị khoá.");
         }
 
@@ -250,7 +252,8 @@ internal sealed class UserService : IUserService
         }
 
         var now = DateTime.UtcNow;
-        var hash = PasswordHasher.Hash(password, _opt.Pbkdf2Iterations);
+        var policy = _opt.GetRuntimePolicy();
+        var hash = PasswordHasher.Hash(password, policy.Pbkdf2Iterations);
 
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = """
@@ -351,7 +354,8 @@ internal sealed class UserService : IUserService
         }
 
         var now = DateTime.UtcNow;
-        var hash = PasswordHasher.Hash(newPassword, _opt.Pbkdf2Iterations);
+        var policy = _opt.GetRuntimePolicy();
+        var hash = PasswordHasher.Hash(newPassword, policy.Pbkdf2Iterations);
 
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = """
@@ -401,7 +405,8 @@ internal sealed class UserService : IUserService
         }
 
         var now = DateTime.UtcNow;
-        var newHash = PasswordHasher.Hash(newPassword, _opt.Pbkdf2Iterations);
+        var policy = _opt.GetRuntimePolicy();
+        var newHash = PasswordHasher.Hash(newPassword, policy.Pbkdf2Iterations);
 
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = """
@@ -473,7 +478,8 @@ internal sealed class UserService : IUserService
             : _opt.SeedAdminPassword;
 
         var now = DateTime.UtcNow;
-        var hash = PasswordHasher.Hash(password, _opt.Pbkdf2Iterations);
+        var policy = _opt.GetRuntimePolicy();
+        var hash = PasswordHasher.Hash(password, policy.Pbkdf2Iterations);
 
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = """
@@ -520,16 +526,16 @@ internal sealed class UserService : IUserService
     /// Ghi nhận một lần đăng nhập sai: tăng bộ đếm và khoá nếu đạt ngưỡng.
     /// </summary>
     private async Task RegisterFailureAsync(
-        SqliteConnection connection, UserAccount user, CancellationToken ct)
+        SqliteConnection connection, UserAccount user, AuthRuntimePolicy policy, CancellationToken ct)
     {
         var attempts = user.FailedAttempts + 1;
         DateTime? lockedUntil = null;
 
-        if (attempts >= _opt.MaxFailedAttempts)
+        if (attempts >= policy.MaxFailedAttempts)
         {
             // Khoá tài khoản trong mot khoang thoi gian. Giu nguyen so lan sai
             // de hien thi cho nguoi dung (khong reset ve 0).
-            lockedUntil = DateTime.UtcNow.AddMinutes(_opt.LockoutMinutes);
+            lockedUntil = DateTime.UtcNow.AddMinutes(policy.LockoutMinutes);
         }
 
         await using var cmd = connection.CreateCommand();

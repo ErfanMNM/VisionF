@@ -7,6 +7,8 @@ namespace ClassLibraryMT.Auth;
 /// </summary>
 public sealed class AuthOptions
 {
+    private readonly object _runtimePolicyGate = new();
+    private AuthRuntimePolicy? _runtimePolicy;
     /// <summary>
     /// Đường dẫn file database tài khoản.
     ///
@@ -33,6 +35,29 @@ public sealed class AuthOptions
     /// Mặc định <c>210000</c>.
     /// </summary>
     public int Pbkdf2Iterations { get; set; } = 210_000;
+
+    /// <summary>Captures mutable authentication policy as one coherent value.</summary>
+    public AuthRuntimePolicy GetRuntimePolicy()
+    {
+        lock (_runtimePolicyGate)
+            return _runtimePolicy ??= new(MaxFailedAttempts, LockoutMinutes, Pbkdf2Iterations);
+    }
+
+    /// <summary>Publishes a validated policy for subsequent account operations.</summary>
+    public void ApplyRuntimePolicy(AuthRuntimePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (policy.MaxFailedAttempts is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(policy));
+        if (policy.LockoutMinutes is < 1 or > 10080) throw new ArgumentOutOfRangeException(nameof(policy));
+        if (policy.Pbkdf2Iterations is < 10000 or > 10000000) throw new ArgumentOutOfRangeException(nameof(policy));
+        lock (_runtimePolicyGate)
+        {
+            _runtimePolicy = policy;
+            MaxFailedAttempts = policy.MaxFailedAttempts;
+            LockoutMinutes = policy.LockoutMinutes;
+            Pbkdf2Iterations = policy.Pbkdf2Iterations;
+        }
+    }
 
     /// <summary>
     /// Tên đăng nhập của tài khoản quản trị được tạo sẵn ở lần chạy đầu tiên.
@@ -65,3 +90,6 @@ public sealed class AuthOptions
                 System.IO.Path.Combine(AppContext.BaseDirectory, DbPath));
     }
 }
+
+/// <summary>A coherent snapshot of account policy settings.</summary>
+public sealed record AuthRuntimePolicy(int MaxFailedAttempts, int LockoutMinutes, int Pbkdf2Iterations);

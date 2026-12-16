@@ -5,6 +5,31 @@ namespace ClassLibraryMT.Scans;
 /// </summary>
 public sealed class ScanStoreOptions
 {
+    private readonly object _runtimePolicyGate = new();
+    private ScanStoreRuntimePolicy? _runtimePolicy;
+    public event Action? RuntimePolicyChanged;
+
+    /// <summary>Returns a coherent snapshot of live batching and retention policy.</summary>
+    public ScanStoreRuntimePolicy GetRuntimePolicy()
+    {
+        lock (_runtimePolicyGate)
+            return _runtimePolicy ??= new(BatchSize, FlushIntervalMs, RetentionDays, PruneIntervalMs);
+    }
+
+    /// <summary>Atomically publishes validated policy and wakes the persistence worker.</summary>
+    public void ApplyRuntimePolicy(ScanStoreRuntimePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (policy.BatchSize < 1 || policy.FlushIntervalMs < 1 || policy.RetentionDays < 0 || policy.PruneIntervalMs < 1)
+            throw new ArgumentOutOfRangeException(nameof(policy));
+        lock (_runtimePolicyGate)
+        {
+            _runtimePolicy = policy;
+            BatchSize = policy.BatchSize; FlushIntervalMs = policy.FlushIntervalMs;
+            RetentionDays = policy.RetentionDays; PruneIntervalMs = policy.PruneIntervalMs;
+        }
+        RuntimePolicyChanged?.Invoke();
+    }
     /// <summary>
     /// Đường dẫn file database.
     ///
@@ -41,7 +66,7 @@ public sealed class ScanStoreOptions
     /// <summary>
     /// Chu kỳ (ms) chạy prune theo retention. Mặc định <c>3600000</c> (1 giờ).
     /// </summary>
-    public int PruneIntervalMs { get; set; } = 3_600_000;
+    public long PruneIntervalMs { get; set; } = 3_600_000;
 
     /// <summary>Đường dẫn file database đã phân giải thành đường dẫn tuyệt đối.</summary>
     public string ResolveFullPath()
@@ -54,3 +79,6 @@ public sealed class ScanStoreOptions
             : System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, Path));
     }
 }
+
+/// <summary>Immutable snapshot used by the running scan persistence worker.</summary>
+public sealed record ScanStoreRuntimePolicy(int BatchSize, int FlushIntervalMs, int RetentionDays, long PruneIntervalMs);

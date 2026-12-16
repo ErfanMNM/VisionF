@@ -431,10 +431,18 @@ internal static class CameraCodeContentChecks
             Check(committed is { Outcome: ScanOutcome.Pass, PlcWritten: true }
                 && camera.Saved.Last().Status == ScanStatuses.Pass && completionPo.ScannedCount == 1,
                 "Lỗi hoàn tất PO không đổi Pass đã commit thành Halted hoặc Fail giả");
-            Check(completionPo.IsHalted && camera.IsSuspended
-                && plc.Writes.Skip(before).Any(write => write is { Address: 16, Value: 0, Acknowledged: true })
-                && camera.Errors.Count > 0,
-                "Lỗi hoàn tất sau Pass đóng intake, Ready=0 và log đủ mã để đối soát");
+            var halted = completionPo.IsHalted;
+            var suspended = camera.IsSuspended;
+            var readyWrites = plc.Writes.Skip(before).Where(write => write.Address == 16).ToArray();
+            var errors = camera.Errors.ToArray();
+            var matchingFailureLog = errors.Any(message => message.Contains(
+                "camera test simulated completion metadata failure", StringComparison.Ordinal));
+            Check(halted, $"Lỗi hoàn tất giữ PO ở trạng thái halt (actual={halted})");
+            Check(suspended, $"Lỗi hoàn tất giữ intake bị khóa (actual={suspended})");
+            Check(readyWrites.Any(write => write is { Value: 0, Acknowledged: true }),
+                $"Ready sau fault phải được ACK với giá trị 0 (observed=[{string.Join(", ", readyWrites.Select(write => $"{write.Value}/ack={write.Acknowledged}"))}])");
+            Check(matchingFailureLog,
+                $"Log persistence phải có mã lỗi metadata (errors={errors.Length}, matching={matchingFailureLog})");
             var flags = (await completionStore.GetCodesWithFlagsAsync(completionOrder.OrderNo, completionOrder.CreatedUtc, ct))
                 .Single().Value;
             Check((flags & PoCodeCache.Flags.Scanned) != 0 && (flags & PoCodeCache.Flags.PendingPass) == 0,
@@ -525,6 +533,7 @@ internal sealed class CameraPipeline : IAsyncDisposable
     private readonly ScanPersistenceWorker _persistence;
     private readonly ServiceProvider _services;
     private readonly ProductionOrderService _po;
+    private readonly TaskCompletionSource<string> _persistenceCriticalLog;
     private bool _expectedPersistenceFailure;
     public CapturedScanWriter Saved { get; } = new();
     public ConcurrentQueue<string> Errors { get; }
@@ -533,11 +542,12 @@ internal sealed class CameraPipeline : IAsyncDisposable
     private CameraPipeline(Reader reader, CameraSignalWorker worker, TcpListener listener, TcpClient cameraSocket,
         OmronPlc plc, PlcWriter plcWriter, IAsyncEnumerator<ScanRecord> feed, ScanIntakeGate gate,
         ConcurrentQueue<string> received, ScanPersistenceWorker persistence, ServiceProvider services,
-        ProductionOrderService po, ConcurrentQueue<string> errors)
+        ProductionOrderService po, ConcurrentQueue<string> errors, TaskCompletionSource<string> persistenceCriticalLog)
     {
         _reader = reader; _worker = worker; _listener = listener; _cameraSocket = cameraSocket;
         _plc = plc; _plcWriter = plcWriter; _feed = feed; _gate = gate; _received = received;
         _persistence = persistence; _services = services; _po = po; Errors = errors;
+        _persistenceCriticalLog = persistenceCriticalLog;
     }
 
     public static async Task<CameraPipeline> StartAsync(ProductionOrderService po, CameraResultPlc server,
@@ -556,8 +566,10 @@ internal sealed class CameraPipeline : IAsyncDisposable
         var provider = services.BuildServiceProvider();
         var gate = new ScanIntakeGate();
         var errors = new ConcurrentQueue<string>();
+        var persistenceCriticalLog = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         var persistence = new ScanPersistenceWorker(provider.GetRequiredService<IScanPersistenceStore>(), store, po,
-            gate, provider.GetRequiredService<IOptions<ScanStoreOptions>>(), new CameraPipelineLogger<ScanPersistenceWorker>(errors));
+            gate, provider.GetRequiredService<IOptions<ScanStoreOptions>>(),
+            new CameraPipelineLogger<ScanPersistenceWorker>(errors, persistenceCriticalLog));
         await persistence.StartAsync(ct); // replay pending outbox before restoring the cache
         var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -578,7 +590,7 @@ internal sealed class CameraPipeline : IAsyncDisposable
         var camera = await listener.AcceptTcpClientAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(4), ct);
         var received = new ConcurrentQueue<string>();
         reader.ClientCallback += (state, content) => { if (state == eReaderState.Received) received.Enqueue(content); };
-        return new(reader, worker, listener, camera, plc, writer, enumerator, gate, received, persistence, provider, po, errors);
+        return new(reader, worker, listener, camera, plc, writer, enumerator, gate, received, persistence, provider, po, errors, persistenceCriticalLog);
     }
 
     public async Task<ScanRecord> ScanAsync(string content, CancellationToken ct, bool expectPersistenceFailure = false)
@@ -587,26 +599,37 @@ internal sealed class CameraPipeline : IAsyncDisposable
         if (!await _feed.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), ct))
             throw new InvalidOperationException("Camera feed closed before outcome.");
         _expectedPersistenceFailure |= expectPersistenceFailure;
+        Exception? drainFailure = null;
         try
         {
             await _worker.DrainAsync(ct).WaitAsync(TimeSpan.FromSeconds(5), ct);
-            // On a failure scenario let the real worker own completion and fault
-            // propagation. Normal cases can force the same post-barrier action.
-            if (expectPersistenceFailure)
-            {
-                await Task.Delay(200, ct);
-                await _persistence.FlushAsync(ct);
-            }
-            else await _po.CompletePendingAsync(ct);
+            if (!expectPersistenceFailure) await _po.CompletePendingAsync(ct);
         }
-        catch (Exception ex) when (expectPersistenceFailure && ex is not OperationCanceledException)
+        catch (IOException ex) when (expectPersistenceFailure)
         {
-            // A fault is expected only in explicit durable-failure scenarios.
-            await Task.Delay(150, ct); // allow common worker to observe/fail closed on a completion fault
+            drainFailure = ex;
         }
+        if (expectPersistenceFailure)
+            await WaitForPersistenceFaultAsync(drainFailure, ct);
         var rows = await _services.GetRequiredService<IScanRecordQuery>().GetAsync(pageSize: 1000, cancellationToken: ct);
         Saved.Replace(rows.Items);
         return _feed.Current;
+    }
+
+    private async Task WaitForPersistenceFaultAsync(Exception? drainFailure, CancellationToken ct)
+    {
+        Console.WriteLine($"[INFO] Mốc scan/outbox: Drain={(drainFailure is null ? "completed" : drainFailure.GetType().Name)}, POHalted={_po.IsHalted}, IntakeSuspended={IsSuspended}, CriticalObserved={_persistenceCriticalLog.Task.IsCompleted}");
+        try
+        {
+            // FlushAsync chỉ chờ scan/outbox; lỗi hoàn tất theo chu kỳ worker.
+            // Fault phát log Critical sau khi đã giữ lease khóa intake.
+            await _persistenceCriticalLog.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        }
+        catch (TimeoutException ex)
+        {
+            throw new InvalidOperationException(
+                $"Worker persistence chưa báo đã khóa intake sau 5 giây; POHalted={_po.IsHalted}, IntakeSuspended={IsSuspended}, Errors={Errors.Count}, DrainFailure={drainFailure?.GetType().Name}: {drainFailure?.Message}", ex);
+        }
     }
 
     public Task WriteReadyAsync(int ready, CancellationToken ct) => _plcWriter.WriteReadyAsync(ready, ct);
@@ -643,7 +666,8 @@ internal sealed class CapturedScanWriter
     public ScanRecordEntity Last() => _records.Last();
 }
 
-internal sealed class CameraPipelineLogger<T>(ConcurrentQueue<string> errors) : ILogger<T>
+internal sealed class CameraPipelineLogger<T>(ConcurrentQueue<string> errors,
+    TaskCompletionSource<string>? criticalLog = null) : ILogger<T>
 {
     public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
     public bool IsEnabled(LogLevel logLevel) => true;
@@ -651,7 +675,11 @@ internal sealed class CameraPipelineLogger<T>(ConcurrentQueue<string> errors) : 
         Func<TState, Exception?, string> formatter)
     {
         if (logLevel >= LogLevel.Error)
-            errors.Enqueue(formatter(state, exception) + Environment.NewLine + exception?.Message);
+        {
+            var message = formatter(state, exception) + Environment.NewLine + exception?.Message;
+            errors.Enqueue(message);
+            if (logLevel == LogLevel.Critical) criticalLog?.TrySetResult(message);
+        }
     }
 }
 

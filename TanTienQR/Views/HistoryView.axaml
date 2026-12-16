@@ -342,5 +342,15 @@
                 </Border>
             </Grid>
         </Border>
+
+        <Border Grid.Row="0" Grid.RowSpan="4"
+                Background="{StaticResource Surface}"
+                CornerRadius="16"
+                IsVisible="{Binding !HistoryView.IsHistoryEnabled}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                <TextBlock Classes="pageTitle" Text="Lịch sử đang tắt" HorizontalAlignment="Center" />
+                <TextBlock Classes="label" Text="Bật Lịch sử trong Cấu hình ứng dụng để xem dữ liệu." />
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>
