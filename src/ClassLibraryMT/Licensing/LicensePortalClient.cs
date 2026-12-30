@@ -4,9 +4,47 @@ using System.Text.Json.Serialization;
 
 namespace ClassLibraryMT.Licensing;
 
-/// <summary>Gửi yêu cầu cấp license lên portal, không mang thông tin đăng nhập quản trị.</summary>
+/// <summary>Gửi yêu cầu cấp license và tải file mà không dùng phiên đăng nhập quản trị.</summary>
 public sealed class LicensePortalClient(HttpClient http)
 {
+    public async Task<byte[]> DownloadAsync(string url, CancellationToken ct = default)
+    {
+        if (!Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length > 0 || uri.Fragment.Length > 0)
+            throw new ArgumentException("Nhập link HTTPS tải trực tiếp file .lic, không kèm tài khoản hoặc phần #.");
+
+        // Giới hạn cả thời gian và dung lượng đọc body, kể cả khi máy chủ không gửi Content-Length.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        try
+        {
+            using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+                .ConfigureAwait(false);
+            if (response.StatusCode != System.Net.HttpStatusCode.OK)
+                throw new InvalidOperationException($"Không tải được license (HTTP {(int)response.StatusCode}). Hãy dùng link trực tiếp còn hạn, không cần đăng nhập.");
+            if (string.Equals(response.Content.Headers.ContentType?.MediaType, "text/html", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Link trả về trang web. Hãy dùng link tải trực tiếp file .lic.");
+
+            await response.Content.LoadIntoBufferAsync(64 * 1024, timeout.Token).ConfigureAwait(false);
+            var bytes = await response.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
+            if (bytes.Length == 0)
+                throw new InvalidOperationException("File license tải về trống.");
+            return bytes;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new InvalidOperationException("Đã hết thời gian chờ tải license. Vui lòng thử lại.");
+        }
+        catch (HttpRequestException ex) when (ex.HttpRequestError == HttpRequestError.ConfigurationLimitExceeded)
+        {
+            throw new InvalidOperationException("File license vượt quá 64 KiB.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        {
+            throw new InvalidOperationException("Không tải được license. Kiểm tra link và kết nối mạng rồi thử lại.");
+        }
+    }
+
     public async Task<LicenseRequestResponse> SubmitAsync(
         string baseUrl,
         string hwid,

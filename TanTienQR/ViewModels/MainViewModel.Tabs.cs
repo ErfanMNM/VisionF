@@ -80,6 +80,7 @@ internal partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(IsPrintVisible))]
     [NotifyPropertyChangedFor(nameof(IsAboutVisible))]
     [NotifyPropertyChangedFor(nameof(IsMultiConnectVisible))]
+    [NotifyPropertyChangedFor(nameof(IsUbuntuNetworkVisible))]
     [NotifyPropertyChangedFor(nameof(IsMoreActive))]
     [NotifyPropertyChangedFor(nameof(PageTitle))]
     [NotifyPropertyChangedFor(nameof(PageSubtitle))]
@@ -133,6 +134,7 @@ internal partial class MainViewModel
     {
         if (oldValue == AppSection.CodeLookup) CodeLookup.Deactivate();
         if (oldValue == AppSection.ManualActivation) ManualActivation.Deactivate();
+        if (oldValue == AppSection.UbuntuNetwork) UbuntuNetwork.WifiPassword = string.Empty;
         ActivateScannerTab(newValue);
     }
 
@@ -170,6 +172,12 @@ internal partial class MainViewModel
     /// </summary>
     public bool IsMultiConnectVisible => CurrentSection == AppSection.MultiConnect;
 
+    public bool IsUbuntuNetworkVisible =>
+        CurrentSection == AppSection.UbuntuNetwork && IsUbuntuNetworkAvailable;
+
+    public bool IsUbuntuNetworkAvailable =>
+        CanEditConfig && UbuntuNetwork.IsSupported;
+
     public bool CanUsePrinter => LicenseEntitlements.HasFeature(_license.Current, LicenseFeatures.Printer);
 
     /// <summary>Tiêu đề trên thanh header, đổi theo tab.</summary>
@@ -187,6 +195,7 @@ internal partial class MainViewModel
         AppSection.Print => "Máy in",
         AppSection.About => "Giới thiệu",
         AppSection.MultiConnect => "MultiConnect",
+        AppSection.UbuntuNetwork => "Mạng Ubuntu",
         _ => "Thông tin",
     };
 
@@ -205,6 +214,7 @@ internal partial class MainViewModel
         AppSection.Print => "Gửi mã từ PO vào máy in và theo dõi xác nhận, mực, lỗi",
         AppSection.About => "Phiên bản phần mềm, giấy phép sử dụng và cập nhật",
         AppSection.MultiConnect => "Dữ liệu vào/ra của các kênh Serial, TCP client, UDP — 50 dòng gần nhất mỗi bên",
+        AppSection.UbuntuNetwork => "Quét Wi-Fi và cấu hình IPv4 Ethernet qua NetworkManager",
         _ => "Nhận tín hiệu camera và gửi kết quả xuống PLC Omron (D12 = kết quả, D16 = Ready)",
     };
 
@@ -260,6 +270,8 @@ internal partial class MainViewModel
         OnPropertyChanged(nameof(CanUsePrinter));
         OnPropertyChanged(nameof(IsPrintVisible));
         OnPropertyChanged(nameof(IsAboutVisible));
+        OnPropertyChanged(nameof(IsUbuntuNetworkAvailable));
+        OnPropertyChanged(nameof(IsUbuntuNetworkVisible));
     }
 
     // ---------- Lệnh chuyển tab ----------
@@ -420,6 +432,15 @@ internal partial class MainViewModel
     {
         SwitchTo(AppSection.Print, "Máy in");
         if (CanUsePrinter) Print.RefreshCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private void ShowUbuntuNetworkTab()
+    {
+        if (!IsUbuntuNetworkAvailable)
+            return;
+
+        SwitchTo(AppSection.UbuntuNetwork, "Mạng Ubuntu");
     }
 
     /// <summary>Chuyển sang tab MultiConnect (dữ liệu vào/ra của gateway).</summary>

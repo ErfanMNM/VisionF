@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TanTienQR.ViewModels"
+             x:Class="TanTienQR.Views.LicenseDownloadView"
+             x:DataType="vm:MainViewModel">
+    <StackPanel Spacing="8">
+        <TextBlock Text="Link tải trực tiếp file .lic" FontSize="13" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsEnabled="{Binding !DownloadLicenseCommand.IsRunning}">
+            <TextBox Classes="field" Height="44" FontSize="14" Text="{Binding LicenseDownloadUrl, Mode=TwoWay}"
+                     PlaceholderText="https://…/license.lic" />
+            <Button Grid.Column="1" Classes="primary" Height="44" Padding="16,0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    Command="{Binding DownloadLicenseCommand}">
+                <TextBlock Text="Tải và kích hoạt" />
+            </Button>
+        </Grid>
+        <TextBlock Classes="label" FontSize="12" TextWrapping="Wrap"
+                   Classes.request-error="{Binding IsLicenseImportError}"
+                   IsVisible="{Binding LicenseImportMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   Text="{Binding LicenseImportMessage}" />
+    </StackPanel>
+</UserControl>

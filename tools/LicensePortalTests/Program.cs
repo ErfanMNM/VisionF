@@ -50,6 +50,94 @@ handler.ThrowTimeout = true;
 try { await client.SubmitAsync("https://license.example.test", hwid); throw new Exception("Timeout chưa được báo"); }
 catch (InvalidOperationException ex) { Check("Timeout có thông báo thử lại", ex.Message.Contains("thời gian chờ")); }
 
+const string downloadEndpoint = "https://license.example.test/files/result.lic";
+const string downloadToken = "offline-test-token";
+const string downloadUrl = downloadEndpoint + "?token=" + downloadToken + "&part=a%2Bb%26c&part=last";
+byte[] opaqueBytes = [0x00, 0xff, 0x80, 0x0d, 0x0a];
+var downloadHandler = new PortalHandler();
+using var downloadHttp = new HttpClient(downloadHandler);
+var downloader = new LicensePortalClient(downloadHttp);
+
+static HttpResponseMessage DownloadResponse(HttpContent content) => new(HttpStatusCode.OK) { Content = content };
+
+downloadHandler.Respond = _ => DownloadResponse(new ByteArrayContent(opaqueBytes));
+var downloaded = await downloader.DownloadAsync(downloadUrl);
+Check("Tải qua một GET HTTPS trực tiếp và giữ nguyên query", downloadHandler.Calls == 1
+    && downloadHandler.Method == HttpMethod.Get && downloadHandler.Uri?.AbsoluteUri == downloadUrl);
+Check("Request tải không mang thông tin xác thực", !downloadHandler.HadCredentials);
+Check("Trả nguyên byte mà không xác thực nội dung license", downloaded.SequenceEqual(opaqueBytes));
+
+foreach (var (reason, badUrl) in new[]
+{
+    ("HTTP", "http://license.example.test/result.lic"),
+    ("HTTP localhost", "http://127.0.0.1/result.lic"),
+    ("file URI", "file:///C:/result.lic"),
+    ("URL tương đối", "files/result.lic"),
+    ("userinfo", "https://user:password@license.example.test/result.lic"),
+    ("fragment", downloadUrl + "#fragment"),
+})
+{
+    var calls = downloadHandler.Calls;
+    try { await downloader.DownloadAsync(badUrl); throw new Exception($"URL tải sai ({reason}) chưa bị chặn"); }
+    catch (ArgumentException) { Check($"Chặn URL tải sai trước request ({reason})", downloadHandler.Calls == calls); }
+}
+
+async Task CheckDownloadFailure(string label, Func<CancellationToken, HttpResponseMessage> respond)
+{
+    downloadHandler.Respond = respond;
+    var calls = downloadHandler.Calls;
+    try { await downloader.DownloadAsync(downloadUrl); throw new Exception(label + ": chưa báo lỗi"); }
+    catch (InvalidOperationException ex)
+    {
+        var error = ex.ToString();
+        Check(label, downloadHandler.Calls == calls + 1
+            && !error.Contains(downloadEndpoint, StringComparison.OrdinalIgnoreCase)
+            && !error.Contains(downloadToken, StringComparison.Ordinal));
+    }
+}
+
+foreach (var status in new[] { HttpStatusCode.PartialContent, HttpStatusCode.Found, HttpStatusCode.BadRequest })
+{
+    await CheckDownloadFailure($"Từ chối HTTP {(int)status} và không lộ URL/token", _ =>
+    {
+        var response = new HttpResponseMessage(status)
+        {
+            Content = new StringContent(downloadUrl),
+            ReasonPhrase = downloadUrl,
+        };
+        if (status == HttpStatusCode.Found) response.Headers.Location = new Uri(downloadUrl);
+        return response;
+    });
+}
+await CheckDownloadFailure("Từ chối text/html và không lộ URL/token", _ =>
+    DownloadResponse(new StringContent($"<html>{downloadUrl}</html>", Encoding.UTF8, "text/html")));
+await CheckDownloadFailure("Từ chối body rỗng và không lộ URL/token", _ =>
+    DownloadResponse(new ByteArrayContent([])));
+
+const int maxDownloadBytes = 64 * 1024;
+var maxBody = new byte[maxDownloadBytes];
+downloadHandler.Respond = _ => DownloadResponse(new ByteArrayContent(maxBody));
+Check("Chấp nhận body đúng 64 KiB", (await downloader.DownloadAsync(downloadUrl)).SequenceEqual(maxBody));
+var oversized = new byte[maxDownloadBytes + 1];
+await CheckDownloadFailure("Từ chối body quá 64 KiB và không lộ URL/token", _ =>
+    DownloadResponse(new ByteArrayContent(oversized)));
+await CheckDownloadFailure("Từ chối body quá 64 KiB không có Content-Length và không lộ URL/token", _ =>
+    DownloadResponse(new StreamContent(new NonSeekableDownloadStream(oversized))));
+await CheckDownloadFailure("Timeout tải báo lỗi và không lộ URL/token", _ =>
+    throw new TaskCanceledException(downloadUrl, new TimeoutException()));
+
+using var callerCancellation = new CancellationTokenSource();
+var requestCanceled = false;
+downloadHandler.Respond = ct =>
+{
+    callerCancellation.Cancel();
+    requestCanceled = ct.IsCancellationRequested;
+    ct.ThrowIfCancellationRequested();
+    return DownloadResponse(new ByteArrayContent(opaqueBytes));
+};
+try { await downloader.DownloadAsync(downloadUrl, callerCancellation.Token); throw new Exception("Caller hủy tải chưa được báo"); }
+catch (OperationCanceledException) { Check("Caller hủy request tải thì nhận OperationCanceledException", requestCanceled); }
+
 if (args.Length == 2 && args[0] == "--live")
 {
     using var liveHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
@@ -71,14 +159,25 @@ sealed class PortalHandler : HttpMessageHandler
     public bool HadCredentials;
     public bool ThrowTimeout;
     public int Calls;
+    public Func<CancellationToken, HttpResponseMessage>? Respond;
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         Calls++;
         if (ThrowTimeout) throw new TaskCanceledException();
         Uri = request.RequestUri;
         Method = request.Method;
+        HadCredentials = request.Headers.Authorization is not null || request.Headers.Contains("Cookie")
+            || request.Headers.Contains("Proxy-Authorization");
+        if (Respond is not null) return Respond(ct);
         Body = await request.Content!.ReadAsStringAsync(ct);
-        HadCredentials = request.Headers.Authorization is not null || request.Headers.Contains("Cookie");
         return new HttpResponseMessage(Status) { Content = new StringContent(Response, Encoding.UTF8, "application/json") };
     }
+}
+
+sealed class NonSeekableDownloadStream(byte[] bytes) : MemoryStream(bytes)
+{
+    public override bool CanSeek => false;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 }

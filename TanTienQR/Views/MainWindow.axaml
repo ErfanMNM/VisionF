@@ -481,6 +481,20 @@
                                 </StackPanel>
                             </Button>
                             <Button Classes="menubtn"
+                                    Classes.active="{Binding IsUbuntuNetworkVisible}"
+                                    IsVisible="{Binding IsUbuntuNetworkAvailable}"
+                                    Command="{Binding ShowUbuntuNetworkTabCommand}"
+                                    Click="OnMoreItemClick">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Path Width="16" Height="16" Stretch="Uniform"
+                                          Stroke="{StaticResource TextMuted}" StrokeThickness="1.9"
+                                          StrokeLineCap="Round" StrokeJoin="Round"
+                                          VerticalAlignment="Center"
+                                          Data="{StaticResource Icon.Link}" />
+                                    <TextBlock Text="Mạng Ubuntu" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="menubtn"
                                     Classes.active="{Binding IsMultiConnectVisible}"
                                     Command="{Binding ShowMultiConnectTabCommand}"
                                     Click="OnMoreItemClick">
@@ -668,6 +682,9 @@
                 <views:LazyTabHost x:Name="AboutTab"
                                    IsVisible="{Binding IsAboutVisible}"
                                    Factory="{x:Static views:LazyTabFactories.About}" />
+                <views:LazyTabHost x:Name="UbuntuNetworkTab"
+                                   IsVisible="{Binding IsUbuntuNetworkVisible}"
+                                   Factory="{x:Static views:LazyTabFactories.UbuntuNetwork}" />
                 <views:LazyTabHost x:Name="MultiConnectTab"
                                    IsVisible="{Binding IsMultiConnectVisible}"
                                    Factory="{x:Static views:LazyTabFactories.MultiConnect}" />

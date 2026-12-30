@@ -1,151 +1,172 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:TanTienQR.ViewModels"
-        xmlns:d="http://schemas.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="780"
+        xmlns:views="using:TanTienQR.Views"
         x:Class="TanTienQR.Views.LicenseWindow"
         x:DataType="vm:MainViewModel"
         Title="Quản lý license"
-        Width="560" Height="780"
-        MinWidth="420" MinHeight="480"
-        CanResize="True"
+        Width="660" Height="570" MinWidth="420" MinHeight="420"
+        Background="{StaticResource BgPanel}"
         WindowStartupLocation="CenterOwner">
-
-    <Design.DataContext>
-        <vm:MainViewModel />
-    </Design.DataContext>
 
     <Window.Styles>
         <Style Selector="TextBlock.request-error">
             <Setter Property="Foreground" Value="{StaticResource Danger}" />
         </Style>
+        <Style Selector="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="MinHeight" Value="42" />
+        </Style>
+        <Style Selector="Path.licenseIcon">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" BorderThickness="0,0,0,2"
+                            BorderBrush="{TemplateBinding BorderBrush}" MinHeight="46">
+                        <ContentPresenter Content="{TemplateBinding Header}" HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TabItem:pointerover">
+            <Setter Property="Background" Value="{StaticResource BgBase}" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        </Style>
     </Window.Styles>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <Grid RowDefinitions="Auto,Auto,Auto" Margin="20">
-
-        <!-- Tiêu đề -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
-            <StackPanel Spacing="3">
-                <TextBlock Text="Quản lý license"
-                           FontSize="19" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimary}" />
-                <TextBlock Text="Sản phẩm: TanTienQR"
-                           Classes="label" FontSize="12" />
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Margin="24,20,24,16" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Border Background="{StaticResource AccentSoft}" Width="46" Height="46" CornerRadius="13">
+                <Path Classes="licenseIcon" Width="24" Height="22" Data="{StaticResource Icon.Certificate}" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="Quản lý license" FontSize="21" FontWeight="Bold" />
+                <TextBlock Classes="label" Text="TanTienQR" FontSize="13" />
             </StackPanel>
-            <Border Grid.Column="1" Classes="badge"
+            <Border Grid.Column="2" Classes="badge" VerticalAlignment="Center" Padding="12,6"
                     Classes.running="{Binding IsLicenseRunning}"
                     Classes.warning="{Binding IsLicenseWarning}"
-                    Classes.fault="{Binding IsLicenseFault}"
-                    VerticalAlignment="Center">
-                <TextBlock Text="{Binding LicenseStatusText}" />
+                    Classes.fault="{Binding IsLicenseFault}">
+                <TextBlock Text="{Binding LicenseStatusText}" FontSize="12" />
             </Border>
         </Grid>
 
-        <!-- Thông tin license -->
-        <Border Grid.Row="1" Classes="device" Padding="14" Margin="0,0,0,14">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="7">
-                <Grid ColumnDefinitions="130,*" ColumnSpacing="12">
-                    <TextBlock Classes="label" FontSize="11" Text="KHÁCH HÀNG" />
-                    <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold"
-                               Text="{Binding LicenseCustomerText}" />
-                </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="130,*" ColumnSpacing="12">
-                    <TextBlock Classes="label" FontSize="11" Text="HẾT HẠN" />
-                    <TextBlock Grid.Column="1" Classes="mono" FontSize="13"
-                               Text="{Binding LicenseExpiryText}" />
-                </Grid>
-                <Grid Grid.Row="2" ColumnDefinitions="130,*" ColumnSpacing="12">
-                    <TextBlock Classes="label" FontSize="11" Text="THỜI GIAN CÒN LẠI" />
-                    <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold"
-                               Text="{Binding LicenseDaysLeftText}" />
-                </Grid>
-                <Grid Grid.Row="3" ColumnDefinitions="130,*" ColumnSpacing="12">
-                    <TextBlock Classes="label" FontSize="11" Text="GÓI MODULE" />
-                    <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
-                               Text="{Binding LicenseModulesText}" />
-                </Grid>
-                <Grid Grid.Row="4" ColumnDefinitions="130,*" ColumnSpacing="12">
-                    <TextBlock Classes="label" FontSize="11" Text="MÃ MÁY (HWID)" />
-                    <TextBlock Grid.Column="1" Classes="mono" FontSize="11"
-                               Foreground="{StaticResource TextMuted}"
-                               TextWrapping="Wrap"
-                               Text="{Binding HwidText}" />
-                </Grid>
-            </Grid>
-        </Border>
-
-        <!-- Nội dung: thông báo + nút -->
-        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="14">
-
-            <Border Grid.Row="0" Classes="device" Padding="12"
-                    Background="{StaticResource DangerSoft}"
-                    BorderBrush="{StaticResource Danger}"
-                    IsVisible="{Binding !IsLicenseValid}">
-                <TextBlock Text="{Binding LicenseMessageText}"
-                           FontSize="12"
-                           Foreground="{StaticResource Danger}"
-                           TextWrapping="Wrap" />
-            </Border>
-
-            <StackPanel Grid.Row="1" Spacing="8">
-                <Border Classes="device" Padding="14" Margin="0,0,0,6">
-                    <StackPanel Spacing="8" IsEnabled="{Binding !RequestLicenseCommand.IsRunning}">
-                        <TextBlock Text="Yêu cầu cấp license" FontSize="15" FontWeight="Bold" />
-                        <TextBlock Classes="label" FontSize="11" TextWrapping="Wrap"
-                                   Text="Gửi HWID của máy này đến nhà cung cấp. Sau khi được cấp, nhập file .lic để kích hoạt." />
-                        <TextBox Text="{Binding LicensePortalUrl, Mode=TwoWay}"
-                                 PlaceholderText="URL License Portal (https://...workers.dev)" />
-                        <TextBox Text="{Binding LicenseRequestCustomer, Mode=TwoWay}" MaxLength="200"
-                                 PlaceholderText="Tên khách hàng / công ty (tuỳ chọn)" />
-                        <TextBox Text="{Binding LicenseRequestContact, Mode=TwoWay}" MaxLength="200"
-                                 PlaceholderText="Email / số điện thoại liên hệ (tuỳ chọn)" />
-                        <TextBox Text="{Binding LicenseRequestNote, Mode=TwoWay}" MaxLength="1000"
-                                 PlaceholderText="Ghi chú cấp license (tuỳ chọn)" />
-                        <Button Classes="chip" HorizontalAlignment="Stretch"
-                                Command="{Binding RequestLicenseCommand}" Content="Gửi yêu cầu cấp license" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,0,24,16" Spacing="12">
+                <Border Background="{StaticResource BgBase}" BorderBrush="{StaticResource LineColor}"
+                        BorderThickness="1" CornerRadius="12" Padding="16,12">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                                <TextBlock Classes="label" Text="Mã máy (HWID)" FontWeight="SemiBold" />
+                                <TextBlock Classes="mono" FontSize="14" TextWrapping="Wrap" Text="{Binding HwidText}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="whitebtn" Padding="12,0" Command="{Binding CopyHwidCommand}"
+                                    ToolTip.Tip="Sao chép mã máy (HWID)">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Path Classes="licenseIcon" Data="{StaticResource Icon.Clipboard}" />
+                                    <TextBlock Text="{Binding CopyHwidButtonText}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <Grid IsVisible="{Binding IsLicenseValid}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                              ColumnSpacing="16" RowSpacing="8">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="label" Text="Khách hàng" />
+                                <TextBlock Text="{Binding LicenseCustomerText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Classes="label" Text="Gói module" />
+                                <TextBlock Text="{Binding LicenseModulesText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Spacing="2">
+                                <TextBlock Classes="label" Text="Hết hạn" />
+                                <TextBlock Text="{Binding LicenseExpiryText}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <TextBlock Classes="label" Text="Thời gian còn lại" />
+                                <TextBlock Text="{Binding LicenseDaysLeftText}" />
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </Border>
-                <TextBlock Classes="label" FontSize="12" TextWrapping="Wrap"
-                           Classes.request-error="{Binding IsLicenseRequestError}"
-                           IsVisible="{Binding HasLicenseRequestMessage}"
-                           Text="{Binding LicenseRequestMessage}" />
-                <Button Classes="chip"
-                        HorizontalAlignment="Stretch"
-                        FontSize="13"
-                        Content="{Binding CopyHwidButtonText}"
-                        Command="{Binding CopyHwidCommand}" />
-                <Button Classes="chip"
-                        HorizontalAlignment="Stretch"
-                        FontSize="13"
-                        Content="Nhập license từ file .lic..."
-                        Command="{Binding ImportLicenseCommand}" />
-                <Button Classes="chip"
-                        HorizontalAlignment="Stretch"
-                        FontSize="13"
-                        Content="Hủy license hiện tại"
-                        IsVisible="{Binding IsLicenseValid}"
-                        Command="{Binding RevokeLicenseCommand}" />
-                <Button Classes="chip"
-                        HorizontalAlignment="Stretch"
-                        FontSize="13"
-                        Content="Đóng"
-                        IsVisible="{Binding IsLicenseValid}"
-                        Click="OnCloseClick" />
-                <Button Classes="chip"
-                        HorizontalAlignment="Stretch"
-                        FontSize="13"
-                        Content="Thoát ứng dụng"
-                        IsVisible="{Binding !IsLicenseValid}"
-                        Command="{Binding ShutdownAppCommand}" />
-            </StackPanel>
 
-            <TextBlock Grid.Row="2" Classes="label" FontSize="10"
-                       VerticalAlignment="Bottom"
-                       TextWrapping="Wrap"
-                       Text="Gửi mã máy (HWID) cho nhà cung cấp để được cấp file license.lic, sau đó bấm &quot;Nhập license&quot; để chọn file đó." />
-        </Grid>
+                <TabControl Padding="0" IsEnabled="{Binding !DownloadLicenseCommand.IsRunning}">
+                    <TabControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Rows="1" Columns="2" /></ItemsPanelTemplate>
+                    </TabControl.ItemsPanel>
+                    <TabItem Header="Kích hoạt license">
+                        <StackPanel Margin="0,18,0,0" Spacing="16">
+                            <TextBlock Classes="label" TextWrapping="Wrap" FontSize="13"
+                                       IsVisible="{Binding !IsLicenseValid}" Text="{Binding LicenseMessageText}" />
+                            <views:LicenseDownloadView />
+                            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="14">
+                                <Border Height="1" Background="{StaticResource LineColor}" />
+                                <TextBlock Grid.Column="1" Classes="label" Text="hoặc" />
+                                <Border Grid.Column="2" Height="1" Background="{StaticResource LineColor}" />
+                            </Grid>
+                            <Button Classes="whitebtn" Height="44" HorizontalAlignment="Stretch" Command="{Binding ImportLicenseCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="9">
+                                    <Path Classes="licenseIcon" Data="{StaticResource Icon.File}" />
+                                    <TextBlock Text="Chọn file .lic trên máy" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Yêu cầu cấp license">
+                        <StackPanel Margin="0,14,0,0" Spacing="10" IsEnabled="{Binding !RequestLicenseCommand.IsRunning}">
+                            <TextBlock Classes="label" TextWrapping="Wrap" FontSize="13"
+                                       Text="Gửi mã máy đến nhà cung cấp để nhận link hoặc file license." />
+                            <TextBox Classes="field" Text="{Binding LicensePortalUrl, Mode=TwoWay}"
+                                     PlaceholderText="Địa chỉ License Portal (https://…)" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <TextBox Classes="field" Text="{Binding LicenseRequestCustomer, Mode=TwoWay}" MaxLength="200"
+                                         PlaceholderText="Tên khách hàng / công ty" />
+                                <TextBox Grid.Column="1" Classes="field" Text="{Binding LicenseRequestContact, Mode=TwoWay}"
+                                         MaxLength="200" PlaceholderText="Email / số điện thoại" />
+                            </Grid>
+                            <TextBox Classes="field" Text="{Binding LicenseRequestNote, Mode=TwoWay}" MaxLength="1000"
+                                     PlaceholderText="Ghi chú (tuỳ chọn)" />
+                            <Button Classes="primary" HorizontalAlignment="Stretch" Height="44" Command="{Binding RequestLicenseCommand}">
+                                <TextBlock Text="Gửi yêu cầu cấp license" />
+                            </Button>
+                            <TextBlock Classes="label" TextWrapping="Wrap" Classes.request-error="{Binding IsLicenseRequestError}"
+                                       IsVisible="{Binding HasLicenseRequestMessage}" Text="{Binding LicenseRequestMessage}" />
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{StaticResource LineColor}" Padding="24,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Button Classes="whitebtn danger" IsVisible="{Binding IsLicenseValid}"
+                        IsEnabled="{Binding !DownloadLicenseCommand.IsRunning}" Command="{Binding RevokeLicenseCommand}">
+                    <TextBlock Text="Hủy license hiện tại" />
+                </Button>
+                <Button Grid.Column="1" Classes="soft" MinWidth="110" Content="Đóng"
+                        IsVisible="{Binding IsLicenseValid}" Click="OnCloseClick" />
+                <Button Grid.Column="1" Classes="soft" Content="Thoát ứng dụng"
+                        IsVisible="{Binding !IsLicenseValid}" Command="{Binding ShutdownAppCommand}" />
+            </Grid>
+        </Border>
     </Grid>
-    </ScrollViewer>
 </Window>

@@ -10,6 +10,60 @@ internal partial class MainViewModel
     private readonly LicensePortalClient _licensePortal;
 
     [ObservableProperty]
+    public partial string LicenseDownloadUrl { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string LicenseImportMessage { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool IsLicenseImportError { get; set; }
+
+    [RelayCommand]
+    private async Task DownloadLicenseAsync()
+    {
+        IsLicenseImportError = false;
+        LicenseImportMessage = "Đang tải license…";
+        var ct = _cts.Token;
+        byte[] contents;
+        try
+        {
+            contents = await _licensePortal.DownloadAsync(LicenseDownloadUrl, ct);
+            ct.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            IsLicenseImportError = true;
+            LicenseImportMessage = ex is ArgumentException or InvalidOperationException
+                ? ex.Message : "Không tải được license. Hãy kiểm tra link và thử lại.";
+            _actionLog.Log("License.Download", "License", "Không tải được license", UserActionResults.Failed);
+            return;
+        }
+
+        var result = _license.Import(contents);
+        ShowLicenseImportResult(result);
+        _actionLog.Log("License.Download", "License", "Nhập license từ link",
+            result.Ok ? UserActionResults.Success : UserActionResults.Failed);
+    }
+
+    private void ShowLicenseImportResult(LicenseCheck result)
+    {
+        IsLicenseImportError = !result.Ok;
+        if (!result.Ok)
+        {
+            LicenseImportMessage = "Không thể kích hoạt: " + result.Message;
+            return;
+        }
+
+        RefreshLicenseInfo();
+        LicenseDownloadUrl = "";
+        LicenseImportMessage = "Đã kích hoạt license cho máy này.";
+    }
+
+    [ObservableProperty]
     public partial string LicensePortalUrl { get; set; } = "";
 
     [ObservableProperty]

@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text.Json;
 using ClassLibraryMT.Checkee;
 using ClassLibraryMT.Auth;
+using ClassLibraryMT.Licensing;
 using ClassLibraryMT.Logging;
 using ClassLibraryMT.Scans;
 using Avalonia;
@@ -135,6 +136,12 @@ builder.Configuration
 builder.Logging.AddConsole();
 builder.Logging.SetMinimumLevel(LogLevel.Error);
 builder.Services.AddTanTienServices(builder.Configuration);
+var licensePath = Path.Combine(root, "license.lic");
+var licenseManager = new LicenseManager(NullLogger<LicenseManager>.Instance, licensePath);
+var licenseHandler = new TestLicenseHandler();
+using var licenseHttp = new HttpClient(licenseHandler);
+builder.Services.AddSingleton(licenseManager);
+builder.Services.AddSingleton(new LicensePortalClient(licenseHttp));
 // Thay coordinator thật để test không đổi kết nối camera/PLC trên máy.
 var deviceApplier = new FakeDeviceConfigurationApplier();
 builder.Services.AddSingleton<IDeviceConfigurationApplier>(deviceApplier);
@@ -1035,6 +1042,79 @@ try
     installButton.BringIntoView();
     Dispatcher.UIThread.RunJobs();
     Check("Card vẫn bố trí được trên cửa sổ nhỏ", installButton.Bounds.Width is > 0 and <= 520);
+
+    var licenseVm = (MainViewModel)mainVm;
+    var download = about.GetVisualDescendants().OfType<LicenseDownloadView>().Single();
+    var link = download.GetVisualDescendants().OfType<TextBox>().Single();
+    var activate = download.GetVisualDescendants().OfType<Button>().Single();
+    Check("Tab Giới thiệu có ô link và nút tải license", link.Bounds.Width > 100
+        && activate.Command == licenseVm.DownloadLicenseCommand && activate.Bounds.Width > 0);
+    File.WriteAllText(licensePath, "existing-license");
+    var originalLicense = licenseManager.Current;
+    link.SetCurrentValue(TextBox.TextProperty, "https://license.example.test/download?token=test");
+    Dispatcher.UIThread.RunJobs();
+    activate.Command!.Execute(null);
+    Dispatcher.UIThread.RunJobs();
+    Check("Khóa nhập và hủy license trong lúc tải", licenseVm.DownloadLicenseCommand.IsRunning
+        && !link.IsEffectivelyEnabled && !activate.IsEffectivelyEnabled
+        && about.GetVisualDescendants().OfType<Button>().Single(b => b.Command == licenseVm.ImportLicenseCommand).IsEffectivelyEnabled == false
+        && about.GetVisualDescendants().OfType<Button>().Single(b => b.Command == licenseVm.RevokeLicenseCommand).IsEffectivelyEnabled == false);
+    licenseHandler.Response.SetResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent("{}") });
+    WaitUntil(() => !licenseVm.DownloadLicenseCommand.IsRunning, "tải license");
+    Dispatcher.UIThread.RunJobs();
+    Check("File sai không thay đổi license hoặc để lại file tạm", ReferenceEquals(licenseManager.Current, originalLicense)
+        && File.ReadAllText(licensePath) == "existing-license" && !Directory.EnumerateFiles(root, "license.lic.*.tmp").Any());
+    Check("Hiện lỗi xác thực và cho phép thử lại", licenseVm.IsLicenseImportError && activate.IsEffectivelyEnabled
+        && download.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsVisible && t.Text?.StartsWith("Không thể kích hoạt:") == true));
+
+    var dialog = new LicenseWindow { DataContext = mainVm };
+    dialog.Show();
+    Dispatcher.UIThread.RunJobs();
+    var dialogDownload = dialog.GetVisualDescendants().OfType<LicenseDownloadView>().Single();
+    Check("Hộp thoại kích hoạt dùng chung link và lệnh tải", dialogDownload.GetVisualDescendants().OfType<TextBox>().Single().Text == link.Text
+        && dialogDownload.GetVisualDescendants().OfType<Button>().Single().Command == activate.Command);
+
+    licenseVm.HwidText = "0123-4567-89AB-CDEF-0123-4567-89AB-CDEF";
+    licenseVm.LicenseDownloadUrl = "";
+    licenseVm.LicenseImportMessage = "";
+    licenseVm.LicenseMessageText = LicenseValidator.Validate(Path.Combine(root, "missing.lic")).Message;
+    var licenseTabs = dialog.GetVisualDescendants().OfType<TabControl>().Single();
+    var scroll = licenseTabs.GetVisualAncestors().OfType<ScrollViewer>().First();
+    var activateButton = dialogDownload.GetVisualDescendants().OfType<Button>().Single();
+    var linkInput = dialogDownload.GetVisualDescendants().OfType<TextBox>().Single();
+    CaptureWindow(dialog, "license-activation.png");
+    Check("Ô link và nút tải cùng hàng, cùng chiều cao", linkInput.Bounds.Height == activateButton.Bounds.Height
+        && linkInput.Bounds.Height >= 44 && linkInput.Bounds.Y == activateButton.Bounds.Y
+        && linkInput.Bounds.Right < activateButton.Bounds.Left);
+    var activateLabel = activateButton.GetVisualDescendants().OfType<TextBlock>().Single();
+    var labelCenter = activateLabel.TranslatePoint(new Point(activateLabel.Bounds.Width / 2, activateLabel.Bounds.Height / 2), activateButton);
+    Check("Chữ Tải và kích hoạt nằm giữa nút", labelCenter is { } center
+        && Math.Abs(center.X - activateButton.Bounds.Width / 2) <= 1
+        && Math.Abs(center.Y - activateButton.Bounds.Height / 2) <= 1);
+    Check("Kích hoạt không cần cuộn trên QRbox", scroll.Extent.Height <= scroll.Viewport.Height + 1);
+
+    // Chạm khoảng trống cạnh chữ, không chỉ chạm đúng nhãn của tab.
+    var requestTab = licenseTabs.GetVisualDescendants().OfType<TabItem>().Last();
+    var tabPoint = requestTab.TranslatePoint(new Point(16, requestTab.Bounds.Height / 2), dialog)!.Value;
+    dialog.MouseDown(tabPoint, MouseButton.Left, RawInputModifiers.None);
+    dialog.MouseUp(tabPoint, MouseButton.Left, RawInputModifiers.None);
+    CaptureWindow(dialog, "license-request.png");
+    Check("Chạm vùng trống trên tab mở được yêu cầu cấp license", licenseTabs.SelectedIndex == 1);
+    Check("Form yêu cầu hiện đủ 4 ô và nút gửi, không cần cuộn", licenseTabs.GetVisualDescendants().OfType<TextBox>().Count() == 4
+        && licenseTabs.GetVisualDescendants().OfType<Button>().Any(b => b.Command == licenseVm.RequestLicenseCommand)
+        && scroll.Extent.Height <= scroll.Viewport.Height + 1);
+    licenseTabs.SelectedIndex = 0;
+    dialog.Width = 420;
+    dialog.Height = 480;
+    CaptureWindow(dialog, "license-small.png");
+    var exit = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Command == licenseVm.ShutdownAppCommand);
+    Check("Nút thoát luôn ngoài vùng cuộn trên màn hình nhỏ", exit.IsEffectivelyVisible
+        && !exit.GetVisualAncestors().OfType<ScrollViewer>().Any()
+        && exit.TranslatePoint(new Point(), dialog) is { } origin && origin.X >= 0 && origin.Y >= 0
+        && origin.X + exit.Bounds.Width <= dialog.ClientSize.Width && origin.Y + exit.Bounds.Height <= dialog.ClientSize.Height);
+    dialog.DataContext = null;
+    dialog.Close();
+
     updateType.GetProperty("IsBusy")!.SetValue(updates, true);
     Dispatcher.UIThread.RunJobs();
     Check("Đang tải/cài thì khóa các nút cập nhật", updateButtons.All(button => !button.IsEffectivelyEnabled));
@@ -1092,6 +1172,13 @@ Console.WriteLine("========================================");
 return failed == 0 ? 0 : 1;
 
 // Chỉ kiểm tra contract VM/coordinator; không tạo socket hoặc kết nối thiết bị.
+internal sealed class TestLicenseHandler : HttpMessageHandler
+{
+    public TaskCompletionSource<HttpResponseMessage> Response { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+        Response.Task.WaitAsync(ct);
+}
+
 internal sealed class FakeDeviceConfigurationApplier : IDeviceConfigurationApplier
 {
     public int ApplyCount { get; private set; }

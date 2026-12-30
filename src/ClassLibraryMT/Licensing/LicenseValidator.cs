@@ -25,7 +25,7 @@ public static class LicenseValidator
         var path = licenseFilePath ?? DefaultLicensePath;
 
         if (!File.Exists(path))
-            return new LicenseCheck(false, "Khong tim thay file license.lic.", null);
+            return new LicenseCheck(false, "Máy chưa có license. Dán link tải hoặc chọn file .lic để kích hoạt.", null);
 
         LicenseFile? file;
         try
