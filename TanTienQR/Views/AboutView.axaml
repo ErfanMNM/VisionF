@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TanTienQR.ViewModels"
+             xmlns:views="using:TanTienQR.Views"
              xmlns:services="using:TanTienQR.Services"
              xmlns:d="http://schemas.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -164,12 +165,14 @@
                                        TextWrapping="Wrap" />
                         </Border>
 
-                        <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="12">
+                        <Grid Grid.Row="3" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
                             <Border Classes="divider" />
+                            <views:LicenseDownloadView Grid.Row="1" />
 
                             <!-- Hành động: nút nhập license giãn theo bề ngang, nút huỷ giữ
                                  kích thước thật để hai nút không bị kéo lệch như ô nhập. -->
-                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                                  IsEnabled="{Binding !DownloadLicenseCommand.IsRunning}">
                                 <Button Grid.Column="0"
                                         Classes="soft"
                                         HorizontalAlignment="Stretch"
@@ -217,7 +220,7 @@
                         <StackPanel Grid.Row="0" Spacing="3">
                             <TextBlock Classes="sectionTitle" Text="Yêu cầu cấp license" />
                             <TextBlock Classes="label" FontSize="11" TextWrapping="Wrap"
-                                       Text="Gửi mã máy (HWID) của máy này đến nhà cung cấp. Sau khi được cấp, nhập file .lic để kích hoạt." />
+                                       Text="Gửi mã máy (HWID) đến nhà cung cấp. Khi được cấp license, dán link tải hoặc chọn file .lic để kích hoạt." />
                         </StackPanel>
 
                         <StackPanel Grid.Row="1" Spacing="5">

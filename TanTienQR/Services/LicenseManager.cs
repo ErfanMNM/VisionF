@@ -16,10 +16,14 @@ internal sealed class LicenseManager
     public const string ProductName = "TanTienQR";
 
     private readonly ILogger<LicenseManager> _logger;
+    private readonly string _path;
 
-    public LicenseManager(ILogger<LicenseManager> logger)
+    public LicenseManager(ILogger<LicenseManager> logger) : this(logger, LicensePath) { }
+
+    internal LicenseManager(ILogger<LicenseManager> logger, string path)
     {
         _logger = logger;
+        _path = path;
     }
 
     /// <summary>Đường dẫn file license trong thư mục ứng dụng.</summary>
@@ -33,9 +37,11 @@ internal sealed class LicenseManager
     public string Hwid => HardwareId.GetGrouped();
 
     /// <summary>Kiểm tra license trong thư mục ứng dụng và cập nhật trạng thái app.</summary>
-    public void Load()
+    public void Load() => Apply(LicenseValidator.Validate(_path, ProductName));
+
+    private void Apply(LicenseCheck check)
     {
-        Current = LicenseValidator.Validate(LicensePath, ProductName);
+        Current = check;
         AppStateManager.SetLicenseValid(Current.Ok);
 
         if (Current.Ok)
@@ -50,37 +56,40 @@ internal sealed class LicenseManager
         }
     }
 
-    /// <summary>
-    /// Nhập license từ file ngoài: copy vào thư mục ứng dụng rồi kiểm tra lại.
-    /// Trả về true nếu file đã được nhập và hợp lệ.
-    /// </summary>
-    public bool Import(string sourcePath)
-    {
-        if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
-        {
-            Current = new LicenseCheck(false, "Khong tim thay file license da chon.", null);
-            AppStateManager.SetLicenseValid(false);
-            return false;
-        }
+    public LicenseCheck Import(string sourcePath) => Import(temp => File.Copy(sourcePath, temp));
 
+    public LicenseCheck Import(byte[] contents) => Import(temp => File.WriteAllBytes(temp, contents));
+
+    // Kiểm tra chính bản sẽ được cài. Nếu thất bại, giữ nguyên file và trạng thái đang chạy.
+    private LicenseCheck Import(Action<string> writeCandidate)
+    {
+        var temp = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        LicenseCheck check;
         try
         {
-            // Copy sang file tạm trước rồi mới thay thế, để không để lại
-            // file license hỏng nếu copy thất bại giữa chừng.
-            var temp = LicensePath + ".tmp";
-            File.Copy(sourcePath, temp, overwrite: true);
-            File.Move(temp, LicensePath, overwrite: true);
+            writeCandidate(temp);
+            check = LicenseValidator.Validate(temp, ProductName);
+            if (!check.Ok)
+                return check;
+
+            File.Move(temp, _path, overwrite: true);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _logger.LogError(ex, "Khong the nhap file license tu {Path}", sourcePath);
-            Current = new LicenseCheck(false, "Khong the ghi file license: " + ex.Message, null);
-            AppStateManager.SetLicenseValid(false);
-            return false;
+            _logger.LogError(ex, "Khong the nhap file license.");
+            return new LicenseCheck(false, "Không thể đọc hoặc lưu file license. Kiểm tra quyền truy cập thư mục ứng dụng.", null);
+        }
+        finally
+        {
+            try { File.Delete(temp); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Khong the xoa file license tam.");
+            }
         }
 
-        Load();
-        return Current.Ok;
+        Apply(check);
+        return check;
     }
 
     /// <summary>
@@ -90,8 +99,8 @@ internal sealed class LicenseManager
     {
         try
         {
-            if (File.Exists(LicensePath))
-                File.Delete(LicensePath);
+            if (File.Exists(_path))
+                File.Delete(_path);
         }
         catch (Exception ex)
         {

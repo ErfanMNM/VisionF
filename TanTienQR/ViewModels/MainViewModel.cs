@@ -50,6 +50,9 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
     /// <summary>Tab MultiConnect: dữ liệu vào/ra của các kênh gateway.</summary>
     public MultiConnectViewModel MultiConnect { get; }
 
+    /// <summary>Quản lý Wi-Fi và IPv4 Ethernet trên Ubuntu.</summary>
+    public UbuntuNetworkViewModel UbuntuNetwork { get; }
+
     /// <summary>Độ trễ Internet, độc lập với kết nối camera và PLC.</summary>
     public InternetStatusViewModel Internet { get; }
 
@@ -87,6 +90,7 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
         ProductionOrdersViewModel productionOrders,
         PrintViewModel print,
         MultiConnectViewModel multiConnect,
+        UbuntuNetworkViewModel ubuntuNetwork,
         InternetStatusViewModel internet,
         VirtualKeyboardViewModel keyboard,
         LoginViewModel login,
@@ -116,6 +120,7 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
         _productionOrders = productionOrders;
         Print = print;
         MultiConnect = multiConnect;
+        UbuntuNetwork = ubuntuNetwork;
         Internet = internet;
         _keyboard = keyboard;
         _login = login;
@@ -495,7 +500,7 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
     /// để người dùng biết lệnh copy đã thành công.
     /// </summary>
     [ObservableProperty]
-    public partial string CopyHwidButtonText { get; set; } = "Sao chép mã máy (HWID)";
+    public partial string CopyHwidButtonText { get; set; } = "Sao chép";
 
     /// <summary>Chống bấm nhiều lần trong lúc đang sao chép.</summary>
     private bool _hwidCopyBusy;
@@ -590,7 +595,8 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
             var source = files[0].TryGetLocalPath();
             if (source is null)
             {
-                LicenseMessageText = "Không đọc được đường dẫn file đã chọn.";
+                IsLicenseImportError = true;
+                LicenseImportMessage = "Không đọc được đường dẫn file đã chọn.";
                 _actionLog.Log(
                     "License.Import",
                     "License",
@@ -600,13 +606,13 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
             }
 
             var result = _license.Import(source);
-            RefreshLicenseInfo();
+            ShowLicenseImportResult(result);
 
             _actionLog.Log(
                 "License.Import",
                 "License",
                 $"Nhap file {Path.GetFileName(source)}",
-                result ? UserActionResults.Success : UserActionResults.Failed);
+                result.Ok ? UserActionResults.Success : UserActionResults.Failed);
         });
     }
 
@@ -616,6 +622,7 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void RevokeLicense()
     {
+        LicenseImportMessage = string.Empty;
         _license.Revoke();
         RefreshLicenseInfo();
 
@@ -642,11 +649,11 @@ internal partial class MainViewModel : ViewModelBase, IDisposable
         {
             await clipboard.SetTextAsync(hwid);
 
-            CopyHwidButtonText = "✓ Đã sao chép mã máy!";
+            CopyHwidButtonText = "Đã sao chép";
             _actionLog.Log("License.CopyHwid", "License", "Sao chep ma may HWID", UserActionResults.Success);
 
             await Task.Delay(2000);
-            CopyHwidButtonText = "Sao chép mã máy (HWID)";
+            CopyHwidButtonText = "Sao chép";
         }
         catch (Exception ex)
         {

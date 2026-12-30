@@ -1,0 +1,359 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TanTienQR.ViewModels"
+             xmlns:svc="using:TanTienQR.Services"
+             xmlns:cv="using:Avalonia.Data.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1048" d:DesignHeight="680"
+             x:Class="TanTienQR.Views.UbuntuNetworkView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Resources>
+        <Geometry x:Key="WifiIcon">M2,8 Q12,-0.5 22,8 M5.4,11.6 Q12,6 18.6,11.6 M8.7,15 Q12,12.3 15.3,15 M12,19 L12,19.2</Geometry>
+        <Geometry x:Key="EthernetIcon">M4,3 H20 Q22,3 22,5 V19 Q22,21 20,21 H4 Q2,21 2,19 V5 Q2,3 4,3 Z M6,8 H18 V15 H15 V17 H9 V15 H6 Z M10,8 V11 M14,8 V11</Geometry>
+        <DataTemplate x:Key="AdapterName" x:DataType="svc:NetworkDevice">
+            <TextBlock Text="{Binding DisplayName}" FontSize="15" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+        <DataTemplate x:Key="AdapterStatus" x:DataType="svc:NetworkDevice">
+            <Border Classes="connection" Classes.online="{Binding IsConnected}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse Width="8" Height="8" />
+                    <TextBlock Text="{Binding StateLabel}" FontSize="13" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{StaticResource BgPanel}" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="20,18" />
+        </Style>
+        <Style Selector="Border.connection">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Background" Value="{StaticResource BgRaised}" />
+        </Style>
+        <Style Selector="Border.connection Ellipse">
+            <Setter Property="Fill" Value="{StaticResource Idle}" />
+        </Style>
+        <Style Selector="Border.connection.online">
+            <Setter Property="Background" Value="{StaticResource OkSoft}" />
+        </Style>
+        <Style Selector="Border.connection.online Ellipse">
+            <Setter Property="Fill" Value="#128048" />
+        </Style>
+        <Style Selector="Border.connection.online TextBlock">
+            <Setter Property="Foreground" Value="#10663C" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.caption.statusError">
+            <Setter Property="Foreground" Value="{StaticResource Danger}" />
+        </Style>
+        <Style Selector="Path.glyph">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.iconbtn">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Padding" Value="20,0" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="Button.iconbtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="24" />
+        </Style>
+        <Style Selector="TextBox.field, ComboBox.field">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+        <Style Selector="ComboBox.field /template/ Border#PART_BorderElement">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="#F1F5FA" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinHeight" Value="55" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter" CornerRadius="16"
+                                      Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover">
+            <Setter Property="Background" Value="{StaticResource BgRaised}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected">
+            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected TextBlock.ssid">
+            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        </Style>
+        <Style Selector="Path.mark">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="ListBoxItem:selected Path.mark, RadioButton:checked /template/ Path.mark">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="RadioButton">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{StaticResource BgRaised}" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Path Classes="glyph mark" Width="15" Height="15" Data="{StaticResource Icon.Check}" />
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton:pointerover">
+            <Setter Property="Background" Value="#E1EBF3" />
+        </Style>
+        <Style Selector="RadioButton:checked">
+            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
+            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid DataContext="{Binding UbuntuNetwork}" x:DataType="vm:UbuntuNetworkViewModel"
+          RowDefinitions="Auto,*" Margin="20,14,20,18" RowSpacing="14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="pageTitle" Text="Mạng Ubuntu" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <Path Classes="glyph" Data="{StaticResource Icon.Alert}" Stroke="{StaticResource Danger}"
+                          IsVisible="{Binding HasError}" Width="16" Height="16" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Classes="caption" Classes.statusError="{Binding HasError}"
+                               Text="{Binding StatusMessage}" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="iconbtn whitebtn" Command="{Binding RefreshDevicesCommand}"
+                    AutomationProperties.Name="Làm mới cổng mạng">
+                <StackPanel>
+                    <Path Data="{StaticResource Icon.Refresh}" />
+                    <TextBlock Text="Làm mới" />
+                </StackPanel>
+            </Button>
+            <ProgressBar Grid.ColumnSpan="2" Height="3" Margin="0,0,0,-8" VerticalAlignment="Bottom"
+                         IsIndeterminate="True" IsVisible="{Binding IsBusy}" Foreground="{StaticResource Accent}" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="16" IsEnabled="{Binding !IsBusy}">
+            <!-- Mỗi cột cuộn riêng khi bàn phím cảm ứng mở. -->
+            <Border Classes="card">
+                <ScrollViewer x:Name="WifiScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Height="{Binding #WifiScroll.Bounds.Height}" MinHeight="435">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Width="46" Height="46" CornerRadius="23" Background="{StaticResource AccentSoft}">
+                                <Path Classes="glyph" Width="25" Height="25" StrokeThickness="2.6" Data="{StaticResource WifiIcon}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Classes="heading" Text="Wi-Fi" />
+                            <ContentControl Grid.Column="2" VerticalAlignment="Center" Content="{Binding SelectedWifiDevice}"
+                                            ContentTemplate="{StaticResource AdapterStatus}" />
+                        </Grid>
+                        <ComboBox Grid.Row="1" Classes="field" ItemsSource="{Binding WifiDevices}"
+                                  SelectedItem="{Binding SelectedWifiDevice, Mode=TwoWay}" ItemTemplate="{StaticResource AdapterName}"
+                                  IsVisible="{Binding !!WifiDevices.Count}" AutomationProperties.Name="Bộ điều hợp Wi-Fi" />
+
+                        <StackPanel Grid.Row="2" Spacing="12" VerticalAlignment="Center" IsVisible="{Binding !AvailableNetworks.Count}">
+                            <Viewbox Width="190" Height="126" Margin="0,0,0,8">
+                                <Canvas Width="190" Height="126">
+                                    <Path Fill="#EAF1FF" Data="M29,74 C21,32 62,12 96,23 C136,4 177,36 162,75 C183,112 128,126 89,114 C48,130 10,107 29,74 Z" />
+                                    <Path Fill="#A0C4FF" Data="M23,38 L27,46 L35,50 L27,54 L23,62 L19,54 L11,50 L19,46 Z M157,91 L161,98 L168,102 L161,106 L157,113 L153,106 L146,102 L153,98 Z" />
+                                    <Ellipse Canvas.Left="148" Canvas.Top="20" Width="10" Height="10" Fill="#FFBC42" />
+                                    <Path Stroke="#2756B6" StrokeThickness="5" StrokeLineCap="Round" Data="M56,84 L50,49 M134,84 L140,49" />
+                                    <Border Canvas.Left="40" Canvas.Top="81" Width="110" Height="25" Background="#153C94" CornerRadius="11" />
+                                    <Border Canvas.Left="40" Canvas.Top="76" Width="110" Height="24" Background="#3576EB" CornerRadius="11" />
+                                    <Path Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Data="M54,88 h0.2 M62,88 h0.2 M70,88 h0.2 M116,88 h19" />
+                                    <Path Stroke="{StaticResource Accent}" StrokeThickness="6" StrokeLineCap="Round"
+                                          Data="M65,32 Q95,6 125,32 M75,43 Q95,26 115,43 M85,54 Q95,46 105,54 M95,64 h0.2" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock HorizontalAlignment="Center" FontSize="19" FontWeight="SemiBold"
+                                       IsVisible="{Binding !!WifiDevices.Count}" Text="Tìm mạng Wi-Fi xung quanh" />
+                            <Button Classes="primary iconbtn" HorizontalAlignment="Center" Margin="0,4,0,0"
+                                    IsVisible="{Binding !!WifiDevices.Count}" Command="{Binding ScanWifiCommand}">
+                                <StackPanel>
+                                    <Path Data="{StaticResource Icon.Search}" />
+                                    <TextBlock Text="Quét Wi-Fi" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Classes="caption" TextAlignment="Center" IsVisible="{Binding !WifiDevices.Count}"
+                                       Text="Không tìm thấy bộ điều hợp Wi-Fi." />
+                        </StackPanel>
+
+                        <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10" IsVisible="{Binding !!AvailableNetworks.Count}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Text="Mạng khả dụng" />
+                                <Button Grid.Column="1" Classes="soft iconbtn" Command="{Binding ScanWifiCommand}">
+                                    <StackPanel>
+                                        <Path Data="{StaticResource Icon.Refresh}" />
+                                        <TextBlock Text="Quét lại" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <ListBox Grid.Row="1" ItemsSource="{Binding AvailableNetworks}"
+                                     SelectedItem="{Binding SelectedAccessPoint, Mode=TwoWay}"
+                                     Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="Các mạng Wi-Fi tìm thấy">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:WifiAccessPoint">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Path Classes="glyph" Data="{StaticResource WifiIcon}" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Classes="ssid" FontSize="16" FontWeight="SemiBold" Text="{Binding Ssid}"
+                                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ssid}" />
+                                                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
+                                                    <Path Classes="glyph" Width="12" Height="12" StrokeThickness="1.5" Stroke="{StaticResource TextSecondary}"
+                                                          IsVisible="{Binding IsSecured}" Data="{StaticResource Icon.Lock}" />
+                                                    <TextBlock Grid.Column="1" Classes="caption" FontSize="12" IsVisible="{Binding IsSecured}" Text="{Binding Security}" />
+                                                    <TextBlock Grid.Column="1" Classes="caption" FontSize="12" IsVisible="{Binding !IsSecured}" Text="Mạng mở" />
+                                                    <TextBlock Grid.Column="2" FontSize="12" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"
+                                                               Text="{Binding Bssid, StringFormat='·  {0}'}" ToolTip.Tip="{Binding Bssid}" />
+                                                </Grid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <TextBlock Classes="caption" Text="{Binding Signal, StringFormat='{}{0}%'}" />
+                                                <Path Classes="glyph mark" Width="16" Height="16" Data="{StaticResource Icon.Check}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Grid.Row="2" Spacing="6" IsVisible="{Binding SelectedAccessPoint.IsSecured, FallbackValue=False}">
+                                <TextBlock FontSize="14" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding SelectedAccessPoint.Ssid, StringFormat='Mật khẩu cho {0}'}" />
+                                <TextBox Classes="field" Text="{Binding WifiPassword, Mode=TwoWay}" PasswordChar="●"
+                                         PlaceholderText="{Binding SelectedAccessPoint.PasswordHint}" AutomationProperties.Name="Mật khẩu Wi-Fi" />
+                            </StackPanel>
+                            <Button Grid.Row="3" Classes="primary iconbtn" HorizontalAlignment="Stretch" Command="{Binding ConnectWifiCommand}">
+                                <StackPanel>
+                                    <Path Data="{StaticResource WifiIcon}" />
+                                    <TextBlock Text="Kết nối Wi-Fi" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="1" Classes="card">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Width="46" Height="46" CornerRadius="16" Background="#D6F4EF">
+                                <Path Classes="glyph" Width="24" Height="24" Stroke="#08766C" Data="{StaticResource EthernetIcon}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Classes="heading" Text="Ethernet" />
+                            <ContentControl Grid.Column="2" VerticalAlignment="Center" Content="{Binding SelectedEthernetDevice}"
+                                            ContentTemplate="{StaticResource AdapterStatus}" />
+                        </Grid>
+                        <ComboBox Grid.Row="1" Classes="field" ItemsSource="{Binding EthernetDevices}"
+                                  SelectedItem="{Binding SelectedEthernetDevice, Mode=TwoWay}" ItemTemplate="{StaticResource AdapterName}"
+                                  IsVisible="{Binding !!EthernetDevices.Count}" AutomationProperties.Name="Cổng Ethernet" />
+                        <StackPanel Grid.Row="2" Spacing="18" VerticalAlignment="Center" IsVisible="{Binding !EthernetDevices.Count}">
+                            <Path Classes="glyph" Width="58" Height="58" StrokeThickness="4" Stroke="{StaticResource Idle}" Data="{StaticResource EthernetIcon}" />
+                            <TextBlock Classes="caption" TextAlignment="Center" Text="Không tìm thấy cổng Ethernet." />
+                        </StackPanel>
+
+                        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="12" IsVisible="{Binding !!EthernetDevices.Count}">
+                            <Border Background="#F1F5FA" Padding="16,12" CornerRadius="16"
+                                    IsVisible="{Binding CurrentAddress, Converter={x:Static cv:StringConverters.IsNotNullOrEmpty}}">
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="7">
+                                    <TextBlock Classes="caption" Text="IPv4 hiện tại" />
+                                    <TextBlock Grid.Row="1" Classes="caption" Text="Gateway" />
+                                    <TextBlock Grid.Row="2" Classes="caption" Text="DNS" />
+                                    <TextBlock Grid.Column="1" Classes="reading" TextAlignment="Right" TextWrapping="Wrap" Text="{Binding CurrentAddress}" />
+                                    <TextBlock Grid.Column="1" Grid.Row="1" Classes="reading" TextAlignment="Right" TextWrapping="Wrap" Text="{Binding CurrentGateway}" />
+                                    <TextBlock Grid.Column="1" Grid.Row="2" Classes="reading" TextAlignment="Right" TextWrapping="Wrap" Text="{Binding CurrentDnsAddresses}" />
+                                    <TextBlock Grid.Column="1" Grid.Row="1" TextAlignment="Right" Text="—" IsVisible="{Binding CurrentGateway, Converter={x:Static cv:StringConverters.IsNullOrEmpty}}" />
+                                    <TextBlock Grid.Column="1" Grid.Row="2" TextAlignment="Right" Text="—" IsVisible="{Binding CurrentDnsAddresses, Converter={x:Static cv:StringConverters.IsNullOrEmpty}}" />
+                                </Grid>
+                            </Border>
+                            <Border Background="#F1F5FA" Padding="16" CornerRadius="16"
+                                    IsVisible="{Binding CurrentAddress, Converter={x:Static cv:StringConverters.IsNullOrEmpty}}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontWeight="SemiBold" FontSize="16" Text="Chưa có địa chỉ IPv4" />
+                                    <TextBlock Classes="caption" Text="Kiểm tra cáp mạng và cấu hình bên dưới." />
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="4">
+                                <RadioButton GroupName="Ipv4Mode" CornerRadius="24,6,6,24" Content="Tự động (DHCP)"
+                                             IsChecked="{Binding UseDhcp, Mode=TwoWay}" />
+                                <RadioButton Grid.Column="1" GroupName="Ipv4Mode" CornerRadius="6,24,24,6" Content="IP tĩnh"
+                                             IsChecked="{Binding IsStaticConfiguration, Mode=TwoWay}" />
+                            </Grid>
+                            <TextBlock Grid.Row="2" Classes="caption" IsVisible="{Binding UseDhcp}"
+                                       Text="Địa chỉ IP, gateway và DNS được cấp tự động qua DHCP." />
+                            <Grid Grid.Row="2" IsVisible="{Binding IsStaticConfiguration}" VerticalAlignment="Top"
+                                  ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Classes="caption" Text="Địa chỉ IPv4 / prefix" />
+                                    <TextBox Classes="field" Text="{Binding AddressCidr, Mode=TwoWay}"
+                                             PlaceholderText="192.168.1.20/24" AutomationProperties.Name="Địa chỉ IPv4 và prefix" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Classes="caption" Text="Gateway (tùy chọn)" />
+                                    <TextBox Classes="field" Text="{Binding Gateway, Mode=TwoWay}"
+                                             PlaceholderText="192.168.1.1" AutomationProperties.Name="IPv4 gateway" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="5">
+                                    <TextBlock Classes="caption" Text="DNS IPv4 (cách nhau bằng dấu phẩy)" />
+                                    <TextBox Classes="field" Text="{Binding DnsAddresses, Mode=TwoWay}"
+                                             PlaceholderText="1.1.1.1, 8.8.8.8" AutomationProperties.Name="DNS IPv4" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Path Classes="glyph" Width="17" Height="17" Stroke="#975908" Data="{StaticResource Icon.InfoCircle}" />
+                                <TextBlock Grid.Column="1" Classes="caption" FontSize="13" Foreground="#805015"
+                                           Text="Áp dụng có thể làm gián đoạn mạng trong giây lát." />
+                            </Grid>
+                            <Button Grid.Row="4" Classes="primary iconbtn" HorizontalAlignment="Stretch" Command="{Binding ApplyIpv4SettingsCommand}">
+                                <StackPanel>
+                                    <Path Data="{StaticResource Icon.Check}" />
+                                    <TextBlock Text="Áp dụng cấu hình" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

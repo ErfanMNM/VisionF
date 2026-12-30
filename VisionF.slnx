@@ -15,6 +15,7 @@
   <Project Path="tools/ApplicationUiTests/ApplicationUiTests.csproj" />
   <Project Path="tools/CheckeeSendTests/CheckeeSendTests.csproj" />
   <Project Path="tools/ConfigTests/ConfigTests.csproj" />
+  <Project Path="tools/UbuntuNetworkTests/UbuntuNetworkTests.csproj" />
   <Project Path="tools/CameraHotApplyTests/CameraHotApplyTests.csproj" />
   <Project Path="tools/DeviceConfigurationTests/DeviceConfigurationTests.csproj" />
   <Project Path="tools/ConfigUiTests/ConfigUiTests.csproj" />

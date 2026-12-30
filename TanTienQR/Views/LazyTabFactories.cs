@@ -53,4 +53,7 @@ public static class LazyTabFactories
 
     /// <summary>Tab MultiConnect (dữ liệu vào/ra — dựng khi mở tab).</summary>
     public static Func<Control> MultiConnect => static () => new MultiConnectView();
+
+    /// <summary>Tab mạng Ubuntu (chỉ hiện trên Linux).</summary>
+    public static Func<Control> UbuntuNetwork => static () => new UbuntuNetworkView();
 }

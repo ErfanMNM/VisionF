@@ -64,4 +64,7 @@ public enum AppSection
 
     /// <summary>Thêm mã: nhập tay hoặc nhận COM, kèm 10 lần nhận gần nhất.</summary>
     ManualActivation = 13,
+
+    /// <summary>Cấu hình Wi-Fi và IPv4 Ethernet trên Ubuntu.</summary>
+    UbuntuNetwork = 14,
 }

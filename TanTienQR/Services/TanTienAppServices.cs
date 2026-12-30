@@ -223,7 +223,8 @@ public static class TanTienAppServices
         services.AddOptions<LicensePortalOptions>()
             .Configure<IConfiguration>((o, cfg) => o.BaseUrl = cfg["LicensePortal:BaseUrl"]?.Trim() ?? "");
         services.AddHttpClient<LicensePortalClient>(http => http.Timeout = TimeSpan.FromSeconds(30))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+            .RemoveAllLoggers(); // Link tải có thể chứa token trong đường dẫn hoặc query.
         services.AddHttpClient(nameof(UpdateClient), http => http.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
             .RemoveAllLoggers();
@@ -295,6 +296,8 @@ public static class TanTienAppServices
         services.AddSingleton<ProductionOrdersViewModel>();
         services.AddSingleton<PrintViewModel>();
         services.AddSingleton<MultiConnectViewModel>();
+        services.AddSingleton<IUbuntuNetworkService, UbuntuNetworkService>();
+        services.AddSingleton<UbuntuNetworkViewModel>();
         services.AddSingleton<InternetStatusViewModel>(_ =>
         {
             var enabled = ConfigReader.GetBool(configuration, "InternetStatus:Enabled", true);
