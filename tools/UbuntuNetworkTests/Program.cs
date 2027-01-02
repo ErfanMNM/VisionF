@@ -39,6 +39,19 @@ Check("Đọc DNS phân tách bởi dấu phẩy/chấm phẩy", dns.SequenceEqu
 var service = new UbuntuNetworkService();
 Check("Backend chỉ bật trên Linux", service.IsSupported == OperatingSystem.IsLinux());
 
+if (args.Contains("--live-wifi"))
+{
+    var live = new UbuntuNetworkViewModel(service);
+    await live.RefreshDevicesCommand.ExecuteAsync(null);
+    var wifi = live.SelectedWifiDevice;
+    var expected = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+        .FirstOrDefault(adapter => adapter.Name == wifi?.InterfaceName)?.GetIPProperties().UnicastAddresses;
+    Check($"IPv4 Wi-Fi khớp với Ubuntu ({wifi?.InterfaceName}, {wifi?.Ipv4Address})",
+        wifi is { IsConnected: true } && expected is not null &&
+        expected.Any(entry => entry.Address.ToString() == wifi.Ipv4Address));
+    if (live.HasError) Console.WriteLine(live.StatusMessage);
+}
+
 var fake = new FakeNetworkService();
 var vm = new UbuntuNetworkViewModel(fake);
 await vm.RefreshDevicesCommand.ExecuteAsync(null);
@@ -84,6 +97,24 @@ Check("Kết nối cập nhật trạng thái mà không mất danh sách Wi-Fi 
     && vm.WifiDevices.Count == 1 && vm.SelectedAccessPoint?.Ssid == "Office" && vm.AvailableNetworks.Count == 3
     && vm.WifiPassword == "" && vm.IsStaticConfiguration && vm.AddressCidr == "");
 
+Check("Kết nối Wi-Fi có thể chưa được cấp IP", vm.SelectedWifiDevice?.Ipv4Address == "");
+fake.Wifi = fake.Wifi with { Ipv4Address = "192.168.1.12" };
+await vm.RefreshWifiStatusCommand.ExecuteAsync(null);
+Check("Hiện IPv4 khi DHCP cấp trễ", vm.SelectedWifiDevice?.Ipv4Address == "192.168.1.12");
+vm.WifiPassword = "new-password";
+vm.AddressCidr = "10.0.0.15/24";
+fake.Wifi = fake.Wifi with { Ipv4Address = "192.168.1.25" };
+await vm.RefreshWifiStatusCommand.ExecuteAsync(null);
+Check("Đổi IP không xóa dữ liệu Wi-Fi và Ethernet đang nhập",
+    vm.SelectedWifiDevice?.Ipv4Address == "192.168.1.25" && vm.WifiDevices.Count == 1
+    && vm.WifiPassword == "new-password" && vm.AddressCidr == "10.0.0.15/24");
+var reopened = new UbuntuNetworkViewModel(fake);
+await reopened.RefreshDevicesCommand.ExecuteAsync(null);
+Check("Hiện đúng IP khi đã kết nối từ trước", reopened.SelectedWifiDevice?.Ipv4Address == "192.168.1.25");
+fake.Wifi = new("wlan0", "wifi", "disconnected", "");
+await vm.RefreshWifiStatusCommand.ExecuteAsync(null);
+Check("Ngắt kết nối xóa IP cũ", vm.SelectedWifiDevice is { IsConnected: false, Ipv4Address: "" });
+
 vm.WifiPassword = "test-four";
 vm.SelectedWifiDevice = new("wlan1", "wifi", "disconnected", "");
 Check("Đổi bộ điều hợp xóa lựa chọn và danh sách Wi-Fi cũ",
@@ -97,10 +128,10 @@ sealed class FakeNetworkService : IUbuntuNetworkService
     public bool IsSupported => true;
     public EthernetIpv4Settings? Applied { get; private set; }
 
-    private NetworkDevice _wifi = new("wlan0", "wifi", "disconnected", "");
+    public NetworkDevice Wifi { get; set; } = new("wlan0", "wifi", "disconnected", "");
 
     public Task<IReadOnlyList<NetworkDevice>> GetDevicesAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<NetworkDevice>>([new("eth0", "ethernet", "connected", "LAN"), _wifi]);
+        Task.FromResult<IReadOnlyList<NetworkDevice>>([new("eth0", "ethernet", "connected", "LAN"), Wifi]);
 
     public Task<IReadOnlyList<WifiAccessPoint>> ScanWifiAsync(string interfaceName, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<WifiAccessPoint>>([
@@ -111,7 +142,7 @@ sealed class FakeNetworkService : IUbuntuNetworkService
     public Task ConnectWifiAsync(string interfaceName, WifiAccessPoint accessPoint, string? password,
         CancellationToken cancellationToken = default)
     {
-        _wifi = new(interfaceName, "wifi", "connected", accessPoint.Ssid);
+        Wifi = new(interfaceName, "wifi", "connected", accessPoint.Ssid);
         return Task.CompletedTask;
     }
 

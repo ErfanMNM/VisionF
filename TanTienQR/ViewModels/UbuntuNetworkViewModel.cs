@@ -113,7 +113,7 @@ public sealed partial class UbuntuNetworkViewModel : ObservableObject
                     EthernetDevices.Add(device);
             }
 
-            SelectedWifiDevice = WifiDevices.FirstOrDefault();
+            SelectedWifiDevice = WifiDevices.FirstOrDefault(device => device.IsConnected) ?? WifiDevices.FirstOrDefault();
             SelectedEthernetDevice = EthernetDevices.FirstOrDefault();
 
             if (SelectedEthernetDevice is not null)
@@ -156,9 +156,15 @@ public sealed partial class UbuntuNetworkViewModel : ObservableObject
         {
             await RunNetworkOperationAsync($"Đang kết nối với {accessPoint.Ssid}…", async () =>
             {
-                await _networkService.ConnectWifiAsync(device.InterfaceName, accessPoint, password);
-                StatusMessage = $"Đã gửi yêu cầu kết nối tới Wi-Fi '{accessPoint.Ssid}'.";
-                await RefreshDeviceStatusAsync(device);
+                try
+                {
+                    await _networkService.ConnectWifiAsync(device.InterfaceName, accessPoint, password);
+                    StatusMessage = $"Đã gửi yêu cầu kết nối tới Wi-Fi '{accessPoint.Ssid}'.";
+                }
+                finally
+                {
+                    await RefreshDeviceStatusAsync(device);
+                }
             });
         }
         finally
@@ -206,14 +212,17 @@ public sealed partial class UbuntuNetworkViewModel : ObservableObject
         });
     }
 
-    private async Task RefreshDeviceStatusAsync(NetworkDevice device)
+    [RelayCommand]
+    private Task RefreshWifiStatusAsync() =>
+        !IsBusy && SelectedWifiDevice is { } device
+            ? RefreshDeviceStatusAsync(device, background: true)
+            : Task.CompletedTask;
+
+    private async Task RefreshDeviceStatusAsync(NetworkDevice device, bool background = false)
     {
         // Chỉ cập nhật cổng vừa thay đổi, không tải lại biểu mẫu đang nhập ở cột bên cạnh.
         var isWifi = device == SelectedWifiDevice;
         var devices = isWifi ? WifiDevices : EthernetDevices;
-        var index = devices.IndexOf(device);
-        if (index < 0) return;
-
         IReadOnlyList<NetworkDevice> snapshot;
         try
         {
@@ -221,11 +230,20 @@ public sealed partial class UbuntuNetworkViewModel : ObservableObject
         }
         catch (Exception)
         {
-            StatusMessage += " Nhấn Làm mới để kiểm tra trạng thái kết nối.";
-            return;
+            if (!background)
+                StatusMessage += " Nhấn Làm mới để kiểm tra trạng thái kết nối.";
+            snapshot = [];
         }
 
+        // Bỏ qua kết quả cũ nếu người dùng vừa đổi card hoặc đang kết nối.
+        if (background && IsBusy) return;
+        if (!ReferenceEquals(device, isWifi ? SelectedWifiDevice : SelectedEthernetDevice)) return;
+        var index = devices.IndexOf(device);
+        if (index < 0) return;
+
         var updated = snapshot.FirstOrDefault(item => item.InterfaceName == device.InterfaceName);
+        if (isWifi && updated is null)
+            updated = device with { State = "unavailable", ConnectionName = "", Ipv4Address = "" };
         if (updated is null || updated == device) return;
 
         // Thay trực tiếp phần tử đang chọn khiến ComboBox tạm trả về null và xóa danh sách Wi-Fi.

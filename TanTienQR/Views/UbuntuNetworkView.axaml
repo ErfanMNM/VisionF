@@ -178,7 +178,7 @@
             <!-- Mỗi cột cuộn riêng khi bàn phím cảm ứng mở. -->
             <Border Classes="card">
                 <ScrollViewer x:Name="WifiScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Height="{Binding #WifiScroll.Bounds.Height}" MinHeight="435">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Height="{Binding #WifiScroll.Bounds.Height}" MinHeight="490">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                             <Border Width="46" Height="46" CornerRadius="23" Background="{StaticResource AccentSoft}">
                                 <Path Classes="glyph" Width="25" Height="25" StrokeThickness="2.6" Data="{StaticResource WifiIcon}" />
@@ -187,9 +187,21 @@
                             <ContentControl Grid.Column="2" VerticalAlignment="Center" Content="{Binding SelectedWifiDevice}"
                                             ContentTemplate="{StaticResource AdapterStatus}" />
                         </Grid>
-                        <ComboBox Grid.Row="1" Classes="field" ItemsSource="{Binding WifiDevices}"
-                                  SelectedItem="{Binding SelectedWifiDevice, Mode=TwoWay}" ItemTemplate="{StaticResource AdapterName}"
-                                  IsVisible="{Binding !!WifiDevices.Count}" AutomationProperties.Name="Bộ điều hợp Wi-Fi" />
+                        <StackPanel Grid.Row="1" Spacing="8" IsVisible="{Binding !!WifiDevices.Count}">
+                            <ComboBox Classes="field" ItemsSource="{Binding WifiDevices}"
+                                      SelectedItem="{Binding SelectedWifiDevice, Mode=TwoWay}" ItemTemplate="{StaticResource AdapterName}"
+                                      AutomationProperties.Name="Bộ điều hợp Wi-Fi" />
+                            <Border Background="#F1F5FA" Padding="16,10" CornerRadius="16"
+                                    IsVisible="{Binding SelectedWifiDevice.IsConnected, FallbackValue=False}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <TextBlock Classes="caption" VerticalAlignment="Center" Text="IPv4 hiện tại" />
+                                    <TextBlock Grid.Column="1" Classes="reading" TextAlignment="Right" TextWrapping="Wrap"
+                                               Text="{Binding SelectedWifiDevice.Ipv4Address}" />
+                                    <TextBlock Grid.Column="1" Classes="caption" TextAlignment="Right" Text="Chưa có IPv4"
+                                               IsVisible="{Binding SelectedWifiDevice.Ipv4Address, Converter={x:Static cv:StringConverters.IsNullOrEmpty}}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
 
                         <StackPanel Grid.Row="2" Spacing="12" VerticalAlignment="Center" IsVisible="{Binding !AvailableNetworks.Count}">
                             <Viewbox Width="190" Height="126" Margin="0,0,0,8">

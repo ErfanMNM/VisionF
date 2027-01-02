@@ -9,6 +9,8 @@ namespace TanTienQR.Services;
 
 public sealed record NetworkDevice(string InterfaceName, string Type, string State, string ConnectionName)
 {
+    public string Ipv4Address { get; init; } = string.Empty;
+
     public string DisplayName => string.IsNullOrWhiteSpace(ConnectionName) || ConnectionName == "--"
         ? InterfaceName
         : $"{InterfaceName}  ·  {ConnectionName}";
@@ -93,11 +95,32 @@ public sealed class UbuntuNetworkService : IUbuntuNetworkService
             ShortCommandTimeout,
             cancellationToken);
 
-        return ReadTerseRecords(output)
+        var devices = ReadTerseRecords(output)
             .Where(fields => fields.Count >= 4 && IsSupportedInterfaceType(fields[1]))
             .Select(fields => new NetworkDevice(fields[0], fields[1], fields[2], fields[3]))
             .Where(device => IsValidInterfaceName(device.InterfaceName))
             .ToArray();
+
+        for (var i = 0; i < devices.Length; i++)
+        {
+            var device = devices[i];
+            if (!device.IsConnected || !device.Type.Equals("wifi", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            try
+            {
+                var addresses = await GetDeviceValueAsync("IP4.ADDRESS", device.InterfaceName, cancellationToken);
+                var host = FirstValue(addresses).Split('/')[0];
+                if (IPAddress.TryParse(host, out var ip) && ip.AddressFamily == AddressFamily.InterNetwork)
+                    devices[i] = device with { Ipv4Address = ip.ToString() };
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or TimeoutException)
+            {
+                // Card có thể vừa bị rút. Vẫn hiển thị các thiết bị còn lại.
+            }
+        }
+
+        return devices;
     }
 
     public async Task<IReadOnlyList<WifiAccessPoint>> ScanWifiAsync(

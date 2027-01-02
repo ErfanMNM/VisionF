@@ -14,6 +14,12 @@ For Ethernet, choose DHCP or a static IPv4 address in CIDR form (for example, `1
 
 Wi-Fi passwords are not added to application settings or logs. When supplied for an activation, the password is passed via a private, short-lived file with user-only access and removed after the attempt. NetworkManager may retain the Wi-Fi credential in its connection profile for automatic reconnection.
 
+## Xem địa chỉ Wi-Fi để SSH
+
+Vào **Thêm → Mạng Ubuntu**. Trong cột **Wi-Fi**, dòng **IPv4 hiện tại** hiển thị địa chỉ của card đang chọn, đã bỏ độ dài tiền tố mạng. Dùng địa chỉ này trong lệnh `ssh tên_người_dùng@địa_chỉ_IP`. Nếu máy có nhiều card Wi-Fi, ứng dụng ưu tiên chọn card đã kết nối khi tải danh sách.
+
+Ứng dụng đọc lại trạng thái sau khi kết nối và mỗi 5 giây khi trang đang hiển thị. Nếu Wi-Fi đã kết nối nhưng chưa được cấp địa chỉ, dòng này hiện **Chưa có IPv4**. Khi ngắt kết nối, ứng dụng ẩn dòng địa chỉ.
+
 ## Validation tests
 
 Run the platform-independent IPv4 checks with:
@@ -22,4 +28,4 @@ Run the platform-independent IPv4 checks with:
 dotnet run --project tools/UbuntuNetworkTests/UbuntuNetworkTests.csproj -c Release
 ```
 
-Scanning and applying network settings still need validation on an Ubuntu desktop with NetworkManager and real adapters; the repository's Windows development host and WSL environment do not provide `nmcli`.
+Trên máy Ubuntu đã kết nối Wi-Fi, thêm `-- --live-wifi` vào cuối lệnh trên để đối chiếu địa chỉ ứng dụng hiển thị với IPv4 của cùng card trên hệ điều hành. Kiểm thử này chỉ đọc trạng thái mạng. Việc quét và thay đổi cấu hình mạng vẫn cần kiểm tra riêng trên thiết bị thật.
