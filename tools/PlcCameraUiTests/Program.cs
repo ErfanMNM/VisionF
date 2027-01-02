@@ -11,6 +11,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ClassLibraryMT.Auth;
+using ClassLibraryMT.Plc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -54,7 +55,7 @@ internal static class Program
             Set(plc, "IsCameraWebEnabled", false);
             Get<ICommand>(plc, "AddParameterCommand").Execute(null);
 
-            var view = new PlcSettingsView { DataContext = main };
+            var view = new PlcSettingsView { DataContext = main, Background = new SolidColorBrush(Color.Parse("#F5F8FB")) };
             var browser = DetachNativeCamera(view);
             var tab = new LazyTabHost { Content = view };
             var root = new Grid { RowDefinitions = new RowDefinitions("54,*") };
@@ -78,6 +79,8 @@ internal static class Program
                 "Trang PLC không còn nút mở trình duyệt ngoài");
             CheckIcons(view, plc);
             Capture(window, output, "plc-normal");
+            CheckTouchLayout(window, view, plc, output);
+            CheckEditor(host.Services.GetRequiredService<IPlcSettingsService>(), output);
 
             void Toggle() { fullscreen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump(window); }
             void IsRestored(string reason)
@@ -217,7 +220,7 @@ internal static class Program
         cameraHost.Children.Remove(browser);
         cameraHost.Children.Add(new TextBlock
         {
-            Text = "CAMERA · FIXTURE GIAO DIỆN\nWebView2 không khởi tạo trong kiểm thử headless",
+            Text = "Xem trước camera",
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             TextAlignment = TextAlignment.Center,
@@ -225,6 +228,96 @@ internal static class Program
             Foreground = Brushes.SlateGray,
         });
         return browser;
+    }
+
+    private static void CheckTouchLayout(Window window, PlcSettingsView view, object plc, string output)
+    {
+        // Trừ 232 px thanh bên và khoảng 120 px cho hai hàng điều hướng của QRbox.
+        var originalWidth = window.Width;
+        var originalHeight = window.Height;
+        window.Width = 1048;
+        window.Height = 734;
+        Pump(window);
+        Capture(view, output, "plc-draft-qrbox");
+        var keyboard = Get<TanTienQR.ViewModels.VirtualKeyboardViewModel>(view.DataContext!, "Keyboard");
+        keyboard.IsVisible = true;
+        window.Height = 350;
+        Pump(window);
+        Check(view.FindControl<ScrollViewer>("ParameterScroll")!.Bounds.Height >= 150,
+            "Bảng vẫn cuộn và nhập được khi bàn phím ảo chiếm nửa màn hình");
+        keyboard.IsVisible = false;
+        window.Height = 734;
+        Pump(window);
+        var drafts = Get<System.Collections.IList>(plc, "DraftRows");
+        drafts.Clear();
+        var rows = Get<System.Collections.IList>(plc, "ParameterRows");
+        var rowType = rows.GetType().GetGenericArguments()[0];
+        void Add(string name, string address, PlcValueType type, string current, string input)
+        {
+            var parameter = new PlcParameter { Id = rows.Count + 1, Name = name, Address = address,
+                ValueType = type, AccessMode = PlcAccessMode.ReadWrite };
+            var row = Activator.CreateInstance(rowType, parameter)!;
+            Set(row, "CurrentValue", current);
+            Set(row, "InputValue", input);
+            rows.Add(row);
+        }
+        Add("Trễ camera", "D100", PlcValueType.Int16, "120", "125");
+        Add("Thời gian đẩy", "D102", PlcValueType.Int32, "350", "350");
+        Add("Cảm biến", "D105.02", PlcValueType.Bool, "ON", "true");
+        Add("Tốc độ băng tải", "D110", PlcValueType.Int16, "80", "80");
+        Add("Độ trễ tín hiệu", "D112", PlcValueType.Int16, "40", "40");
+        Set(plc, "StatusMessage", "Đã cập nhật 5 ô nhớ từ PLC.");
+        Get<ICommand>(plc, "SelectRowCommand").Execute(rows[0]);
+        Pump(window);
+        Capture(view, output, "plc-touch-qrbox");
+        var controls = view.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.Classes.Contains("iconbtn") && button.IsEffectivelyVisible).ToArray();
+        Check(controls.Length >= 15 && controls.All(button => button.Bounds.Height >= 48 && button.Bounds.Width >= 48),
+            "Vùng chạm các nút trên QRbox đạt ít nhất 48 × 48");
+        var step = controls.First(button => Equals(button.Content, "+") && ReferenceEquals(button.DataContext, rows[1]));
+        var center = step.TranslatePoint(new Point(step.Bounds.Width / 2, step.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        Pump(window);
+        Check(ReferenceEquals(Get<object>(plc, "SelectedRow"), rows[1]) && Get<string>(rows[1]!, "InputValue") == "351"
+            && Get<string>(rows[0]!, "InputValue") == "125", "Chạm tăng giá trị chọn đúng ô nhớ và giữ nguyên dòng trước");
+        Get<ICommand>(plc, "OpenKeypadCommand").Execute(rows[1]);
+        Pump(window);
+        Capture(view, output, "plc-keypad-qrbox");
+        Get<ICommand>(plc, "CloseKeypadCommand").Execute(null);
+        var prompt = view.FindControl<Border>("DeletePrompt")!;
+        controls.First(button => Equals(ToolTip.GetTip(button), "Xóa ô nhớ")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump(window);
+        Check(prompt.IsEffectivelyVisible && rows.Count == 5, "Chạm thùng rác chỉ mở xác nhận xóa");
+        prompt.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Hủy"))
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump(window);
+        Check(!prompt.IsVisible && rows.Count == 5, "Hủy xóa giữ nguyên danh sách ô nhớ");
+        var toggle = Get<ICommand>(plc, "ToggleParameterPanelCommand");
+        toggle.Execute(null);
+        Pump(window);
+        Check(view.FindControl<Border>("CameraPanel")!.Bounds.Width >= 1000
+            && view.FindControl<Border>("CameraRecipeFooter")!.Bounds.Height == 0,
+            "Chỉ xem camera dùng hết vùng làm việc và ẩn thao tác recipe");
+        toggle.Execute(null);
+        window.Width = originalWidth;
+        window.Height = originalHeight;
+        Pump(window);
+    }
+
+    private static void CheckEditor(IPlcSettingsService service, string output)
+    {
+        var type = typeof(PlcParamEditWindow).Assembly.GetType("TanTienQR.ViewModels.PlcParamEditViewModel", true)!;
+        var parameter = new PlcParameter { Id = 1, Name = "Trễ camera", Address = "D100", SortOrder = 2,
+            ValueType = PlcValueType.Int16, AccessMode = PlcAccessMode.ReadWrite };
+        var dialog = new PlcParamEditWindow { DataContext = Activator.CreateInstance(type, service, parameter) };
+        dialog.Show();
+        Pump(dialog);
+        var buttons = dialog.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("editAction")).ToList();
+        Check(buttons.Count == 4 && buttons.All(button => button.Bounds.Width >= 48 && button.Bounds.Height >= 48),
+            "Nút lưu, hủy và thay đổi thứ tự trong hộp thoại sửa có vùng chạm ít nhất 48 × 48");
+        Capture(dialog, output, "plc-edit");
+        dialog.Close();
     }
 
     private static void CheckMainWindowKeys(object main, string output)
@@ -334,7 +427,7 @@ internal static class Program
             Thread.Sleep(5);
         }
     }
-    private static void Capture(Window window, string output, string name)
+    private static void Capture(Control window, string output, string name)
     {
         using var bitmap = new RenderTargetBitmap(new PixelSize((int)window.Bounds.Width, (int)window.Bounds.Height), new Vector(96, 96));
         bitmap.Render(window);

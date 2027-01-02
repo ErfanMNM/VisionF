@@ -37,6 +37,19 @@ public partial class PlcSettingsView : UserControl
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
+    private void OnContentSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        // Sau thanh bên, QRbox còn khoảng 1.016 px cho cả bảng và camera.
+        ParameterPanel.Width = Math.Clamp(e.NewSize.Width * 0.60, 536, 780);
+    }
+
+    private void OnAddParameterClick(object? sender, RoutedEventArgs e) =>
+        ParameterScroll.ScrollToHome();
+
+    private void OnRequestDelete(object? sender, RoutedEventArgs e) => DeletePrompt.IsVisible = true;
+
+    private void OnDismissDelete(object? sender, RoutedEventArgs e) => DeletePrompt.IsVisible = false;
+
     /// <summary>Camera đang phủ toàn bộ cửa sổ, dùng chính WebView hiện tại.</summary>
     internal bool IsCameraFullscreen => _cameraFullscreenRoot is not null;
 
@@ -95,31 +108,6 @@ public partial class PlcSettingsView : UserControl
         });
     }
 
-    /// <summary>
-    /// Chạm vào một dòng trong bảng ô nhớ -> chọn dòng đó.
-    ///
-    /// Thanh thao tác cố định dưới bảng sẽ tác động lên dòng đang chọn.
-    /// </summary>
-    /// <param name="sender">Dòng bị chạm.</param>
-    /// <param name="e">Tham số sự kiện.</param>
-    private void OnRowPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        // Không chọn lại khi bấm vào ô nhập / nút bên trong dòng — người dùng
-        // đang thao tác trực tiếp với ô đó, không phải chọn dòng.
-        if (e.Source is Control source
-            && source is TextBox or Button or ComboBox)
-        {
-            return;
-        }
-
-        if (sender is not Border { DataContext: PlcParamRowViewModel row })
-        {
-            return;
-        }
-
-        ViewModel?.PlcSettings.SelectRowCommand.Execute(row);
-    }
-
     /// <summary>Chạm hoặc focus ô giá trị số sẽ mở đúng keypad PLC.</summary>
     private void OpenNumericKeypad(object? sender)
     {
@@ -145,6 +133,13 @@ public partial class PlcSettingsView : UserControl
     {
         if (e.Source is Visual source)
         {
+            // Chọn dòng trước khi nút hoặc ô nhập nhận sự kiện chạm.
+            var item = source.GetSelfAndVisualAncestors().OfType<Border>()
+                .FirstOrDefault(border => border.Classes.Contains("param"));
+            if (item?.DataContext is PlcParamRowViewModel row && ViewModel is { } vm
+                && !ReferenceEquals(vm.PlcSettings.SelectedRow, row))
+                vm.PlcSettings.SelectRowCommand.Execute(row);
+
             var textBox = source as TextBox ?? source.FindAncestorOfType<TextBox>();
             if (textBox?.Tag is KeyboardService.PlcKeypadTag)
             {

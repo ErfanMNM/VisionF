@@ -17,1281 +17,407 @@
         <Geometry x:Key="Icon.PlcDownload">M12,3 L12,15 M7,10 L12,15 L17,10 M5,17 L5,21 L19,21 L19,17</Geometry>
         <Geometry x:Key="Icon.PlcUpload">M12,16 L12,3 M7,8 L12,3 L17,8 M5,17 L5,21 L19,21 L19,17</Geometry>
         <Geometry x:Key="Icon.PlcEdit">M16,3 L21,8 L8,21 L3,21 L3,16 Z M14,5 L19,10</Geometry>
-        <Geometry x:Key="Icon.PlcChevronLeft">M15,6 L9,12 L15,18</Geometry>
         <Geometry x:Key="Icon.CameraExpand">M8,3 L3,3 L3,8 M16,3 L21,3 L21,8 M21,16 L21,21 L16,21 M8,21 L3,21 L3,16</Geometry>
         <Geometry x:Key="Icon.CameraRestore">M3,8 L8,8 L8,3 M16,3 L16,8 L21,8 M21,16 L16,16 L16,21 M8,21 L8,16 L3,16</Geometry>
     </UserControl.Resources>
 
     <UserControl.Styles>
-        <Style Selector="Path">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <!-- ===== Badge đếm số lượng ===== -->
-        <Style Selector="Border.badge">
-            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="Padding" Value="7,1" />
-            <Setter Property="MinWidth" Value="20" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Border.badge TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{StaticResource Accent}" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <!-- ===== Tiêu đề nhóm ===== -->
-        <Style Selector="TextBlock.sectionTitle">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <!-- ===== Nút nhỏ trong bảng ===== -->
-        <Style Selector="Button.rowAction">
-            <Setter Property="Height" Value="26" />
-            <Setter Property="MinWidth" Value="36" />
-            <Setter Property="Padding" Value="7,0" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <!-- ===== Nút icon tròn nhỏ ===== -->
-        <Style Selector="Button.iconBtn">
-            <Setter Property="Width" Value="26" />
-            <Setter Property="Height" Value="26" />
-            <Setter Property="MinWidth" Value="26" />
-            <Setter Property="MinHeight" Value="26" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="13" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <!-- ===== Chip trạng thái ===== -->
-        <Style Selector="Border.chip">
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Padding" Value="6,1" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Border.chip TextBlock">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-
-        <!-- ===== Ô nhập trong bảng ===== -->
-        <Style Selector="TextBox.cellInput">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="Padding" Value="9,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="7" />
-        </Style>
-
-        <!-- ===== Header bảng ===== -->
-        <!-- LineHeight: chữ HOA có dấu tiếng Việt (TÊN, GIÁ TRỊ, NHẬP) cần
-             nhiều chiều cao hơn chữ thường. Không đặt rõ LineHeight thì Avalonia
-             tự tính theo font metric và hay cắt mất dấu nặng/dấu huyền
-             (Desired 24px nhưng Bounds chỉ 14px) -> UI-008. -->
-        <Style Selector="TextBlock.th">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="LetterSpacing" Value="0.12" />
-            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="LineHeight" Value="17" />
-        </Style>
-
-        <!-- ===== Nhãn viết HOA có dấu tiếng Việt (UI-008) =====
-             "KIỂU", "TRUY CẬP", "MÔ TẢ", "Ô NHỚ"... cần LineHeight rõ ràng
-             để không bị cắt dấu khi nằm trong ô cao cố định. -->
-        <Style Selector="TextBlock.fieldLabel">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="LineHeight" Value="15" />
-        </Style>
-
-        <!-- ===== Nút nhỏ có CHỮ (UI-007 / UI-014) =====
-             Trước đây các nút này đặt Height="28/30/32" trực tiếp, thắng
-             MinHeight=38 của style chung (Button.soft / Button.primary /
-             TextBox.field / ComboBox.field) => nội dung bị cắt.
-             Fix: dùng style riêng "smallbtn" (34px, đủ cho chữ 11.5px có dấu)
-             thay vì ép chiều cao trực tiếp. -->
-        <Style Selector="Button.smallbtn">
-            <Setter Property="MinHeight" Value="34" />
-            <Setter Property="MinWidth" Value="76" />
-            <Setter Property="Padding" Value="12,0" />
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <!-- Ô nhập nhỏ: 34px, chữ 12px có dấu hiển thị đủ -->
-        <Style Selector="TextBox.smallfield">
-            <Setter Property="MinHeight" Value="34" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <!-- ComboBox nhỏ: 34px, canh giữa + placeholder không bị cắt -->
-        <Style Selector="ComboBox.smallfield">
-            <Setter Property="MinHeight" Value="34" />
-            <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <!-- ===== Nút xoá: đỏ khi rê chuột ===== -->
-        <Style Selector="Button.danger">
-            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
-        </Style>
-        <Style Selector="Button.danger:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource Danger}" />
-        </Style>
-        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource DangerSoft}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineDanger}" />
-        </Style>
-
-        <!-- ===== Dòng đang soạn (mới) ===== -->
-        <Style Selector="Border.draftRow">
-            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-        </Style>
-
-        <!-- ===== Dòng đang chọn: nền nhạt + viền accent bên trái ===== -->
-        <Style Selector="Border.rowSelected">
-            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineAccent}" />
-            <Setter Property="BorderThickness" Value="3,0,0,1" />
-        </Style>
-
-        <!-- ===== Viền accent bên trái của dòng đang chọn ===== -->
-        <Style Selector="Border.rowAccent">
-            <Setter Property="Background" Value="{StaticResource Accent}" />
-            <Setter Property="Width" Value="3" />
-            <Setter Property="CornerRadius" Value="2" />
-        </Style>
-
-        <!-- ===== Bộ chọn Bool: 2 nút ON / OFF ===== -->
-        <Style Selector="Button.boolPick">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="MinWidth" Value="40" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="CornerRadius" Value="7" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="Button.boolPick /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource BgPanel}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+        <Style Selector="Border.surface">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="BorderBrush" Value="#DDE4EF" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="7" />
         </Style>
-        <Style Selector="Button.boolPick:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentSoft}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="Button.boolPick.on /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource Accent}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#506078" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="Button.boolPick.on TextBlock">
-            <Setter Property="Foreground" Value="White" />
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#B3261E" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <Style Selector="Button.boolPick.off /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource BgRaised}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+        <Style Selector="Button.iconbtn">
+            <Setter Property="Height" Value="50" />
+            <Setter Property="MinWidth" Value="50" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="FontSize" Value="15" />
         </Style>
-
-        <!-- ===== Ô nhập số có nút mở bàn phím số nhỏ ===== -->
-        <Style Selector="Button.keypadOpen">
-            <Setter Property="Height" Value="26" />
-            <Setter Property="Width" Value="26" />
-            <Setter Property="MinWidth" Value="26" />
-            <Setter Property="MinHeight" Value="26" />
+        <Style Selector="Button.iconbtn /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="25" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.iconbtn Path">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.iconbtn TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.square">
+            <Setter Property="Width" Value="50" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="13" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.tonal /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E1ECFF" />
+        </Style>
+        <Style Selector="Button.tonal TextBlock">
+            <Setter Property="Foreground" Value="#103E87" />
+        </Style>
+        <Style Selector="Button.tonal">
+            <Setter Property="Foreground" Value="#103E87" />
+        </Style>
+        <Style Selector="Button.tonal Path">
+            <Setter Property="Stroke" Value="#103E87" />
+        </Style>
+        <Style Selector="Button.remove Path">
+            <Setter Property="Stroke" Value="#B3261E" />
+        </Style>
+        <Style Selector="Button.remove /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FCEAE8" />
+        </Style>
+        <Style Selector="Button.choice">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.choice.chosen /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#08695E" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.step">
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <Style Selector="Button.iconbtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.72" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="Button.iconbtn:disabled">
+            <Setter Property="Opacity" Value="0.62" />
+        </Style>
+        <Style Selector="ComboBox.field, TextBox.field">
+            <Setter Property="MinHeight" Value="50" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="MinHeight" Value="50" />
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style Selector="TextBox.field /template/ Border#PART_BorderElement, ComboBox.field /template/ Border#PART_BorderElement">
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="TextBox.number">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="Padding" Value="3,0" />
+        </Style>
+        <Style Selector="Border.param">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Padding" Value="6,7,14,7" />
+            <Setter Property="Margin" Value="6,2" />
+        </Style>
+        <Style Selector="Border.param.selected">
+            <Setter Property="Background" Value="#DDEBFF" />
+        </Style>
+        <Style Selector="Border.param.selected Button.step /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="White" />
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,*" Margin="20,14,20,20" RowSpacing="12">
-
-        <!-- ================= HEADER ================= -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
-            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="Chỉnh PLC"
-                               Classes="pageTitle" />
-                    <Border Classes="badge">
-                        <TextBlock Text="{Binding PlcSettings.ParameterCount}" />
-                    </Border>
+    <Grid Margin="16,10,16,14" RowDefinitions="Auto,*" RowSpacing="10">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" IsVisible="{Binding !Keyboard.IsVisible}">
+            <TextBlock Classes="pageTitle" Text="Chỉnh PLC" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="caption" Classes.error="{Binding PlcSettings.IsStatusError}"
+                       Text="{Binding PlcSettings.StatusMessage}" TextWrapping="Wrap" MaxLines="2"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlcSettings.StatusMessage}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <Button Grid.Column="2" Classes="soft iconbtn tonal" IsEnabled="{Binding !#DeletePrompt.IsVisible}" Command="{Binding PlcSettings.ToggleParameterPanelCommand}">
+                <StackPanel>
+                    <Path Data="{StaticResource Icon.Camera}" IsVisible="{Binding PlcSettings.IsParameterPanelVisible}" />
+                    <TextBlock Text="Chỉ xem camera" IsVisible="{Binding PlcSettings.IsParameterPanelVisible}" />
+                    <Path Data="{StaticResource Icon.Table}" IsVisible="{Binding !PlcSettings.IsParameterPanelVisible}" />
+                    <TextBlock Text="Hiện ô nhớ" IsVisible="{Binding !PlcSettings.IsParameterPanelVisible}" />
                 </StackPanel>
-                <TextBlock Classes="label"
-                           FontSize="11.5"
-                           Text="Quản lý ô nhớ PLC và áp dụng bộ tham số (recipe) xuống máy." />
-            </StackPanel>
-
-            <!-- Nút bật/tắt bảng tham số (chế độ chỉ xem camera) -->
-            <Button Grid.Column="1"
-                    Classes="soft"
-                    Width="34" Height="34"
-                    MinWidth="34" MinHeight="34"
-                    Padding="0"
-                    CornerRadius="8"
-                    ToolTip.Tip="Ẩn / hiện bảng tham số PLC"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Command="{Binding PlcSettings.ToggleParameterPanelCommand}">
-                <Panel>
-                    <!-- Mũi tên trái: ẩn bảng -->
-                    <Path Width="14" Height="14"
-                          Stretch="Uniform"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.8"
-                          StrokeLineCap="Round"
-                          StrokeJoin="Round"
-                          IsVisible="{Binding PlcSettings.IsParameterPanelVisible}"
-                          Data="{StaticResource Icon.PlcChevronLeft}" />
-                    <!-- Mũi tên phải: hiện bảng -->
-                    <Path Width="14" Height="14"
-                          Stretch="Uniform"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.8"
-                          StrokeLineCap="Round"
-                          StrokeJoin="Round"
-                          IsVisible="{Binding !PlcSettings.IsParameterPanelVisible}"
-                          Data="{StaticResource Icon.ChevronRight}" />
-                </Panel>
             </Button>
         </Grid>
 
-        <!-- ================= THÔNG BÁO TRẠNG THÁI ================= -->
-        <Border Grid.Row="1"
-                Padding="12,9"
-                CornerRadius="14"
-                Background="{StaticResource BgPanel}"
-                BorderBrush="{StaticResource LineColor}"
-                BorderThickness="1">
-            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="9">
-                <Ellipse Grid.Column="0"
-                         Width="7" Height="7"
-                         VerticalAlignment="Center"
-                         Fill="{StaticResource Ok}"
-                         IsVisible="{Binding !PlcSettings.IsStatusError}" />
-                <Ellipse Grid.Column="0"
-                         Width="7" Height="7"
-                         VerticalAlignment="Center"
-                         Fill="{StaticResource Danger}"
-                         IsVisible="{Binding PlcSettings.IsStatusError}" />
-                <Path Grid.Column="1"
-                      Width="15" Height="15"
-                      Stretch="Uniform"
-                      VerticalAlignment="Center"
-                      Stroke="{StaticResource TextMuted}"
-                      StrokeThickness="1.8"
-                      StrokeLineCap="Round"
-                      StrokeJoin="Round"
-                      IsVisible="{Binding !PlcSettings.IsStatusError}"
-                      Data="{StaticResource Icon.Info}" />
-                <Path Grid.Column="1"
-                      Width="15" Height="15"
-                      Stretch="Uniform"
-                      VerticalAlignment="Center"
-                      Stroke="{StaticResource Danger}"
-                      StrokeThickness="1.8"
-                      StrokeLineCap="Round"
-                      StrokeJoin="Round"
-                      IsVisible="{Binding PlcSettings.IsStatusError}"
-                      Data="{StaticResource Icon.Alert}" />
-                <TextBlock Grid.Column="2"
-                           FontSize="11.5"
-                           Foreground="{StaticResource TextMuted}"
-                           TextTrimming="CharacterEllipsis"
-                           Text="{Binding PlcSettings.StatusMessage}" />
-            </Grid>
-        </Border>
-
-        <!-- ================= NỘI DUNG =================
-             Cột trái (bảng ô nhớ + recipe) bị ẩn khi bấm nút toggle ở header ->
-             camera chiếm trọn phần chiều rộng còn lại. -->
-        <Grid x:Name="PlcContent" Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="14">
-
-            <!-- ============ CỘT TRÁI: RECIPE + BẢNG Ô NHỚ ============ -->
-            <Grid Grid.Column="0"
-                  Width="{Binding PlcSettings.ParameterPanelWidth}"
-                  RowDefinitions="Auto,*"
-                  RowSpacing="12"
-                  IsVisible="{Binding PlcSettings.IsParameterPanelVisible}">
-
-                <!-- Card Recipe (gọn, 2 hàng) -->
-                <Border Grid.Row="0" Classes="panel" Padding="12">
-                    <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
-
-                        <!-- Hàng 1: nhãn + chọn recipe + nút -->
-                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-
-                            <!-- Nhãn -->
-                            <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
-                                <TextBlock Classes="sectionTitle" Text="Recipe" />
-                                <Border Classes="badge" HorizontalAlignment="Left">
-                                    <TextBlock Text="{Binding PlcSettings.RecipeCount}" />
+        <Grid x:Name="PlcContent" Grid.Row="1" ColumnDefinitions="Auto,*" SizeChanged="OnContentSizeChanged">
+            <Grid x:Name="ParameterPanel" Margin="0,0,12,0" IsVisible="{Binding PlcSettings.IsParameterPanelVisible}">
+                <Border Classes="surface">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" IsEnabled="{Binding !#DeletePrompt.IsVisible}">
+                        <Grid Margin="16,12,12,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding !Keyboard.IsVisible}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="heading" Text="Ô nhớ PLC" />
+                                <Border CornerRadius="14" Padding="10,4" Background="#E1ECFF" VerticalAlignment="Center">
+                                    <TextBlock FontSize="14" FontWeight="Bold" Foreground="#174EA6" Text="{Binding PlcSettings.ParameterCount}" />
                                 </Border>
                             </StackPanel>
-
-                            <!-- Chọn recipe -->
-                            <ComboBox Grid.Column="1"
-                                      Classes="field"
-                                      Height="34"
-                                      FontSize="12"
-                                      VerticalContentAlignment="Center"
-                                      PlaceholderText="Chọn recipe"
-                                      ItemsSource="{Binding PlcSettings.Recipes}"
-                                      SelectedItem="{Binding PlcSettings.SelectedRecipe}" />
-
-                            <!-- Áp dụng nhanh -->
-                            <Button Grid.Column="2"
-                                    Classes="soft"
-                                    Width="34" Height="34"
-                                    MinWidth="34" MinHeight="34"
-                                    Padding="0"
-                                    CornerRadius="8"
-                                    ToolTip.Tip="Áp dụng recipe xuống PLC"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Command="{Binding PlcSettings.ApplyRecipeCommand}">
-                                <Path Width="14" Height="14"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.8"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.PlcUpload}" />
+                            <Button Grid.Column="1" Classes="soft iconbtn tonal" Command="{Binding PlcSettings.ReadAllCommand}">
+                                <StackPanel><Path Data="{StaticResource Icon.Refresh}" /><TextBlock Text="Đọc tất cả" /></StackPanel>
                             </Button>
-
-                            <!-- Xoá -->
-                            <Button Grid.Column="3"
-                                    Classes="soft danger"
-                                    Width="34" Height="34"
-                                    MinWidth="34" MinHeight="34"
-                                    Padding="0"
-                                    CornerRadius="10"
-                                    ToolTip.Tip="Xoá recipe đang chọn"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Command="{Binding PlcSettings.DeleteRecipeCommand}">
-                                <Path Width="14" Height="14"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.6"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Trash}" />
+                            <Button Grid.Column="2" Classes="primary iconbtn" Command="{Binding PlcSettings.AddParameterCommand}" Click="OnAddParameterClick">
+                                <StackPanel><Path Data="{StaticResource Icon.Plus}" Stroke="White" /><TextBlock Text="Thêm ô nhớ" /></StackPanel>
                             </Button>
                         </Grid>
-
-                        <!-- Hàng 2: nhập tên recipe mới + nút tạo -->
-                        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                            <TextBlock Grid.Column="0"
-                                       Classes="fieldLabel"
-                                       FontSize="10"
-                                       VerticalAlignment="Center"
-                                       Text="TÊN MỚI" />
-                            <TextBox Grid.Column="1"
-                                     Classes="field smallfield"
-                                     FontSize="12"
-                                     VerticalContentAlignment="Center"
-                                     PlaceholderText="Ví dụ: Line 1 - Sản phẩm A"
-                                     Text="{Binding PlcSettings.NewRecipeName}" />
-                            <Button Grid.Column="2"
-                                    Classes="soft smallbtn"
-                                    MinWidth="76" Padding="10,0"
-                                    FontSize="11.5"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Command="{Binding PlcSettings.CreateRecipeCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Path Width="13" Height="13"
-                                          Stretch="Uniform"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="2"
-                                          StrokeLineCap="Round"
-                                          StrokeJoin="Round"
-                                          Data="{StaticResource Icon.Plus}" />
-                                    <TextBlock Text="Tạo" />
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </Border>
-
-                <!-- Bảng ô nhớ (gọn) -->
-                <Border Grid.Row="1" Classes="panel" Padding="0">
-                    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
-
-                        <!-- Header panel -->
-                        <Grid Grid.Row="0"
-                              ColumnDefinitions="*,Auto,Auto"
-                              ColumnSpacing="8"
-                              Margin="14,11,14,10">
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Path Width="15" Height="15"
-                                      Stretch="Uniform"
-                                      VerticalAlignment="Center"
-                                      Stroke="{StaticResource TextMuted}"
-                                      StrokeThickness="1.8"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.CpuChip}" />
-                                <TextBlock Classes="sectionTitle" Text="Ô NHỚ PLC" />
-                                <Border Classes="badge">
-                                    <TextBlock Text="{Binding PlcSettings.ParameterCount}" />
-                                </Border>
-                            </StackPanel>
-                            <TextBlock Grid.Column="1"
-                                       Classes="overline"
-                                       FontSize="10.5"
-                                       VerticalAlignment="Center"
-                                       Text="Chạm một dòng để chọn" />
-                            <!-- Thêm tham số mới -->
-                            <Button Grid.Column="2"
-                                    Classes="primary smallbtn"
-                                    MinWidth="98" Padding="10,0"
-                                    FontSize="11.5"
-                                    CornerRadius="9"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Command="{Binding PlcSettings.AddParameterCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Path Width="13" Height="13"
-                                          Stretch="Uniform"
-                                          Stroke="White"
-                                          StrokeThickness="2"
-                                          StrokeLineCap="Round"
-                                          StrokeJoin="Round"
-                                          Data="{StaticResource Icon.Plus}" />
-                                    <TextBlock Text="Tham số" />
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-
-                        <!-- Header cột -->
-                        <!-- ScrollViewer danh sách bên dưới luôn hiện thanh cuộn dọc
-                             (Visible) => thanh cuộn chiếm 16px ở mép phải. Header (nằm ngoài
-                             ScrollViewer) dùng Padding phải = 14 + 16 = 30px để vùng nội dung
-                             khớp với dữ liệu => các cột thẳng hàng (UI-002). -->
-                        <Border Grid.Row="1"
-                                BorderBrush="{StaticResource LineColor}"
-                                BorderThickness="0,1,0,1"
-                                Padding="14,7,30,7"
-                                Background="#F8F9FB">
-                            <Grid ColumnDefinitions="26,*,58,180" ColumnSpacing="8">
-                                <TextBlock Grid.Column="1" Classes="th" Text="TÊN" />
-                                <TextBlock Grid.Column="2" Classes="th" Text="GIÁ TRỊ" />
-                                <TextBlock Grid.Column="3" Classes="th" Text="NHẬP" />
+                        <Border Grid.Row="1" Background="#F1F5FB" Padding="12,9,20,9" IsVisible="{Binding PlcSettings.HasParameters}">
+                            <Grid ColumnDefinitions="50,*,106,232" ColumnSpacing="8">
+                                <TextBlock Grid.Column="1" Classes="caption" Text="Tham số" />
+                                <TextBlock Grid.Column="2" Classes="caption" Text="Hiện tại" TextAlignment="Center" />
+                                <TextBlock Grid.Column="3" Classes="caption" Text="Giá trị mới" TextAlignment="Center" />
                             </Grid>
                         </Border>
-
-                        <!-- Danh sách: gồm dòng đang soạn + dòng đã lưu -->
-                        <Panel Grid.Row="2">
-                            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                                          VerticalScrollBarVisibility="Visible">
-                                <StackPanel>
-
-                                <!-- ======== DÒNG ĐANG SOẠN (mới) ======== -->
+                        <ScrollViewer x:Name="ParameterScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
                                 <ItemsControl ItemsSource="{Binding PlcSettings.DraftRows}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:NewParamRowViewModel">
-                                            <Border Classes="draftRow"
-                                                    BorderBrush="{StaticResource LineAccent}"
-                                                    BorderThickness="0,0,0,1"
-                                                    Padding="14,8,30,8">
-                                                <StackPanel Spacing="7">
-
-                                                    <!-- Hàng nhập chính: tên + địa chỉ xếp dọc để tên hiện đủ -->
-                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                                        <!-- Nút xổ -->
-                                                        <Button Grid.Column="0"
-                                                                Classes="soft iconBtn"
-                                                                ToolTip.Tip="Chi tiết ô nhớ"
-                                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.ToggleDraftExpandedCommand}"
-                                                                CommandParameter="{Binding}">
-                                                            <Panel>
-                                                                <Path Width="12" Height="12"
-                                                                      Stretch="Uniform"
-                                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                                      StrokeThickness="1.8"
-                                                                      StrokeLineCap="Round"
-                                                                      StrokeJoin="Round"
-                                                                      IsVisible="{Binding !IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronRight}" />
-                                                                <Path Width="12" Height="12"
-                                                                      Stretch="Uniform"
-                                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                                      StrokeThickness="1.8"
-                                                                      StrokeLineCap="Round"
-                                                                      StrokeJoin="Round"
-                                                                      IsVisible="{Binding IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronDown}" />
-                                                            </Panel>
-                                                        </Button>
-
-                                                        <!-- Tên + địa chỉ: xếp dọc, tên luôn hiện đủ -->
+                                            <Border Margin="8,4" Padding="14" Background="#EDF4FF" CornerRadius="18" IsEnabled="{Binding !IsSaving}">
+                                                <StackPanel Spacing="10">
+                                                    <Grid ColumnDefinitions="*,170" ColumnSpacing="10">
+                                                        <TextBox Classes="field" PlaceholderText="Tên tham số" Text="{Binding Name}" AutomationProperties.Name="Tên tham số" />
+                                                        <TextBox Grid.Column="1" Classes="field" PlaceholderText="Ô nhớ, ví dụ D12" Text="{Binding Address}" AutomationProperties.Name="Ô nhớ PLC" />
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding IsExpanded}">
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Classes="caption" Text="Kiểu dữ liệu" />
+                                                            <ComboBox Classes="field" ItemsSource="{Binding AvailableValueTypes}" SelectedItem="{Binding ValueType}">
+                                                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource PlcEnumDisplay}}" /></DataTemplate></ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </StackPanel>
                                                         <StackPanel Grid.Column="1" Spacing="4">
-                                                            <TextBox Classes="field cellInput"
-                                                                     PlaceholderText="Tên tham số (vd: Delay Camera)"
-                                                                     Text="{Binding Name}" />
-                                                            <TextBox Classes="field cellInput"
-                                                                     PlaceholderText="Ô nhớ (vd: D12 hoặc D12.05)"
-                                                                     Text="{Binding Address}" />
-                                                        </StackPanel>
-
-                                                        <!-- Nút lưu / huỷ -->
-                                                        <StackPanel Grid.Column="2"
-                                                                    Orientation="Vertical"
-                                                                    Spacing="4"
-                                                                    VerticalAlignment="Center">
-                                                            <Button Classes="primary iconBtn"
-                                                                    ToolTip.Tip="Lưu tham số"
-                                                                    IsEnabled="{Binding CanSave}"
-                                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.SaveDraftParameterCommand}"
-                                                                    CommandParameter="{Binding}">
-                                                                <Path Width="13" Height="13"
-                                                                      Stretch="Uniform"
-                                                                      Stroke="{StaticResource BgPanel}"
-                                                                      StrokeThickness="2"
-                                                                      StrokeLineCap="Round"
-                                                                      StrokeJoin="Round"
-                                                                      Data="{StaticResource Icon.Check}" />
-                                                            </Button>
-                                                            <Button Classes="soft iconBtn"
-                                                                    ToolTip.Tip="Huỷ"
-                                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.CancelDraftParameterCommand}"
-                                                                    CommandParameter="{Binding}">
-                                                                <Path Width="12" Height="12"
-                                                                      Stretch="Uniform"
-                                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                                      StrokeThickness="1.8"
-                                                                      StrokeLineCap="Round"
-                                                                      StrokeJoin="Round"
-                                                                      Data="{StaticResource Icon.Close}" />
-                                                            </Button>
+                                                            <TextBlock Classes="caption" Text="Quyền truy cập" />
+                                                            <ComboBox Classes="field" ItemsSource="{Binding AvailableAccessModes}" SelectedItem="{Binding AccessMode}">
+                                                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource PlcEnumDisplay}}" /></DataTemplate></ComboBox.ItemTemplate>
+                                                            </ComboBox>
                                                         </StackPanel>
                                                     </Grid>
-
-                                                    <!-- Chi tiết (xổ xuống) -->
-                                                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*"
-                                                          ColumnSpacing="8"
-                                                          IsVisible="{Binding IsExpanded}">
-                                                        <TextBlock Grid.Column="0"
-                                                                   Classes="fieldLabel"
-                                                                   FontSize="10"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="KIỂU" />
-                                                        <ComboBox Grid.Column="1"
-                                                                  Classes="field smallfield"
-                                                                  FontSize="11"
-                                                                  MinWidth="104"
-                                                                  Padding="8,0"
-                                                                  VerticalContentAlignment="Center"
-                                                                  ItemsSource="{Binding AvailableValueTypes}"
-                                                                  SelectedItem="{Binding ValueType}">
-                                                            <ComboBox.ItemTemplate>
-                                                                <DataTemplate>
-                                                                    <TextBlock Text="{Binding Converter={StaticResource PlcEnumDisplay}}" />
-                                                                </DataTemplate>
-                                                            </ComboBox.ItemTemplate>
-                                                        </ComboBox>
-                                                        <TextBlock Grid.Column="2"
-                                                                   Classes="fieldLabel"
-                                                                   FontSize="10"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="TRUY CẬP" />
-                                                        <ComboBox Grid.Column="3"
-                                                                  Classes="field smallfield"
-                                                                  FontSize="11"
-                                                                  MinWidth="118"
-                                                                  Padding="8,0"
-                                                                  VerticalContentAlignment="Center"
-                                                                  ItemsSource="{Binding AvailableAccessModes}"
-                                                                  SelectedItem="{Binding AccessMode}">
-                                                            <ComboBox.ItemTemplate>
-                                                                <DataTemplate>
-                                                                    <TextBlock Text="{Binding Converter={StaticResource PlcEnumDisplay}}" />
-                                                                </DataTemplate>
-                                                            </ComboBox.ItemTemplate>
-                                                        </ComboBox>
-                                                        <TextBlock Grid.Column="4"
-                                                                   Classes="fieldLabel"
-                                                                   FontSize="10"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="MÔ TẢ" />
-                                                        <TextBox Grid.Column="5"
-                                                                 Classes="field cellInput"
-                                                                 PlaceholderText="Ghi chú (không bắt buộc)"
-                                                                 Text="{Binding Description}" />
+                                                    <TextBox Classes="field" IsVisible="{Binding IsExpanded}" PlaceholderText="Mô tả (không bắt buộc)" Text="{Binding Description}" />
+                                                    <TextBlock Classes="caption error" IsVisible="{Binding IsError}" Text="{Binding StatusText}" />
+                                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                                        <Button Classes="soft iconbtn" CommandParameter="{Binding}"
+                                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.ToggleDraftExpandedCommand}">
+                                                            <StackPanel>
+                                                                <Path Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding !IsExpanded}" />
+                                                                <TextBlock Text="Chi tiết" IsVisible="{Binding !IsExpanded}" />
+                                                                <TextBlock Text="Thu gọn" IsVisible="{Binding IsExpanded}" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button Grid.Column="2" Classes="soft iconbtn" Content="Hủy" CommandParameter="{Binding}"
+                                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.CancelDraftParameterCommand}" />
+                                                        <Button Grid.Column="3" Classes="primary iconbtn" Content="Lưu ô nhớ" CommandParameter="{Binding}"
+                                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.SaveDraftParameterCommand}" />
                                                     </Grid>
-
-                                                    <!-- Lỗi -->
-                                                    <TextBlock FontSize="10.5"
-                                                               Foreground="{StaticResource Danger}"
-                                                               TextWrapping="Wrap"
-                                                               IsVisible="{Binding IsError}"
-                                                               Text="{Binding StatusText}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-
-                                <!-- ======== DÒNG ĐÃ LƯU ======== -->
                                 <ItemsControl ItemsSource="{Binding PlcSettings.ParameterRows}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:PlcParamRowViewModel">
-                                            <Border BorderBrush="{StaticResource LineColor}"
-                                                    BorderThickness="0,0,0,1"
-                                                    Padding="14,6,30,6"
-                                                    Classes.rowSelected="{Binding IsSelected}"
-                                                    PointerPressed="OnRowPointerPressed">
-                                                <StackPanel Spacing="5">
-
-                                                    <!-- Hàng gọn: tên + giá trị + ô nhập -->
-                                                    <Grid ColumnDefinitions="26,*,58,180" ColumnSpacing="8">
-
-                                                        <!-- Nút xổ -->
-                                                        <Button Grid.Column="0"
-                                                                Classes="soft iconBtn"
-                                                                ToolTip.Tip="Chi tiết ô nhớ"
+                                            <Border Classes="param" Classes.selected="{Binding IsSelected}">
+                                                <StackPanel Spacing="6">
+                                                    <Grid ColumnDefinitions="50,*,106,232" ColumnSpacing="8">
+                                                        <Button Classes="soft iconbtn square" AutomationProperties.Name="Chi tiết ô nhớ"
                                                                 Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PlcSettings.ToggleRowExpandedCommand}"
                                                                 CommandParameter="{Binding}">
                                                             <Panel>
-                                                                <Path Width="12" Height="12"
-                                                                      Stretch="Uniform"
-                                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                                      StrokeThickness="1.8"
-                                                                      StrokeLineCap="Round"
-                                                                      StrokeJoin="Round"
-                                                                      IsVisible="{Binding !IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronRight}" />
-                                                                <Path Width="12" Height="12"
-                                                                      Stretch="Uniform"
-                                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                                      StrokeThickness="1.8"
-                                                                      StrokeLineCap="Round"
-                                                                      StrokeJoin="Round"
-                                                                      IsVisible="{Binding IsExpanded}"
-                                                                      Data="{StaticResource Icon.ChevronDown}" />
+                                                                <Path Width="14" Height="14" Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !IsExpanded}" />
+                                                                <Path Width="14" Height="14" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding IsExpanded}" />
                                                             </Panel>
                                                         </Button>
-
-                                                        <!-- Tên + mô tả (cột co giãn: luôn có chỗ đọc) -->
-                                                        <StackPanel Grid.Column="1"
-                                                                    Spacing="0"
-                                                                    MinWidth="90"
-                                                                    VerticalAlignment="Center">
-                                                            <TextBlock FontSize="12"
-                                                                       FontWeight="SemiBold"
-                                                                       Foreground="{StaticResource TextPrimary}"
-                                                                       TextTrimming="CharacterEllipsis"
-                                                                       Text="{Binding Name}" />
-                                                            <TextBlock Classes="label"
-                                                                       FontSize="10"
-                                                                       TextTrimming="CharacterEllipsis"
-                                                                       Text="{Binding Description}" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                                            <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Classes="caption" Text="{Binding Address}" />
                                                         </StackPanel>
-
-                                                        <!-- Giá trị đọc từ PLC -->
-                                                        <TextBlock Grid.Column="2"
-                                                                   Classes="mono"
-                                                                   FontSize="11.5"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="{StaticResource Accent}"
-                                                                   VerticalAlignment="Center"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   Text="{Binding CurrentValue}" />
-
-                                                        <!-- Ô nhập giá trị: tuỳ theo kiểu dữ liệu -->
-                                                        <Grid Grid.Column="3" ColumnDefinitions="*,Auto" ColumnSpacing="4">
-
-                                                            <!-- Bool: bộ chọn ON / OFF -->
-                                                            <StackPanel Grid.Column="0"
-                                                                        Orientation="Horizontal"
-                                                                        Spacing="4"
-                                                                        VerticalAlignment="Center"
-                                                                        IsVisible="{Binding IsBoolType}">
-                                                                <Button Classes="boolPick"
-                                                                        Classes.on="{Binding BoolValue}"
-                                                                        Content="ON"
-                                                                        ToolTip.Tip="Chọn giá trị TRUE cho ô nhớ này"
-                                                                        Command="{Binding SetBoolTrueCommand}" />
-                                                                <Button Classes="boolPick"
-                                                                        Classes.off="{Binding IsBoolOff}"
-                                                                        Content="OFF"
-                                                                        ToolTip.Tip="Chọn giá trị FALSE cho ô nhớ này"
-                                                                        Command="{Binding SetBoolFalseCommand}" />
-                                                            </StackPanel>
-
-                                                            <!-- Trường số: giảm / ô nhập / tăng; chạm ô để mở keypad. -->
-                                                            <Grid Grid.Column="0"
-                                                                  IsVisible="{Binding IsNumericType}"
-                                                                  ColumnDefinitions="40,*,40"
-                                                                  ColumnSpacing="4">
-                                                                <Button Grid.Column="0" Classes="soft numericStepButton"
-                                                                        Content="−" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Giảm giá trị PLC"
-                                                                        Command="{Binding DecreaseValueCommand}" />
-                                                                <TextBox Grid.Column="1"
-                                                                         Classes="field cellInput"
-                                                                         MinHeight="44" Height="44" FontSize="13" Padding="4,0"
-                                                                         Tag="plc-keypad"
-                                                                         Name="PlcKeypad"
-                                                                         GotFocus="OnNumericInputGotFocus"
-                                                                         KeyDown="OnNumericInputKeyDown"
-                                                                         TextInputOptions.ContentType="Number"
-                                                                         PlaceholderText="Nhập…"
-                                                                         Text="{Binding InputValue}" />
-                                                                <Button Grid.Column="2" Classes="soft numericStepButton"
-                                                                        Content="+" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Tăng giá trị PLC"
-                                                                        Command="{Binding IncreaseValueCommand}" />
-                                                            </Grid>
-                                                            <!-- Float cũ trong DB dùng layout số toàn cục có dấu thập phân. -->
-                                                            <Grid Grid.Column="0"
-                                                                  IsVisible="{Binding IsFloatType}"
-                                                                  ColumnDefinitions="40,*,40"
-                                                                  ColumnSpacing="4">
-                                                                <Button Grid.Column="0" Classes="soft numericStepButton"
-                                                                        Content="−" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Giảm giá trị Float PLC"
-                                                                        Command="{Binding DecreaseValueCommand}" />
-                                                                <TextBox Grid.Column="1"
-                                                                         Name="PlcFloatInput"
-                                                                         Classes="field cellInput"
-                                                                         MinHeight="44" Height="44" FontSize="13" Padding="4,0"
-                                                                         GotFocus="OnFloatInputGotFocus"
-                                                                         TextInputOptions.ContentType="Number"
-                                                                         PlaceholderText="Nhập…"
-                                                                         Text="{Binding InputValue}" />
-                                                                <Button Grid.Column="2" Classes="soft numericStepButton"
-                                                                        Content="+" FontSize="22" Padding="0"
-                                                                        MinWidth="40" MinHeight="44" Focusable="False"
-                                                                        HorizontalContentAlignment="Center"
-                                                                        AutomationProperties.Name="Tăng giá trị Float PLC"
-                                                                        Command="{Binding IncreaseValueCommand}" />
-                                                            </Grid>
+                                                        <TextBlock Grid.Column="2" FontSize="17" FontWeight="SemiBold" Foreground="#174EA6"
+                                                                   TextAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding CurrentValue}" />
+                                                        <Grid Grid.Column="3" ColumnDefinitions="*,*" ColumnSpacing="6" IsVisible="{Binding IsBoolType}">
+                                                            <Button Classes="soft iconbtn choice" Classes.chosen="{Binding BoolValue}" Content="ON" Command="{Binding SetBoolTrueCommand}" />
+                                                            <Button Grid.Column="1" Classes="soft iconbtn choice" Classes.chosen="{Binding IsBoolOff}" Content="OFF" Command="{Binding SetBoolFalseCommand}" />
+                                                        </Grid>
+                                                        <Grid Grid.Column="3" ColumnDefinitions="50,*,50" ColumnSpacing="6" IsVisible="{Binding !IsBoolType}">
+                                                            <Button Classes="soft iconbtn square step tonal" Content="−" Focusable="False"
+                                                                    AutomationProperties.Name="Giảm giá trị PLC" Command="{Binding DecreaseValueCommand}" />
+                                                            <TextBox Grid.Column="1" Classes="field number" Name="PlcKeypad" Tag="plc-keypad"
+                                                                     GotFocus="OnNumericInputGotFocus" KeyDown="OnNumericInputKeyDown" IsVisible="{Binding IsNumericType}"
+                                                                     TextInputOptions.ContentType="Number" PlaceholderText="Nhập" Text="{Binding InputValue}" />
+                                                            <TextBox Grid.Column="1" Classes="field number" Name="PlcFloatInput" GotFocus="OnFloatInputGotFocus"
+                                                                     IsVisible="{Binding IsFloatType}" TextInputOptions.ContentType="Number" PlaceholderText="Nhập" Text="{Binding InputValue}" />
+                                                            <Button Grid.Column="2" Classes="soft iconbtn square step tonal" Content="+" Focusable="False"
+                                                                    AutomationProperties.Name="Tăng giá trị PLC" Command="{Binding IncreaseValueCommand}" />
                                                         </Grid>
                                                     </Grid>
-
-                                                    <!-- Chi tiết (xổ xuống) -->
-                                                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*"
-                                                          ColumnSpacing="8"
-                                                          IsVisible="{Binding IsExpanded}">
-                                                        <TextBlock Grid.Column="0"
-                                                                   Classes="fieldLabel"
-                                                                   FontSize="10"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="Ô NHỚ" />
-                                                        <TextBlock Grid.Column="1"
-                                                                   Classes="mono"
-                                                                   FontSize="11"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="{StaticResource TextPrimary}"
-                                                                   VerticalAlignment="Center"
-                                                                   MinWidth="56"
-                                                                   Text="{Binding Address}" />
-                                                        <TextBlock Grid.Column="2"
-                                                                   Classes="fieldLabel"
-                                                                   FontSize="10"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="KIỂU" />
-                                                        <TextBlock Grid.Column="3"
-                                                                   FontSize="11"
-                                                                   Foreground="{StaticResource TextMuted}"
-                                                                   VerticalAlignment="Center"
-                                                                   MinWidth="56"
-                                                                   Text="{Binding ValueTypeText}" />
-
-                                                        <!-- Chip R/W -->
-                                                        <Border Grid.Column="4"
-                                                                Classes="chip"
-                                                                Background="{StaticResource AccentSoft}"
-                                                                IsVisible="{Binding CanWrite}">
-                                                            <TextBlock Text="{Binding AccessModeText}"
-                                                                       Foreground="{StaticResource Accent}" />
-                                                        </Border>
-                                                        <Border Grid.Column="4"
-                                                                Classes="chip"
-                                                                Background="{StaticResource BgRaised}"
-                                                                IsVisible="{Binding !CanWrite}">
-                                                            <TextBlock Text="{Binding AccessModeText}"
-                                                                       Foreground="{StaticResource TextMuted}" />
-                                                        </Border>
-
-                                                        <!-- Mô tả -->
-                                                        <TextBlock Grid.Column="5"
-                                                                   Classes="label"
-                                                                   FontSize="10.5"
-                                                                   VerticalAlignment="Center"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   Text="{Binding Description}" />
-                                                    </Grid>
-
-                                                    <!-- Lỗi / trạng thái của dòng -->
-                                                    <TextBlock FontSize="10.5"
-                                                               Foreground="{StaticResource Danger}"
-                                                               TextWrapping="Wrap"
-                                                               IsVisible="{Binding IsError}"
-                                                               Text="{Binding StatusText}" />
+                                                    <StackPanel Margin="58,0,0,4" Spacing="4" IsVisible="{Binding IsExpanded}">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                                            <TextBlock Classes="caption" Text="{Binding ValueTypeText}" />
+                                                            <TextBlock Classes="caption" Text="{Binding AccessModeText}" />
+                                                        </StackPanel>
+                                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Description}" />
+                                                    </StackPanel>
+                                                    <TextBlock Classes="caption error" Margin="58,0,0,0" IsVisible="{Binding IsError}" Text="{Binding StatusText}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                </StackPanel>
-                            </ScrollViewer>
-
-                            <!-- Trạng thái rỗng (UI-016): bảng tham số trống cần thông báo.
-                                 LƯU Ý: binding trước đây là "!IsTableEmpty" (ngược),
-                                 khiến thông báo "Chưa có ô nhớ nào" hiện lên khi bảng
-                                 ĐÃ có dữ liệu. Sửa thành "IsTableEmpty". -->
-                            <StackPanel VerticalAlignment="Center"
-                                        HorizontalAlignment="Center"
-                                        Spacing="7"
-                                        IsVisible="{Binding PlcSettings.IsTableEmpty}">
-                                <Border Width="42" Height="42"
-                                        CornerRadius="14"
-                                        Background="{StaticResource BgRaised}">
-                                    <Path Width="20" Height="20"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          Stretch="Uniform"
-                                          Stroke="{StaticResource TextMuted}"
-                                          StrokeThickness="1.6"
-                                          StrokeLineCap="Round"
-                                          StrokeJoin="Round"
-                                          Data="{StaticResource Icon.Table}" />
-                                </Border>
-                                <TextBlock Text="Chưa có ô nhớ nào"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextMuted}"
-                                           HorizontalAlignment="Center" />
-                                <TextBlock Classes="label"
-                                           FontSize="11"
-                                           HorizontalAlignment="Center"
-                                           Text="Bấm “+ Tham số” để thêm ô nhớ cần đọc hoặc ghi." />
                             </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Grid.Row="2" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding PlcSettings.IsTableEmpty}">
+                            <Border Background="#E1ECFF" Width="76" Height="68" CornerRadius="26" HorizontalAlignment="Center">
+                                <Path Width="36" Height="36" Stretch="Uniform" Stroke="#185ABC" StrokeThickness="2.4"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" Data="{StaticResource Icon.CpuChip}" />
+                            </Border>
+                            <TextBlock Classes="heading" TextAlignment="Center" Text="Chưa có ô nhớ" />
+                            <TextBlock Classes="caption" Text="Chọn “Thêm ô nhớ” để tạo tham số đầu tiên." />
+                        </StackPanel>
 
-
-                        </Panel>
-
-                        <!-- ===== Thanh thao tac cho dong da chon =====
-                             Co dinh o day: luon nhin thay du danh sach duoc cuon.
-                             4 nut (Doc / Ghi / Sua / Xoa) tac dong tren DONG DANG CHON. -->
-                        <Border Grid.Row="3"
-                                BorderBrush="{StaticResource LineColor}"
-                                BorderThickness="0,1,0,1"
-                                Padding="14,8"
-                                Background="{StaticResource BgBase}">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <!-- Dong dang chon -->
-                                <StackPanel Grid.Column="0" Spacing="0" VerticalAlignment="Center">
-                                    <TextBlock FontSize="10"
-                                               FontWeight="Bold"
-                                               Foreground="{StaticResource TextMuted}"
-                                               Text="ĐANG CHỌN" />
-                                    <TextBlock FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimary}"
-                                               TextTrimming="CharacterEllipsis"
-                                               IsVisible="{Binding PlcSettings.HasSelectedRow}"
-                                               Text="{Binding PlcSettings.SelectedRowName}" />
-                                    <TextBlock Classes="label"
-                                               FontSize="10"
-                                               TextTrimming="CharacterEllipsis"
-                                               IsVisible="{Binding PlcSettings.HasSelectedRow}"
-                                               Text="{Binding PlcSettings.SelectedRowAddress}" />
-                                    <TextBlock Classes="label"
-                                               FontSize="10.5"
-                                               TextTrimming="CharacterEllipsis"
-                                               IsVisible="{Binding !PlcSettings.HasSelectedRow}"
-                                               Text="Chạm một dòng trong bảng để chọn." />
+                        <!-- Thao tác một ô luôn gắn với tên và địa chỉ đang chọn. -->
+                        <Border Grid.Row="3" BorderBrush="#DDE4EF" BorderThickness="0,1,0,0" Padding="14,10" IsVisible="{Binding !Keyboard.IsVisible}">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Classes="caption" Text="Chọn một ô nhớ" TextWrapping="Wrap" IsVisible="{Binding !PlcSettings.HasSelectedRow}" />
+                                <StackPanel VerticalAlignment="Center" Spacing="2" IsVisible="{Binding PlcSettings.HasSelectedRow}">
+                                    <TextBlock FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding PlcSettings.SelectedRowName}" />
+                                    <TextBlock Classes="caption" Text="{Binding PlcSettings.SelectedRowAddress}" />
                                 </StackPanel>
-
-                                <!-- 4 nut thao tac: Đọc / Ghi / Sửa / Xoá -->
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            Spacing="6"
-                                            VerticalAlignment="Center">
-                                    <!-- Đọc -->
-                                    <Button Classes="soft iconBtn"
-                                            ToolTip.Tip="Đọc giá trị từ PLC"
-                                            IsEnabled="{Binding PlcSettings.HasSelectedRow}"
-                                            Command="{Binding PlcSettings.ReadSelectedCommand}">
-                                        <Path Width="13" Height="13"
-                                              Stretch="Uniform"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.6"
-                                              StrokeLineCap="Round"
-                                              StrokeJoin="Round"
-                                              Data="{StaticResource Icon.PlcDownload}" />
-                                    </Button>
-                                    <!-- Ghi -->
-                                    <Button Classes="soft iconBtn"
-                                            ToolTip.Tip="Ghi giá trị xuống PLC"
-                                            IsEnabled="{Binding PlcSettings.HasSelectedRow}"
-                                            Command="{Binding PlcSettings.WriteSelectedCommand}">
-                                        <Path Width="13" Height="13"
-                                              Stretch="Uniform"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.6"
-                                              StrokeLineCap="Round"
-                                              StrokeJoin="Round"
-                                              Data="{StaticResource Icon.PlcUpload}" />
-                                    </Button>
-                                    <!-- Sửa -->
-                                    <Button Classes="soft iconBtn"
-                                            ToolTip.Tip="Sửa thông số"
-                                            IsEnabled="{Binding PlcSettings.HasSelectedRow}"
-                                            Command="{Binding PlcSettings.EditSelectedCommand}">
-                                        <Path Width="12" Height="12"
-                                              Stretch="Uniform"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.6"
-                                              StrokeLineCap="Round"
-                                              StrokeJoin="Round"
-                                              Data="{StaticResource Icon.PlcEdit}" />
-                                    </Button>
-                                    <!-- Xoá -->
-                                    <Button Classes="soft iconBtn danger"
-                                            ToolTip.Tip="Xoá thông số"
-                                            IsEnabled="{Binding PlcSettings.HasSelectedRow}"
-                                            Command="{Binding PlcSettings.DeleteSelectedCommand}">
-                                        <Path Width="12" Height="12"
-                                              Stretch="Uniform"
-                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1.6"
-                                              StrokeLineCap="Round"
-                                              StrokeJoin="Round"
-                                              Data="{StaticResource Icon.Trash}" />
-                                    </Button>
-                                </StackPanel>
+                                <Button Grid.Column="1" Classes="soft iconbtn" IsEnabled="{Binding PlcSettings.SelectedRow.CanRead, FallbackValue=False}"
+                                        Command="{Binding PlcSettings.ReadSelectedCommand}">
+                                    <StackPanel><Path Data="{StaticResource Icon.PlcDownload}" /><TextBlock Text="Đọc" /></StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Classes="soft iconbtn tonal" IsEnabled="{Binding PlcSettings.SelectedRow.CanWrite, FallbackValue=False}"
+                                        Command="{Binding PlcSettings.WriteSelectedCommand}">
+                                    <StackPanel><Path Data="{StaticResource Icon.PlcUpload}" /><TextBlock Text="Ghi" /></StackPanel>
+                                </Button>
+                                <Button Grid.Column="3" Classes="soft iconbtn" IsEnabled="{Binding PlcSettings.HasSelectedRow}"
+                                        Command="{Binding PlcSettings.EditSelectedCommand}">
+                                    <StackPanel><Path Data="{StaticResource Icon.PlcEdit}" /><TextBlock Text="Sửa" /></StackPanel>
+                                </Button>
+                                <Button Grid.Column="4" Classes="soft iconbtn square remove" IsEnabled="{Binding PlcSettings.HasSelectedRow}"
+                                        ToolTip.Tip="Xóa ô nhớ" AutomationProperties.Name="Xóa ô nhớ" Click="OnRequestDelete">
+                                    <Path Data="{StaticResource Icon.Trash}" />
+                                </Button>
                             </Grid>
                         </Border>
-
-                        <!-- Footer: các thao tac đọc / ghi / áp dụng -->
-                        <Border Grid.Row="4"
-                                BorderBrush="{StaticResource LineColor}"
-                                BorderThickness="0,1,0,0"
-                                Padding="14,10"
-                                Background="{StaticResource BgBase}">
+                        <Border Grid.Row="4" Padding="14,10" Background="#F0F5FF" CornerRadius="0,0,24,24" IsVisible="{Binding !Keyboard.IsVisible}">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0"
-                                           Classes="label"
-                                           FontSize="10.5"
-                                           VerticalAlignment="Center"
-                                           TextWrapping="Wrap"
-                                           Text="Nhập giá trị ở cột “Nhập”, rồi bấm Áp dụng để ghi xuống PLC và lưu vào recipe." />
-
-                                <!-- 3 nút thao tác: Tải lên / Cập nhật / Áp dụng -->
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            Spacing="8">
-                                    <!-- Tải lên: nạp giá trị recipe vào ô nhập -->
-                                    <Button Classes="soft smallbtn"
-                                            MinWidth="86" Padding="12,0"
-                                            FontSize="11.5"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            ToolTip.Tip="Tải giá trị của recipe đang chọn vào ô nhập"
-                                            Command="{Binding PlcSettings.LoadRecipeValuesCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <Path Width="13" Height="13"
-                                                  Stretch="Uniform"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.9"
-                                                  StrokeLineCap="Round"
-                                                  StrokeJoin="Round"
-                                                  Data="{StaticResource Icon.PlcDownload}" />
-                                            <TextBlock Text="Tải lên" />
-                                        </StackPanel>
-                                    </Button>
-
-                                    <!-- Cập nhật: đọc lại giá trị thực tế từ PLC -->
-                                    <Button Classes="soft smallbtn"
-                                            MinWidth="86" Padding="12,0"
-                                            FontSize="11.5"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            ToolTip.Tip="Đọc lại giá trị thực tế từ PLC"
-                                            Command="{Binding PlcSettings.ReadAllCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <Path Width="13" Height="13"
-                                                  Stretch="Uniform"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.9"
-                                                  StrokeLineCap="Round"
-                                                  StrokeJoin="Round"
-                                                  Data="{StaticResource Icon.Refresh}" />
-                                            <TextBlock Text="Cập nhật" />
-                                        </StackPanel>
-                                    </Button>
-
-                                    <!-- Áp dụng: ghi xuống PLC + lưu vào recipe -->
-                                    <Button Classes="primary smallbtn"
-                                            MinWidth="86" Padding="12,0"
-                                            FontSize="11.5"
-                                            HorizontalContentAlignment="Center"
-                                            VerticalContentAlignment="Center"
-                                            ToolTip.Tip="Ghi giá trị đang nhập xuống PLC và lưu vào recipe"
-                                            Command="{Binding PlcSettings.ApplyAndSaveRecipeCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <Path Width="13" Height="13"
-                                                  Stretch="Uniform"
-                                                  Stroke="White"
-                                                  StrokeThickness="2"
-                                                  StrokeLineCap="Round"
-                                                  StrokeJoin="Round"
-                                                  Data="{StaticResource Icon.Check}" />
-                                            <TextBlock Text="Áp dụng" />
-                                        </StackPanel>
-                                    </Button>
-                                </StackPanel>
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Ghi các giá trị mới vào PLC và lưu vào recipe đang chọn." />
+                                <Button Grid.Column="1" Classes="primary iconbtn" Command="{Binding PlcSettings.ApplyAndSaveRecipeCommand}">
+                                    <StackPanel><Path Data="{StaticResource Icon.Check}" Stroke="White" /><TextBlock Text="Ghi và lưu recipe" /></StackPanel>
+                                </Button>
                             </Grid>
                         </Border>
                     </Grid>
                 </Border>
-
-                <!-- Overlay phủ hai hàng của cột PLC để không bị giới hạn bởi viewport danh sách.
-                     Neo phía trên, giữ thanh thao tác dưới bảng cho màn hình cảm ứng. -->
-                <Border x:Name="PlcKeypadOverlay" Grid.Row="0" Grid.RowSpan="2" ZIndex="20"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Margin="0,8,8,0"
-                        Padding="8"
-                        CornerRadius="12"
-                        Background="{StaticResource BgPanel}"
-                        BorderBrush="{StaticResource LineAccent}"
-                        BorderThickness="1"
-                        BoxShadow="0 6 20 0 #22000000"
-                        IsVisible="{Binding PlcSettings.IsKeypadOpen}">
-                    <StackPanel Spacing="6">
-
-                        <!-- Đầu bàn phím: tên ô nhớ + nút đóng -->
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                            <TextBlock Grid.Column="0"
-                                       FontSize="10.5"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource TextMuted}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"
-                                       Text="{Binding PlcSettings.KeypadTitle}" />
-                            <Button Grid.Column="1"
-                                    Classes="soft iconBtn"
-                                    ToolTip.Tip="Đóng bàn phím số"
-                                    Command="{Binding PlcSettings.CloseKeypadCommand}">
-                                <Path Width="11" Height="11"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.7"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Close}" />
-                            </Button>
-                        </Grid>
-
-                        <controls:PlcValueKeypad Width="280" DataContext="{Binding PlcSettings.Keypad}" />
-                    </StackPanel>
+                <Border x:Name="PlcKeypadOverlay" Background="#51142438" CornerRadius="24" IsVisible="{Binding PlcSettings.IsKeypadOpen}">
+                    <Border Width="412" Padding="14" Background="White" CornerRadius="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Classes="heading" FontSize="18" Margin="6,0" Text="{Binding PlcSettings.KeypadTitle}" TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="1" Classes="soft iconbtn square" AutomationProperties.Name="Đóng bàn phím số"
+                                        Command="{Binding PlcSettings.CloseKeypadCommand}">
+                                    <Path Data="{StaticResource Icon.Close}" />
+                                </Button>
+                            </Grid>
+                            <controls:PlcValueKeypad DataContext="{Binding PlcSettings.Keypad}" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+                <Border x:Name="DeletePrompt" IsVisible="False" Background="#51142438" CornerRadius="24">
+                    <Border Width="410" Padding="24" Background="White" CornerRadius="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="heading" Text="Xóa ô nhớ khỏi danh sách?" />
+                            <TextBlock FontSize="17" Text="{Binding PlcSettings.SelectedRowName}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" Text="{Binding PlcSettings.SelectedRowAddress}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button Classes="soft iconbtn" HorizontalAlignment="Stretch" Click="OnDismissDelete" Content="Hủy" />
+                                <Button Grid.Column="1" Classes="soft iconbtn remove" Foreground="#B3261E" HorizontalAlignment="Stretch"
+                                        Click="OnDismissDelete" Content="Xóa ô nhớ" Command="{Binding PlcSettings.DeleteSelectedCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                 </Border>
             </Grid>
 
-            <!-- ============ CỘT PHẢI: CAMERA ============ -->
-            <Border x:Name="CameraPanel" Grid.Column="1" Classes="panel" Padding="0">
-                <!-- Các kiểu đi cùng panel khi phóng lên lớp toàn màn của cửa sổ. -->
-                <Border.Styles>
-                    <Style Selector="Button.smallbtn">
-                        <Setter Property="MinHeight" Value="34" />
-                        <Setter Property="MinWidth" Value="76" />
-                        <Setter Property="Padding" Value="12,0" />
-                        <Setter Property="FontSize" Value="11.5" />
-                        <Setter Property="CornerRadius" Value="9" />
-                        <Setter Property="HorizontalContentAlignment" Value="Center" />
-                        <Setter Property="VerticalContentAlignment" Value="Center" />
-                    </Style>
-                    <Style Selector="TextBlock.sectionTitle">
-                        <Setter Property="FontSize" Value="14" />
-                        <Setter Property="FontWeight" Value="Bold" />
-                        <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-                        <Setter Property="VerticalAlignment" Value="Center" />
-                    </Style>
-                    <Style Selector="Path">
-                        <Setter Property="HorizontalAlignment" Value="Center" />
-                        <Setter Property="VerticalAlignment" Value="Center" />
-                    </Style>
-                </Border.Styles>
-                <Grid RowDefinitions="Auto,*,Auto">
-
-                    <!-- Header camera -->
-                    <Grid Grid.Row="0"
-                          ColumnDefinitions="*,Auto,Auto"
-                          ColumnSpacing="8"
-                          Margin="14,11,14,9">
-                        <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <Path Width="15" Height="15"
-                                      Stretch="Uniform"
-                                      VerticalAlignment="Center"
-                                      Stroke="{StaticResource TextMuted}"
-                                      StrokeThickness="1.8"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Camera}" />
-                                <TextBlock Classes="sectionTitle" Text="CAMERA" />
-                            </StackPanel>
-                            <TextBlock Classes="mono"
-                                       FontSize="10"
-                                       Foreground="{StaticResource TextMuted}"
-                                       TextTrimming="CharacterEllipsis"
-                                       Text="{Binding PlcSettings.CameraMonitorUrl}" />
-                        </StackPanel>
-
-                        <Button Grid.Column="1"
-                                Classes="soft smallbtn"
-                                MinWidth="72" Padding="10,0"
-                                FontSize="11"
-                                HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center"
-                                Click="OnReloadCameraClick">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <Path Width="13" Height="13"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.9"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Data="{StaticResource Icon.Refresh}" />
-                                <TextBlock Text="Tải lại" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button x:Name="CameraFullscreenButton" Grid.Column="2"
-                                Classes="soft smallbtn"
-                                MinWidth="108" Padding="10,0"
-                                FontSize="11"
-                                ToolTip.Tip="Phóng to camera toàn màn hình"
-                                HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center"
-                                Click="OnCameraFullscreenClick">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <Panel Width="14" Height="14">
-                                    <Path x:Name="CameraExpandIcon" Width="14" Height="14"
-                                          Stretch="Uniform"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.8"
-                                          StrokeLineCap="Round"
-                                          StrokeJoin="Round"
-                                          Data="{StaticResource Icon.CameraExpand}" />
-                                    <Path x:Name="CameraRestoreIcon" Width="14" Height="14"
-                                          Stretch="Uniform"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.8"
-                                          StrokeLineCap="Round"
-                                          StrokeJoin="Round"
-                                          IsVisible="False"
-                                          Data="{StaticResource Icon.CameraRestore}" />
-                                </Panel>
-                                <TextBlock x:Name="CameraFullscreenLabel" Text="Phóng to" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-
-                    <!-- Webview camera (rộng) -->
-                    <Border Grid.Row="1"
-                            Margin="14,0,14,12"
-                            Background="{StaticResource BgBase}"
-                            BorderBrush="{StaticResource LineColor}"
-                            BorderThickness="1"
-                            CornerRadius="14"
-                            ClipToBounds="True">
-                        <Grid>
-                            <NativeWebView x:Name="CameraBrowser"
-                                           Source="{Binding PlcSettings.CameraMonitorUri}"
-                                           IsVisible="{Binding PlcSettings.IsCameraWebEnabled}"
-                                           NavigationStarted="OnCameraNavigationStarted"
-                                           NavigationCompleted="OnCameraNavigationCompleted" />
-
-                            <!-- Chưa cấu hình IP camera -->
-                            <StackPanel HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Spacing="8"
-                                        IsVisible="{Binding !PlcSettings.HasCameraUrl}">
-                                <Border Width="52" Height="52"
-                                        CornerRadius="16"
-                                        Background="{StaticResource BgRaised}">
-                                    <Path Width="26" Height="26"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          Stretch="Uniform"
-                                          Stroke="{StaticResource TextMuted}"
-                                          StrokeThickness="1.6"
-                                          StrokeLineCap="Round"
-                                          StrokeJoin="Round"
-                                          Data="{StaticResource Icon.Camera}" />
-                                </Border>
-                                <TextBlock Text="Chưa cấu hình IP camera"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextMuted}"
-                                           HorizontalAlignment="Center" />
-                                <TextBlock Classes="label"
-                                           FontSize="11"
-                                           HorizontalAlignment="Center"
-                                           Text="Đặt Camera.Ip trong tab Cấu hình để xem hình." />
-                            </StackPanel>
+            <Border x:Name="CameraPanel" Grid.Column="1">
+                <!-- Khi phóng to, khung camera được chuyển ra lớp gốc của cửa sổ. -->
+                <Grid RowDefinitions="*,Auto">
+                    <Border Background="White" CornerRadius="22" Padding="12" BorderThickness="1" BorderBrush="#DDE4EF"
+                            IsVisible="{Binding !Keyboard.IsVisible}">
+                        <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel VerticalAlignment="Center" Spacing="2" Margin="4,0,0,0">
+                                    <TextBlock FontSize="19" FontWeight="SemiBold" Text="Camera" />
+                                    <TextBlock FontSize="13" Foreground="#506078" TextTrimming="CharacterEllipsis"
+                                               Text="{Binding PlcSettings.CameraMonitorUrl}" ToolTip.Tip="{Binding PlcSettings.CameraMonitorUrl}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="soft iconbtn square" Height="50" Width="50" Padding="0" Click="OnReloadCameraClick"
+                                        AutomationProperties.Name="Tải lại camera" ToolTip.Tip="Tải lại camera">
+                                    <Path Data="{StaticResource Icon.Refresh}" />
+                                </Button>
+                                <Button x:Name="CameraFullscreenButton" Grid.Column="2" Classes="soft iconbtn tonal" Height="50" Padding="14,0"
+                                        Click="OnCameraFullscreenClick" ToolTip.Tip="Phóng to camera toàn màn hình">
+                                    <StackPanel>
+                                        <Panel>
+                                            <Path x:Name="CameraExpandIcon" Data="{StaticResource Icon.CameraExpand}" />
+                                            <Path x:Name="CameraRestoreIcon" Data="{StaticResource Icon.CameraRestore}" IsVisible="False" />
+                                        </Panel>
+                                        <TextBlock x:Name="CameraFullscreenLabel" Text="Phóng to" FontSize="15" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Border Grid.Row="1" Background="#EDF2F9" CornerRadius="14" ClipToBounds="True">
+                                <Grid>
+                                    <NativeWebView x:Name="CameraBrowser" Source="{Binding PlcSettings.CameraMonitorUri}"
+                                                   IsVisible="{Binding PlcSettings.IsCameraWebEnabled}"
+                                                   NavigationStarted="OnCameraNavigationStarted" NavigationCompleted="OnCameraNavigationCompleted" />
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" IsVisible="{Binding !PlcSettings.HasCameraUrl}">
+                                        <Path Data="{StaticResource Icon.Camera}" Width="38" Height="38" Stretch="Uniform" Stroke="#506078"
+                                              StrokeThickness="2" HorizontalAlignment="Center" />
+                                        <TextBlock FontSize="15" TextAlignment="Center" TextWrapping="Wrap" Text="Đặt IP camera trong tab Cấu hình." />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                         </Grid>
                     </Border>
 
-                    <!-- Footer: áp dụng recipe xuống PLC -->
-                    <Border x:Name="CameraRecipeFooter" Grid.Row="2"
-                            BorderBrush="{StaticResource LineColor}"
-                            BorderThickness="0,1,0,0"
-                            Padding="14,11"
-                            Background="{StaticResource BgBase}">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                            <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
-                                <TextBlock FontSize="11.5"
-                                           FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextPrimary}"
-                                           Text="Áp dụng recipe" />
-                                <TextBlock Classes="label"
-                                           FontSize="10"
-                                           Text="Ghi bộ giá trị đang chọn xuống PLC." />
+                    <Border x:Name="CameraRecipeFooter" Grid.Row="1" IsEnabled="{Binding !PlcSettings.IsKeypadOpen}">
+                        <Border Classes="surface" Margin="0,12,0,0" Padding="14" IsVisible="{Binding PlcSettings.IsParameterPanelVisible}">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <TextBlock Classes="heading" FontSize="18" Text="Recipe" />
+                                    <ComboBox Grid.Column="1" Classes="field" PlaceholderText="Chọn recipe" AutomationProperties.Name="Recipe đang chọn"
+                                              ItemsSource="{Binding PlcSettings.Recipes}" SelectedItem="{Binding PlcSettings.SelectedRecipe}" />
+                                    <Button Grid.Column="2" Classes="soft iconbtn square remove" AutomationProperties.Name="Xóa recipe" ToolTip.Tip="Xóa recipe"
+                                            Command="{Binding PlcSettings.DeleteRecipeCommand}">
+                                        <Path Data="{StaticResource Icon.Trash}" />
+                                    </Button>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBox Classes="field" PlaceholderText="Tên recipe mới" Text="{Binding PlcSettings.NewRecipeName}" AutomationProperties.Name="Tên recipe mới" />
+                                    <Button Grid.Column="1" Classes="soft iconbtn" Command="{Binding PlcSettings.CreateRecipeCommand}">
+                                        <StackPanel><Path Data="{StaticResource Icon.Plus}" /><TextBlock Text="Tạo" /></StackPanel>
+                                    </Button>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,1.4*" ColumnSpacing="8">
+                                    <Button Classes="soft iconbtn" Padding="6,0" HorizontalAlignment="Stretch" Content="Nạp vào bảng"
+                                            ToolTip.Tip="Nạp lại các giá trị đã lưu vào cột Giá trị mới" Command="{Binding PlcSettings.LoadRecipeValuesCommand}" />
+                                    <Button Grid.Column="1" Classes="soft iconbtn tonal" Padding="6,0" HorizontalAlignment="Stretch" Content="Ghi recipe vào PLC"
+                                            ToolTip.Tip="Ghi các giá trị đã lưu của recipe xuống PLC" Command="{Binding PlcSettings.ApplyRecipeCommand}" />
+                                </Grid>
                             </StackPanel>
-                            <Button Grid.Column="1"
-                                    Classes="primary"
-                                    Height="44" MinWidth="140" Padding="14,0"
-                                    FontSize="12"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    Content="Áp dụng xuống PLC"
-                                    Command="{Binding PlcSettings.ApplyRecipeCommand}" />
-                        </Grid>
+                        </Border>
                     </Border>
                 </Grid>
             </Border>

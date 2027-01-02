@@ -4,12 +4,12 @@
         xmlns:controls="using:TanTienQR.Controls"
         xmlns:d="http://schemas.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="460" d:DesignHeight="560"
+        mc:Ignorable="d" d:DesignWidth="748" d:DesignHeight="524"
         x:Class="TanTienQR.Views.PlcParamEditWindow"
         x:DataType="vm:PlcParamEditViewModel"
         Title="Tham số PLC"
-        Width="460" Height="560"
-        MinWidth="420" MinHeight="520"
+        Width="748" Height="524"
+        MinWidth="640" MinHeight="470"
         CanResize="False"
         CanMinimize="False"
         CanMaximize="False"
@@ -19,47 +19,74 @@
         <vm:PlcParamEditViewModel />
     </Design.DataContext>
 
+    <Window.Styles>
+        <Style Selector="TextBlock.fieldLabel">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineHeight" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBox.field, ComboBox.field, NumericUpDown.field, ComboBoxItem, Button.editAction">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="MinHeight" Value="50" />
+        </Style>
+        <Style Selector="ComboBox.field">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.editAction">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="NumericUpDown.field /template/ TextBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+        </Style>
+        <Style Selector="Button.editAction /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="26" />
+        </Style>
+    </Window.Styles>
     <Border Background="{StaticResource BgBase}" Padding="26">
         <Grid RowDefinitions="Auto,*,Auto,Auto">
 
             <!-- Tiêu đề -->
             <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
                 <TextBlock Text="{Binding Title}"
-                           FontSize="17"
+                           FontSize="23"
                            FontWeight="Bold"
                            Foreground="{StaticResource TextPrimary}" />
                 <TextBlock Classes="label"
-                           FontSize="11"
+                           FontSize="15"
                            Text="Ô nhớ trong vùng D của PLC Omron. Ví dụ D12 hoặc D12.05 cho bit." />
             </StackPanel>
 
             <!-- Form -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="14">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,*" RowSpacing="14" ColumnSpacing="20" Margin="0,0,10,0">
 
                     <!-- Tên tham số -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="TÊN THAM SỐ *" />
+                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6">
+                        <TextBlock Classes="fieldLabel" Text="Tên tham số *" />
                         <TextBox Classes="field"
-                                 Height="42"
+                                 Height="52"
                                  PlaceholderText="Ví dụ: Delay Reject"
                                  Text="{Binding Name}" />
                     </StackPanel>
 
                     <!-- Ô nhớ -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="Ô NHỚ *" />
+                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6">
+                        <TextBlock Classes="fieldLabel" Text="Ô nhớ *" />
                         <TextBox Classes="field"
-                                 Height="42"
+                                 Height="52"
                                  PlaceholderText="Ví dụ: D12 hoặc D12.05"
                                  Text="{Binding Address}" />
                     </StackPanel>
 
                     <!-- Kiểu dữ liệu -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="KIỂU DỮ LIỆU" />
+                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                        <TextBlock Classes="fieldLabel" Text="Kiểu dữ liệu" />
                         <ComboBox Classes="field"
-                                  Height="42"
+                                  Height="52"
                                   ItemsSource="{Binding AvailableValueTypes}"
                                   SelectedItem="{Binding ValueType}">
                             <ComboBox.ItemTemplate>
@@ -71,10 +98,10 @@
                     </StackPanel>
 
                     <!-- Chế độ truy cập -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="CHẾ ĐỘ TRUY CẬP" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+                        <TextBlock Classes="fieldLabel" Text="Quyền truy cập" />
                         <ComboBox Classes="field"
-                                  Height="42"
+                                  Height="52"
                                   ItemsSource="{Binding AvailableAccessModes}"
                                   SelectedItem="{Binding AccessMode}">
                             <ComboBox.ItemTemplate>
@@ -86,31 +113,31 @@
                     </StackPanel>
 
                     <!-- Mô tả -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="MÔ TẢ" />
+                    <StackPanel Grid.Row="2" Grid.Column="0" Spacing="6">
+                        <TextBlock Classes="fieldLabel" Text="Mô tả" />
                         <TextBox Classes="field"
-                                 Height="42"
+                                 Height="52"
                                  PlaceholderText="Không bắt buộc"
                                  Text="{Binding Description}" />
                     </StackPanel>
 
                     <!-- Thứ tự -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Classes="fieldLabel" Text="THỨ TỰ SẮP XẾP" />
-                        <Grid ColumnDefinitions="44,*,44" ColumnSpacing="6">
-                            <Button Grid.Column="0" Classes="soft" Content="−" FontSize="24"
-                                    MinWidth="44" MinHeight="44" Padding="0" Focusable="False"
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
+                        <TextBlock Classes="fieldLabel" Text="Thứ tự sắp xếp" />
+                        <Grid ColumnDefinitions="52,*,52" ColumnSpacing="6">
+                            <Button Grid.Column="0" Classes="soft editAction" Content="−" FontSize="24"
+                                    MinWidth="52" MinHeight="52" Padding="0" Focusable="False"
                                     HorizontalContentAlignment="Center"
                                     AutomationProperties.Name="Giảm thứ tự"
                                     Command="{Binding DecreaseSortOrderCommand}" />
                             <NumericUpDown Grid.Column="1" Classes="field"
-                                           MinHeight="44"
+                                           MinHeight="52"
                                            Minimum="0" Maximum="9999" Increment="1" FormatString="0"
                                            ShowButtonSpinner="False"
                                            TextInputOptions.ContentType="Number"
                                            Value="{Binding SortOrder}" />
-                            <Button Grid.Column="2" Classes="soft" Content="+" FontSize="24"
-                                    MinWidth="44" MinHeight="44" Padding="0" Focusable="False"
+                            <Button Grid.Column="2" Classes="soft editAction" Content="+" FontSize="24"
+                                    MinWidth="52" MinHeight="52" Padding="0" Focusable="False"
                                     HorizontalContentAlignment="Center"
                                     AutomationProperties.Name="Tăng thứ tự"
                                     Command="{Binding IncreaseSortOrderCommand}" />
@@ -118,32 +145,32 @@
                     </StackPanel>
 
                     <!-- Lỗi -->
-                    <Border IsVisible="{Binding HasError}"
+                    <Border Grid.Row="3" Grid.ColumnSpan="2" IsVisible="{Binding HasError}"
                             Padding="11"
                             CornerRadius="10"
                             Background="{StaticResource DangerSoft}"
                             BorderBrush="{StaticResource Danger}"
                             BorderThickness="1">
                         <TextBlock Text="{Binding ErrorMessage}"
-                                   FontSize="12"
+                                   FontSize="15"
                                    Foreground="{StaticResource Danger}"
                                    TextWrapping="Wrap" />
                     </Border>
-                </StackPanel>
+                </Grid>
             </ScrollViewer>
 
             <!-- Nút -->
             <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,16,0,0">
                 <Button Grid.Column="0"
-                        Classes="soft"
-                        Height="44"
+                        Classes="soft editAction"
+                        Height="52"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         Content="Huỷ"
                         Click="OnCancelClick" />
                 <Button Grid.Column="1"
-                        Classes="primary"
-                        Height="44"
+                        Classes="primary editAction"
+                        Height="52"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         IsDefault="True"

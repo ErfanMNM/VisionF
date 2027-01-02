@@ -57,15 +57,7 @@ internal sealed partial class PlcSettingsViewModel : ViewModelBase
     /// cho người vận hành theo dõi camera mà không bị bảng che khuất.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ParameterPanelWidth))]
     public partial bool IsParameterPanelVisible { get; set; } = true;
-
-    /// <summary>
-    /// Chiều rộng cột trái (bảng ô nhớ + recipe).
-    ///
-    /// Khi bảng bị ẩn thì chiều rộng = 0 để camera chiếm trọn màn hình.
-    /// </summary>
-    public double ParameterPanelWidth => IsParameterPanelVisible ? 430 : 0;
 
     /// <summary>Danh sách tham số hiển thị trên bảng.</summary>
     public ObservableCollection<PlcParamRowViewModel> ParameterRows { get; } = [];
@@ -235,6 +227,9 @@ internal sealed partial class PlcSettingsViewModel : ViewModelBase
     /// <param name="value">Dòng mới.</param>
     partial void OnSelectedRowChanged(PlcParamRowViewModel? value)
     {
+        if (value is not null)
+            value.IsSelected = true;
+
         if (!ReferenceEquals(value, KeypadRow))
         {
             KeypadRow = null;
@@ -565,7 +560,6 @@ internal sealed partial class PlcSettingsViewModel : ViewModelBase
 
         ClearSelection();
 
-        row.IsSelected = true;
         SelectedRow = row;
     }
 

@@ -12,7 +12,7 @@
              Focusable=False để bấm phím KHÔNG cướp focus khỏi ô nhập —
          nếu không, bàn phím số nhỏ sẽ tự đóng mỗi lần bấm. -->
         <Style Selector="Button.kp">
-            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontSize" Value="23" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -31,8 +31,8 @@
         <Style Selector="Button.kp /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource BgPanel}" />
             <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
-            <Setter Property="BorderThickness" Value="1,1,1,2" />
-            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="18" />
             <Setter Property="BoxShadow" Value="0 1 3 0 #14000000" />
         </Style>
         <Style Selector="Button.kp:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -101,83 +101,50 @@
             <Setter Property="Opacity" Value="0.9" />
         </Style>
 
-        <!-- ===== Ô hiển thị giá trị đang nhập ===== -->
-        <Style Selector="TextBox.kpvalue">
-            <Setter Property="Background" Value="{StaticResource BgPanel}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineAccent}" />
-            <Setter Property="BorderThickness" Value="1.5" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="MinHeight" Value="42" />
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-            <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="HorizontalContentAlignment" Value="Right" />
-        </Style>
-        <Style Selector="TextBox.kpvalue /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{StaticResource BgPanel}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineAccent}" />
-            <Setter Property="BorderThickness" Value="1.5" />
-            <Setter Property="CornerRadius" Value="9" />
-        </Style>
     </UserControl.Styles>
 
-    <!-- Khung ngoài: bo goc + đổ bóng nhẹ để nổi lên khỏi bảng. -->
+    <!-- Khung ngoài: bo góc + đổ bóng nhẹ để nổi lên khỏi bảng. -->
     <Border Background="{StaticResource BgRaised}"
             BorderBrush="{StaticResource LineColor}"
             BorderThickness="1"
-            CornerRadius="12"
+            CornerRadius="20"
             BoxShadow="0 4 14 0 #1A000000"
             Padding="10">
 
         <StackPanel Spacing="6">
 
-            <!-- ===== Thanh trên: tên tham số + giá trị đang nhập ===== -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <StackPanel Grid.Column="0" Spacing="0" VerticalAlignment="Center">
-                    <TextBlock FontSize="10"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource TextMuted}"
-                               TextTrimming="CharacterEllipsis"
-                               Text="{Binding DisplayHint}" />
-                </StackPanel>
-                <TextBox Grid.Column="1"
-                         Classes="kpvalue"
-                         Width="142"
-                         IsEnabled="False"
-                         Text="{Binding DisplayValue, Mode=OneWay}" />
-            </Grid>
-
+            <Border CornerRadius="16" Background="White" Padding="14,10">
+                <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="#174EA6" TextAlignment="Right"
+                           Text="{Binding DisplayValue}" />
+            </Border>
             <!-- Bàn phím số cảm ứng; Enter cao hai hàng để dễ chạm. -->
-            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="48,48,48,48" RowSpacing="6" ColumnSpacing="6">
+            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="56,56,56,56" RowSpacing="8" ColumnSpacing="8">
 
                 <!-- Hàng 1 -->
-                <Button Grid.Row="0" Grid.Column="0" Classes="kp" MinHeight="48" Content="7" Tag="7" Click="OnDigitClick" />
-                <Button Grid.Row="0" Grid.Column="1" Classes="kp" MinHeight="48" Content="8" Tag="8" Click="OnDigitClick" />
-                <Button Grid.Row="0" Grid.Column="2" Classes="kp" MinHeight="48" Content="9" Tag="9" Click="OnDigitClick" />
-                <Button Grid.Row="0" Grid.Column="3" Classes="kp fn" MinHeight="48" Content="C" Click="OnClearClick" />
+                <Button Grid.Row="0" Grid.Column="0" Classes="kp" MinHeight="56" Content="7" Tag="7" Click="OnDigitClick" />
+                <Button Grid.Row="0" Grid.Column="1" Classes="kp" MinHeight="56" Content="8" Tag="8" Click="OnDigitClick" />
+                <Button Grid.Row="0" Grid.Column="2" Classes="kp" MinHeight="56" Content="9" Tag="9" Click="OnDigitClick" />
+                <Button Grid.Row="0" Grid.Column="3" Classes="kp fn" MinHeight="56" Content="C" Click="OnClearClick" />
 
                 <!-- Hàng 2 -->
-                <Button Grid.Row="1" Grid.Column="0" Classes="kp" MinHeight="48" Content="4" Tag="4" Click="OnDigitClick" />
-                <Button Grid.Row="1" Grid.Column="1" Classes="kp" MinHeight="48" Content="5" Tag="5" Click="OnDigitClick" />
-                <Button Grid.Row="1" Grid.Column="2" Classes="kp" MinHeight="48" Content="6" Tag="6" Click="OnDigitClick" />
-                <Button Grid.Row="1" Grid.Column="3" Classes="kp fn" MinHeight="48" Content="±" Click="OnSignClick" />
+                <Button Grid.Row="1" Grid.Column="0" Classes="kp" MinHeight="56" Content="4" Tag="4" Click="OnDigitClick" />
+                <Button Grid.Row="1" Grid.Column="1" Classes="kp" MinHeight="56" Content="5" Tag="5" Click="OnDigitClick" />
+                <Button Grid.Row="1" Grid.Column="2" Classes="kp" MinHeight="56" Content="6" Tag="6" Click="OnDigitClick" />
+                <Button Grid.Row="1" Grid.Column="3" Classes="kp fn" MinHeight="56" Content="±" Click="OnSignClick" />
 
                 <!-- Hàng 3 -->
-                <Button Grid.Row="2" Grid.Column="0" Classes="kp" MinHeight="48" Content="1" Tag="1" Click="OnDigitClick" />
-                <Button Grid.Row="2" Grid.Column="1" Classes="kp" MinHeight="48" Content="2" Tag="2" Click="OnDigitClick" />
-                <Button Grid.Row="2" Grid.Column="2" Classes="kp" MinHeight="48" Content="3" Tag="3" Click="OnDigitClick" />
+                <Button Grid.Row="2" Grid.Column="0" Classes="kp" MinHeight="56" Content="1" Tag="1" Click="OnDigitClick" />
+                <Button Grid.Row="2" Grid.Column="1" Classes="kp" MinHeight="56" Content="2" Tag="2" Click="OnDigitClick" />
+                <Button Grid.Row="2" Grid.Column="2" Classes="kp" MinHeight="56" Content="3" Tag="3" Click="OnDigitClick" />
                 <Button Grid.Row="2" Grid.Column="3" Grid.RowSpan="2" Classes="kp ok"
-                        MinHeight="102" Click="OnCommitClick" Content="Enter"
+                        MinHeight="120" Click="OnCommitClick" Content="Enter"
                         AutomationProperties.Name="Chốt giá trị PLC và đóng bàn phím" />
 
                 <!-- Hàng 4: giảm / số 0 / tăng, Enter giữ bên phải. -->
-                <Button Grid.Row="3" Grid.Column="0" Classes="kp step" MinHeight="48"
+                <Button Grid.Row="3" Grid.Column="0" Classes="kp step" MinHeight="56"
                         Content="−1" IsEnabled="{Binding CanDecrement}" Click="OnDecrementClick" />
-                <Button Grid.Row="3" Grid.Column="1" Classes="kp" MinHeight="48" Content="0" Tag="0" Click="OnDigitClick" />
-                <Button Grid.Row="3" Grid.Column="2" Classes="kp step" MinHeight="48"
+                <Button Grid.Row="3" Grid.Column="1" Classes="kp" MinHeight="56" Content="0" Tag="0" Click="OnDigitClick" />
+                <Button Grid.Row="3" Grid.Column="2" Classes="kp step" MinHeight="56"
                         Content="+1" IsEnabled="{Binding CanIncrement}" Click="OnIncrementClick" />
             </Grid>
         </StackPanel>
